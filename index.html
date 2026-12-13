@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Genshn Impact - Routine Tracker</title>
+    <title>Petit Planet - Routine Tracker</title>
     <style>
         :root {
-            --bg-color: #1b2d40;
-            --card-bg: #3f5469;
+            --bg-color: #121629;
+            --card-bg: #1E2542;
             --text-main: #f8fafc;
             --text-dim: #94a3b8;
-            --accent: #59AFFF;
+            --accent: #FF8C5A;
             --accent-hover: #0ea5e9;
             --danger: #ef4444;
             --success: #22c55e;
@@ -316,8 +316,8 @@
 
     <div class="container">
         <header>
-            <h1>GI Routine</h1>
-            <p class="subtitle">Genshin Impact Daily & Weekly Checklist</p>
+            <h1>PP Routine</h1>
+            <p class="subtitle">Petit Planet Daily Checklist</p>
             <div class="controls" style="justify-content: center; margin-top: 15px;">
                 <button class="btn-primary" onclick="openDefaultsEditor()">
                     Edit Default Tasks
@@ -347,28 +347,28 @@
             </ul>
         </div>
 
-        <!-- Tridaily Tasks Section -->
+        <!-- Base Ingredient Price Section -->
         <div class="section-card">
             <div class="section-header">
                 <div class="section-title">
-                    <h2>Every 3ish Day Tasks</h2>
-                    <span id="tridaily-counter" class="counter">0/0</span>
+                    <h2>Base Ingredient Prices for Reference</h2>
+                    <span id="price-counter" class="counter">0/0</span>
                 </div>
                 <div class="controls">
-                    <button class="btn-outline" onclick="showResetModal('tridaily')">Reset Progress</button>
+                    <button class="btn-outline" onclick="showResetModal('price')">Reset Progress</button>
                 </div>
             </div>
         
-            <form class="add-task-form" onsubmit="handleAddTask(event, 'tridaily')">
-                <input type="text" id="tridaily-input" placeholder="Add a tridaily task..." required>
+            <form class="add-task-form" onsubmit="handleAddTask(event, 'price')">
+                <input type="text" id="price-input" placeholder="Add a price tag..." required>
                 <button type="submit" class="btn-primary">Add</button>
             </form>
         
-            <ul id="tridaily-list" class="task-list"></ul>
+            <ul id="price-list" class="task-list"></ul>
         </div>
 
         <!-- Weekly Tasks Section -->
-        <div class="section-card">
+        <!-- <div class="section-card">
             <div class="section-header">
                 <div class="section-title">
                     <h2>Weekly Tasks</h2>
@@ -384,13 +384,13 @@
                 <button type="submit" class="btn-primary">Add</button>
             </form>
 
-            <ul id="weekly-list" class="task-list">
+            <ul id="weekly-list" class="task-list"> -->
                 <!-- Weekly items injected here -->
-            </ul>
-        </div>
+            <!-- </ul>
+        </div> -->
 
         <!-- Weekly Battle Pass Tasks Section -->
-        <div class="section-card">
+        <!-- <div class="section-card">
             <div class="section-header">
                 <div class="section-title">
                     <h2>Weekly Battle Pass</h2>
@@ -407,10 +407,10 @@
             </form>
         
             <ul id="weeklyBP-list" class="task-list"></ul>
-        </div>
+        </div> -->
 
         <!-- Monthly Tasks Section -->
-        <div class="section-card">
+        <!-- <div class="section-card">
             <div class="section-header">
                 <div class="section-title">
                     <h2>Monthly Tasks</h2>
@@ -427,10 +427,10 @@
             </form>
         
             <ul id="monthly-list" class="task-list"></ul>
-        </div>
+        </div> -->
 
         <!-- Yearly Tasks Section -->
-        <div class="section-card">
+        <!-- <div class="section-card">
             <div class="section-header">
                 <div class="section-title">
                     <h2>Yearly Tasks</h2>
@@ -446,10 +446,10 @@
                 <button type="submit" class="btn-primary">Add</button>
             </form>
 
-            <ul id="yearly-list" class="task-list">
+            <ul id="yearly-list" class="task-list"> -->
                 <!-- Yearly items injected here -->
-            </ul>
-        </div>
+            <!-- </ul>
+        </div> -->
     </div>
 
     <!-- Confirmation Modal -->
@@ -480,11 +480,11 @@
                 style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 8px;"
             >
                 <option value="daily">Daily Tasks</option>
-                <option value="tridaily">Tridaily Tasks</option>
-                <option value="weekly">Weekly Tasks</option>
+                <option value="tridaily">Prices</option>
+                <!-- <option value="weekly">Weekly Tasks</option>
                 <option value="weeklyBP">Weekly Battle Pass</option>
                 <option value="monthly">Monthly Tasks</option>
-                <option value="yearly">Yearly Tasks</option>
+                <option value="yearly">Yearly Tasks</option> -->
             </select>
     
             <textarea
@@ -513,111 +513,170 @@
         // --- State Management ---
         let state = {
             daily: [],
-            tridaily: [],
-            weekly: [],
-            weeklyBP: [],
-            monthly: [],
-            yearly: []
+            price: []
+            // weekly: [],
+            // weeklyBP: [],
+            // monthly: [],
+            // yearly: []
+            
         };
 
-        const STORAGE_KEY = 'wuwa_routine_data';
+        const STORAGE_KEY = 'pp_routine_data';
 
         // --- Default Tasks ---
         const defaultDaily = [
             "Daily Log In Rewards",
-            "Spend Resin",
-            "Claim and send out Expeditions",
-            "Check for Commission Achievements",
-            "Fish (if have time)",
-            "Artifact Run (if have time)",
-            "Leylines for Material Drops (if have time)",
-            "Mining Areas (if have time)",
-            "Forge Ore (if have time)"
+            "Fertilizer - Morning",
+            "Buy Star Anchors from the Loomix Mart",
+            "Deliver Orders Using StarDash",
+            "Check out Glenn's Goods",
+            "Fertilizer - Evening",
+            "Chat with Yunguo",
+            "Give Yunguo a gift",
+            "Chat with Msafiri",
+            "Give Msafiri a gift",
+            "Chat with Dorjelang",
+            "Give Dorjelang a gift",
+            "Do Memo Tasks or Neighbor Requests",
+            "Galactic Bazaar - Earn Daily Jellies",
+            "Find and break all Rocks",
+            "Chop all Wood",
+            "Water plants (10 max for crossbreeding)",
+            "Manage Your Farm and Crops",
+            "Cooking - Max out daily limit",
+            "Collect Drifting Star from the beach",
+            "Collect Shooting Star (1)",
+            "Collect Shooting Star (2)",
+            "Collect Shooting Star (3)",
+            "Sell crops ob Greenmarket",
+            "Visit Other Planets to buy daily item (1)",
+            "Visit Other Planets to buy daily item (2)",
+            "Visit Other Planets to buy daily item (3)",
+            "Visit Other Planets to buy daily item (4)",
+            "Visit Other Planets to buy daily item (5)",
+            "Go on a Starsea Voyage",
+            "Read and Write Star Notes",
+            "Check for Redemption Codes - Last checked 12/11"
         ];
         
-        const defaultTridaily = [
-           "Teapot Currency",
-            "Teapot Plants",
-            "Teapot Friendship"
+        const defaultPrice = [
+           "Wheat / Rice / Pepper / Garlic - 12 🪙",
+            "Mushroom (Selling in Hexia) - 20 🪙",
+            "Corn / Tomato / Potato / Cabbage / Cucumber / Carrot / Eggplant - 24 🪙",
+            "Buy Star Anchors from the Loomix Mart",
+            "Passion Fruit / Melon / Pineapple / Strawberry / Blueberry - 24 🪙",
+            "Dragonfruit - 12 🪙",
+            "Mango, Avocado, Cactus Fruit, Plum, Apple, Bamboo Shoot - 2 🪙",
+            "Grass Carp / Black Tilapia / Bay Salmon / Turbot / Largetooth Flounder / - 14 🪙",
+            "Mosquito Fish / Yellow Seabream / Sardine - 15 🪙",
+            "Black Carp / Sweetfish / Hooksnout Carp / Noodlefish / Red Tilapia / Piranha / Eel Loach / Electric Yellow Cichlid / Sharpbelly / Obscure Pufferfish / Yellowback Demoiselle / Bluelined Angelfish / Pinktail Triggerfish / Golfrn Threadfin Bream / Silver Pomfret / Small Yellow Croaker / Milkfish / Anchovy - 16 🪙",
+            "Goldfish / Grey Angelfish - 17 🪙",
+            "Red Garra / Brown-Marbled Grouper - 20 🪙",
+            "Black Grab - 20 🪙",
+            "Stained Collector Urchin - 21 🪙",
+            "Moon Crab / Tiger Prawn - 22 🪙",
+            "Blue Crab / Cushion Star - 23 🪙",
+            "Sea Urchin / Disk Abalone - 24 🪙",
+            "Hermit Crab / Mantis Shrimp / Pearl Oyster / Sea Pineapple / Bubble-Tip Anemone / Razor Clam / Calling Fiddler Crab / Tuberculate Pebble Crab / Whiteleg Shrimp - 25 🪙",
+            "Flower Crab - 28 🪙",
+            "Scalloped Spiny Lobster - 29 🪙",
+            "P — Pink Spiny Lobster / Striped Bumblebee Shrimp- 51 🪙",
+            "P — Sea Cactus- 52 🪙",
+            "P — - 53 🪙",
+            "P — Six-Rayed Star - 54 🪙",
+            "P — - 55 🪙",
+            "P — - 56 🪙",
+            "P — Candy-Striped Shrimp - 57 🪙",
+            "P — Milky Fiddler Crab / Tuxedo Sea Urchin - 58 🪙",
+            "P — Deep-Sea Clawed Lobster / Strawberry Crab / Skunk Cleaner Shrimp - 59 🪙",
+            "P — True Lobster / Blue Lobster / Spear Lobster / Langoustine / Flat-Clawed Hermit Crab / Electric Blue Hermit Crab / Brown Crab / Three-Spot Swimming Crab / Red Swimming Crab / Calico Box Crab / Regal Thorny Oyster / Pea Pebble Crab / Flat Rock Crab / Banded Coral Shrimp / Golden Mantis Shrimp / Magnificent Snemone Shrimp / Green Sea Urchin / Morning Sun Star / Purple Scallop - 60 🪙",
+            "P — Stripped Hermit Crab - 61 🪙",
+            "P — Heart Cookie - 64 🪙",
+            "P — Keeltail Mantis Shrimp / Royal Cloak Scallop - 65 🪙",
+            "P — Crystal Crab / Angel Red Shrimp / Green Abalone - 68 🪙",
+            "P — Sally Lightfoot Crab - 69 🪙",
+            "P — Hingebeak Shrimp - 70 🪙",
+            "Wildgrass - 1 🪙"
         ];
 
-        const defaultWeekly = [
-            "Trounce Domains (1)",
-            "Trounce Domains (2)",
-            "Trounce Domains (3)",
-            "Teapot - Buy from Shop",
-            "Artifact Transmuter",
-            "Parametric Transmuter",
-            "Crystal Flytrap (if low)",
-            "Requests",
-            "Bounties",
-            "Check Limited-Time Events",
-            "Redeem any New Codes (last checked 12/5)"
-        ];
+        // const defaultWeekly = [
+        //     "Trounce Domains (1)",
+        //     "Trounce Domains (2)",
+        //     "Trounce Domains (3)",
+        //     "Teapot - Buy from Shop",
+        //     "Artifact Transmuter",
+        //     "Parametric Transmuter",
+        //     "Crystal Flytrap (if low)",
+        //     "Requests",
+        //     "Bounties",
+        //     "Check Limited-Time Events",
+        //     "Redeem any New Codes (last checked 12/5)"
+        // ];
 
-        const defaultWeeklyBP = [
-            "Defeat Boss (1)",
-            "Defeat Boss (2)",
-            "Defeat Boss (3)",
-            "Defeat Boss (4)",
-            "Defeat Boss (5)",
-            "Defeat Boss (6)",
-            "Defeat Boss (7)",
-            "Defeat Boss (8)",
-            "Defeat Boss (9)",
-            "Defeat Boss (10)",
-            "Teapot — Claim 10 Furniture",
-            "Teapot — Claim 20 Ore",
-            "Teapot — Cook 20 Dishes",
-            "Teapot - Buy from Shop",
-            "Teapot - Sunday Night - Craft Furniture (10)",
-            "Teapot - Sunday Night - Forge Ore (20)"
-        ];
+        // const defaultWeeklyBP = [
+        //     "Defeat Boss (1)",
+        //     "Defeat Boss (2)",
+        //     "Defeat Boss (3)",
+        //     "Defeat Boss (4)",
+        //     "Defeat Boss (5)",
+        //     "Defeat Boss (6)",
+        //     "Defeat Boss (7)",
+        //     "Defeat Boss (8)",
+        //     "Defeat Boss (9)",
+        //     "Defeat Boss (10)",
+        //     "Teapot — Claim 10 Furniture",
+        //     "Teapot — Claim 20 Ore",
+        //     "Teapot — Cook 20 Dishes",
+        //     "Teapot - Buy from Shop",
+        //     "Teapot - Sunday Night - Craft Furniture (10)",
+        //     "Teapot - Sunday Night - Forge Ore (20)"
+        // ];
 
-        const defaultMonthly = [
-            "Spiral Abyss",
-            "Stygian Onslaught",
-            "Imaginarium Theater",
-            "Redeem any New Codes (last checked 12/5)"
-        ];
+        // const defaultMonthly = [
+        //     "Spiral Abyss",
+        //     "Stygian Onslaught",
+        //     "Imaginarium Theater",
+        //     "Redeem any New Codes (last checked 12/5)"
+        // ];
 
-        const defaultYearly = [
-            "Buy Wishes (Jan)",
-            "Redeem any New Codes (Jan)",
-            "Buy Wishes (Feb)",
-            "Redeem any New Codes (Feb)",
-            "Buy Wishes (Mar)",
-            "Redeem any New Codes (Mar)",
-            "Buy Wishes (Apr)",
-            "Redeem any New Codes (Apr)",
-            "Buy Wishes (May)",
-            "Redeem any New Codes (May)",
-            "Buy Wishes (Jun)",
-            "Redeem any New Codes (Jun)",
-            "Buy Wishes (July)",
-            "Redeem any New Codes (Jul)",
-            "Buy Wishes (Aug)",
-            "Redeem any New Codes (Aug)",
-            "Buy Wishes (Sep)",
-            "Redeem any New Codes (Sep)",
-            "Buy Wishes (Oct)",
-            "Redeem any New Codes (Oct)",
-            "Buy Wishes (Nov)",
-            "Redeem any New Codes (Nov)",
-            "Buy Wishes (Dec)",
-            "Redeem any New Codes (Dec)" 
-        ];
+        // const defaultYearly = [
+        //     "Buy Wishes (Jan)",
+        //     "Redeem any New Codes (Jan)",
+        //     "Buy Wishes (Feb)",
+        //     "Redeem any New Codes (Feb)",
+        //     "Buy Wishes (Mar)",
+        //     "Redeem any New Codes (Mar)",
+        //     "Buy Wishes (Apr)",
+        //     "Redeem any New Codes (Apr)",
+        //     "Buy Wishes (May)",
+        //     "Redeem any New Codes (May)",
+        //     "Buy Wishes (Jun)",
+        //     "Redeem any New Codes (Jun)",
+        //     "Buy Wishes (July)",
+        //     "Redeem any New Codes (Jul)",
+        //     "Buy Wishes (Aug)",
+        //     "Redeem any New Codes (Aug)",
+        //     "Buy Wishes (Sep)",
+        //     "Redeem any New Codes (Sep)",
+        //     "Buy Wishes (Oct)",
+        //     "Redeem any New Codes (Oct)",
+        //     "Buy Wishes (Nov)",
+        //     "Redeem any New Codes (Nov)",
+        //     "Buy Wishes (Dec)",
+        //     "Redeem any New Codes (Dec)" 
+        // ];
 
         // --- Default Task Templates ---
-        const DEFAULTS_KEY = 'genshin_routine_defaults';
+        const DEFAULTS_KEY = 'pp_routine_defaults';
         
         let taskDefaults = {
             daily: defaultDaily,
-            tridaily: defaultTridaily,
-            weekly: defaultWeekly,
-            weeklyBP: defaultWeeklyBP,
-            monthly: defaultMonthly,
-            yearly: defaultYearly
+            price: defaultPrice
+            // weekly: defaultWeekly,
+            // weeklyBP: defaultWeeklyBP,
+            // monthly: defaultMonthly,
+            // yearly: defaultYearly
+            
         };
         
         function loadTaskDefaults() {
@@ -642,57 +701,57 @@
         }
 
         // --- Automatic Reset System ---
-        const RESET_KEY = 'genshin_routine_reset_dates';
+        // const RESET_KEY = 'pp_routine_reset_dates';
         
-        function getLocalDateString(date = new Date()) {
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
+        // function getLocalDateString(date = new Date()) {
+        //     const year = date.getFullYear();
+        //     const month = String(date.getMonth() + 1).padStart(2, '0');
+        //     const day = String(date.getDate()).padStart(2, '0');
         
-            return `${year}-${month}-${day}`;
-        }
+        //     return `${year}-${month}-${day}`;
+        // }
         
-        function getMondayDate(date = new Date()) {
-            const monday = new Date(date);
-            const day = monday.getDay();
+        // function getMondayDate(date = new Date()) {
+        //     const monday = new Date(date);
+        //     const day = monday.getDay();
         
-            monday.setDate(monday.getDate() - ((day + 6) % 7));
+        //     monday.setDate(monday.getDate() - ((day + 6) % 7));
         
-            return getLocalDateString(monday);
-        }
+        //     return getLocalDateString(monday);
+        // }
         
-        function getDayNumber(date = new Date()) {
-            const localDate = getLocalDateString(date);
-            const [year, month, day] = localDate.split('-').map(Number);
+        // function getDayNumber(date = new Date()) {
+        //     const localDate = getLocalDateString(date);
+        //     const [year, month, day] = localDate.split('-').map(Number);
         
-            return Math.floor(
-                Date.UTC(year, month - 1, day) / 86400000
-            );
-        }
+        //     return Math.floor(
+        //         Date.UTC(year, month - 1, day) / 86400000
+        //     );
+        // }
         
-        function resetCategory(type) {
-            if (!Array.isArray(state[type])) return;
+        // function resetCategory(type) {
+        //     if (!Array.isArray(state[type])) return;
         
-            state[type].forEach(task => {
-                task.completed = false;
-            });
-        }
+        //     state[type].forEach(task => {
+        //         task.completed = false;
+        //     });
+        // }
         
-        function checkAutomaticResets() {
-            const today = new Date();
-            const todayString = getLocalDateString(today);
+        // function checkAutomaticResets() {
+        //     const today = new Date();
+        //     const todayString = getLocalDateString(today);
         
-            let resetDates = {};
+        //     let resetDates = {};
         
-            try {
-                resetDates = JSON.parse(
-                    localStorage.getItem(RESET_KEY) || '{}'
-                );
-            } catch (error) {
-                resetDates = {};
-            }
+        //     try {
+        //         resetDates = JSON.parse(
+        //             localStorage.getItem(RESET_KEY) || '{}'
+        //         );
+        //     } catch (error) {
+        //         resetDates = {};
+        //     }
         
-            let changed = false;
+        //     let changed = false;
         
             // Tridaily: Every 3 elapsed calendar days
              // const todayNumber = getDayNumber(today);
@@ -708,53 +767,53 @@
              // }
         
             // Weekly: Every Monday
-            const monday = getMondayDate(today);
+            // const monday = getMondayDate(today);
         
-            if (resetDates.weeklyMonday === undefined) {
-                resetDates.weeklyMonday = monday;
-            } else if (resetDates.weeklyMonday !== monday) {
-                resetCategory('weekly');
-                resetCategory('weeklyBP');
+            // if (resetDates.weeklyMonday === undefined) {
+            //     resetDates.weeklyMonday = monday;
+            // } else if (resetDates.weeklyMonday !== monday) {
+            //     resetCategory('weekly');
+            //     resetCategory('weeklyBP');
         
-                resetDates.weeklyMonday = monday;
-                changed = true;
-            }
+            //     resetDates.weeklyMonday = monday;
+            //     changed = true;
+            // }
         
             // Monthly: First day of each month
-            const currentMonth = `${today.getFullYear()}-${String(
-                today.getMonth() + 1
-            ).padStart(2, '0')}`;
+            // const currentMonth = `${today.getFullYear()}-${String(
+            //     today.getMonth() + 1
+            // ).padStart(2, '0')}`;
         
-            if (resetDates.monthly !== currentMonth) {
-                if (resetDates.monthly !== undefined) {
-                    resetCategory('monthly');
-                    changed = true;
-                }
+            // if (resetDates.monthly !== currentMonth) {
+            //     if (resetDates.monthly !== undefined) {
+            //         resetCategory('monthly');
+            //         changed = true;
+            //     }
         
-                resetDates.monthly = currentMonth;
-            }
+            //     resetDates.monthly = currentMonth;
+            // }
         
             // Yearly: January 1
-            const currentYear = String(today.getFullYear());
+        //     const currentYear = String(today.getFullYear());
         
-            if (resetDates.yearly !== currentYear) {
-                if (resetDates.yearly !== undefined) {
-                    resetCategory('yearly');
-                    changed = true;
-                }
+        //     if (resetDates.yearly !== currentYear) {
+        //         if (resetDates.yearly !== undefined) {
+        //             resetCategory('yearly');
+        //             changed = true;
+        //         }
         
-                resetDates.yearly = currentYear;
-            }
+        //         resetDates.yearly = currentYear;
+        //     }
         
-            localStorage.setItem(
-                RESET_KEY,
-                JSON.stringify(resetDates)
-            );
+        //     localStorage.setItem(
+        //         RESET_KEY,
+        //         JSON.stringify(resetDates)
+        //     );
         
-            if (changed) {
-                saveState();
-            }
-        }
+        //     if (changed) {
+        //         saveState();
+        //     }
+        // }
 
         // --- Core Functions ---
         function init() {
@@ -776,11 +835,12 @@
                 // Make sure all categories exist
                 const types = [
                     'daily',
-                    'tridaily',
-                    'weekly',
-                    'weeklyBP',
-                    'monthly',
-                    'yearly'
+                    'price'
+                    // 'weekly',
+                    // 'weeklyBP',
+                    // 'monthly',
+                    // 'yearly'
+                    
                 ];
         
                 types.forEach(type => {
@@ -802,17 +862,17 @@
         
             } else {
                 state.daily = createTasks(taskDefaults.daily);
-                state.tridaily = createTasks(taskDefaults.tridaily);
-                state.weekly = createTasks(taskDefaults.weekly);
-                state.weeklyBP = createTasks(taskDefaults.weeklyBP);
-                state.monthly = createTasks(taskDefaults.monthly);
-                state.yearly = createTasks(taskDefaults.yearly);
+                state.price = createTasks(taskDefaults.price);
+                // state.weekly = createTasks(taskDefaults.weekly);
+                // state.weeklyBP = createTasks(taskDefaults.weeklyBP);
+                // state.monthly = createTasks(taskDefaults.monthly);
+                // state.yearly = createTasks(taskDefaults.yearly);
         
                 saveState();
             }
         
             // Check whether any scheduled resets are due
-            checkAutomaticResets();
+            // checkAutomaticResets();
         
             render();
         }
@@ -824,11 +884,11 @@
 
         function render() {
             renderList('daily');
-            renderList('tridaily');
-            renderList('weekly');
-            renderList('weeklyBP');
-            renderList('monthly');
-            renderList('yearly');
+            renderList('price');
+            // renderList('weekly');
+            // renderList('weeklyBP');
+            // renderList('monthly');
+            // renderList('yearly');
         
             updateCounters();
         }
@@ -856,11 +916,12 @@
         function updateCounters() {
             const types = [
                 'daily',
-                'tridaily',
-                'weekly',
-                'weeklyBP',
-                'monthly',
-                'yearly'
+                'price'
+                // 'weekly',
+                // 'weeklyBP',
+                // 'monthly',
+                // 'yearly'
+                
             ];
         
             types.forEach(type => {
@@ -941,11 +1002,11 @@
         window.showResetModal = function(type) {
             const titles = {
                 daily: 'Reset Daily Progress?',
-                tridaily: 'Reset Tridaily Progress?',
-                weekly: 'Reset Weekly Progress?',
-                weeklyBP: 'Reset Weekly Battle Pass Progress?',
-                monthly: 'Reset Monthly Progress?',
-                yearly: 'Reset Yearly Progress?'
+                price: 'Reset Prices?',
+                // weekly: 'Reset Weekly Progress?',
+                // weeklyBP: 'Reset Weekly Battle Pass Progress?',
+                // monthly: 'Reset Monthly Progress?',
+                // yearly: 'Reset Yearly Progress?'
             };
         
             const title = titles[type] || 'Reset Progress?';
