@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genshn Impact - Routine Tracker</title>
+    <style>
+        :root {
+            --bg-color: #1b2d40;
+            --card-bg: #3f5469;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --accent: #59AFFF;
+            --accent-hover: #0ea5e9;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --border: #334155;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        p.subtitle {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title h2 {
+            font-size: 1.4rem;
+        }
+
+        .counter {
+            background: var(--bg-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            font-weight: bold;
+            border: 1px solid var(--border);
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Input area */
+        .add-task-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 15px;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-weight: 600;
+            transition: opacity 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+
+        .btn-outline:hover {
+            color: var(--text-main);
+            border-color: var(--text-dim);
+        }
+
+        .btn-danger-text {
+            background: transparent;
+            color: var(--danger);
+            padding: 5px;
+            font-size: 1.2rem;
+        }
+
+        /* Task List */
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: background 0.2s;
+        }
+
+        .task-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .task-item.completed span {
+            text-decoration: line-through;
+            color: var(--text-dim);
+            opacity: 0.6;
+        }
+
+        .checkbox-container {
+            position: relative;
+            display: block;
+            width: 24px;
+            height: 24px;
+            margin-right: 15px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-container input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+        .checkmark {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 24px;
+            width: 24px;
+            background-color: var(--bg-color);
+            border: 2px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .checkbox-container:hover input ~ .checkmark {
+            border-color: var(--accent);
+        }
+
+        .checkbox-container input:checked ~ .checkmark {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+        }
+
+        .checkbox-container input:checked ~ .checkmark:after {
+            display: block;
+        }
+
+        .checkbox-container .checkmark:after {
+            left: 8px;
+            top: 4px;
+            width: 5px;
+            height: 10px;
+            border: solid #000;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .task-text {
+            flex-grow: 1;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--radius);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .modal h3 {
+            margin-bottom: 15px;
+        }
+
+        .modal p {
+            color: var(--text-dim);
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .btn-confirm {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: var(--border);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.5rem; }
+            .section-header { flex-direction: column; align-items: flex-start; }
+            .controls { width: 100%; justify-content: space-between; }
+            .add-task-form { flex-direction: column; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>GI Routine</h1>
+            <p class="subtitle">Genshin Impact Daily & Weekly Checklist</p>
+            <div class="controls" style="justify-content: center; margin-top: 15px;">
+                <button class="btn-primary" onclick="openDefaultsEditor()">
+                    Edit Default Tasks
+                </button>
+            </div>
+        </header>
+
+        <!-- Daily Tasks Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title">
+                    <h2>Daily Tasks</h2>
+                    <span id="daily-counter" class="counter">0/0</span>
+                </div>
+                <div class="controls">
+                    <button class="btn-outline" onclick="showResetModal('daily')">Reset Progress</button>
+                </div>
+            </div>
+
+            <form class="add-task-form" onsubmit="handleAddTask(event, 'daily')">
+                <input type="text" id="daily-input" placeholder="Add a daily task..." required>
+                <button type="submit" class="btn-primary">Add</button>
+            </form>
+
+            <ul id="daily-list" class="task-list">
+                <!-- Daily items injected here -->
+            </ul>
+        </div>
+
+        <!-- Tridaily Tasks Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title">
+                    <h2>Every 3ish Day Tasks</h2>
+                    <span id="tridaily-counter" class="counter">0/0</span>
+                </div>
+                <div class="controls">
+                    <button class="btn-outline" onclick="showResetModal('tridaily')">Reset Progress</button>
+                </div>
+            </div>
+        
+            <form class="add-task-form" onsubmit="handleAddTask(event, 'tridaily')">
+                <input type="text" id="tridaily-input" placeholder="Add a tridaily task..." required>
+                <button type="submit" class="btn-primary">Add</button>
+            </form>
+        
+            <ul id="tridaily-list" class="task-list"></ul>
+        </div>
+
+        <!-- Weekly Tasks Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title">
+                    <h2>Weekly Tasks</h2>
+                    <span id="weekly-counter" class="counter">0/0</span>
+                </div>
+                <div class="controls">
+                    <button class="btn-outline" onclick="showResetModal('weekly')">Reset Progress</button>
+                </div>
+            </div>
+
+            <form class="add-task-form" onsubmit="handleAddTask(event, 'weekly')">
+                <input type="text" id="weekly-input" placeholder="Add a weekly task..." required>
+                <button type="submit" class="btn-primary">Add</button>
+            </form>
+
+            <ul id="weekly-list" class="task-list">
+                <!-- Weekly items injected here -->
+            </ul>
+        </div>
+
+        <!-- Weekly Battle Pass Tasks Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title">
+                    <h2>Weekly Battle Pass</h2>
+                    <span id="weeklyBP-counter" class="counter">0/0</span>
+                </div>
+                <div class="controls">
+                    <button class="btn-outline" onclick="showResetModal('weeklyBP')">Reset Progress</button>
+                </div>
+            </div>
+        
+            <form class="add-task-form" onsubmit="handleAddTask(event, 'weeklyBP')">
+                <input type="text" id="weeklyBP-input" placeholder="Add a Battle Pass task..." required>
+                <button type="submit" class="btn-primary">Add</button>
+            </form>
+        
+            <ul id="weeklyBP-list" class="task-list"></ul>
+        </div>
+
+        <!-- Monthly Tasks Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title">
+                    <h2>Monthly Tasks</h2>
+                    <span id="monthly-counter" class="counter">0/0</span>
+                </div>
+                <div class="controls">
+                    <button class="btn-outline" onclick="showResetModal('monthly')">Reset Progress</button>
+                </div>
+            </div>
+        
+            <form class="add-task-form" onsubmit="handleAddTask(event, 'monthly')">
+                <input type="text" id="monthly-input" placeholder="Add a monthly task..." required>
+                <button type="submit" class="btn-primary">Add</button>
+            </form>
+        
+            <ul id="monthly-list" class="task-list"></ul>
+        </div>
+
+        <!-- Yearly Tasks Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title">
+                    <h2>Yearly Tasks</h2>
+                    <span id="yearly-counter" class="counter">0/0</span>
+                </div>
+                <div class="controls">
+                    <button class="btn-outline" onclick="showResetModal('yearly')">Reset Progress</button>
+                </div>
+            </div>
+
+            <form class="add-task-form" onsubmit="handleAddTask(event, 'yearly')">
+                <input type="text" id="yearly-input" placeholder="Add a yearly task..." required>
+                <button type="submit" class="btn-primary">Add</button>
+            </form>
+
+            <ul id="yearly-list" class="task-list">
+                <!-- Yearly items injected here -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal">
+            <h3 id="modal-title">Are you sure?</h3>
+            <p id="modal-body">This action cannot be undone.</p>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button id="modal-confirm-btn" class="btn-confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Default Tasks Editor -->
+    <div id="defaults-overlay" class="modal-overlay">
+        <div class="modal" style="max-width: 500px;">
+            <h3>Edit Default Tasks</h3>
+    
+            <p>
+                Select a category and enter one task per line.
+                These will become your saved default tasks.
+            </p>
+    
+            <select
+                id="defaults-category"
+                onchange="loadDefaultsIntoEditor()"
+                style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 8px;"
+            >
+                <option value="daily">Daily Tasks</option>
+                <option value="tridaily">Tridaily Tasks</option>
+                <option value="weekly">Weekly Tasks</option>
+                <option value="weeklyBP">Weekly Battle Pass</option>
+                <option value="monthly">Monthly Tasks</option>
+                <option value="yearly">Yearly Tasks</option>
+            </select>
+    
+            <textarea
+                id="defaults-textarea"
+                rows="12"
+                style="width: 100%; padding: 12px; border-radius: 8px; resize: vertical; background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border); margin-bottom: 15px;"
+            ></textarea>
+    
+            <div class="modal-buttons" style="flex-wrap: wrap;">
+                <button class="btn-confirm" onclick="restoreDefaultTasks()">
+                    Restore Defaults
+                </button>
+    
+                <button class="btn-primary" onclick="saveEditedDefaults()">
+                    Save Defaults
+                </button>
+    
+                <button class="btn-cancel" onclick="closeDefaultsEditor()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management ---
+        let state = {
+            daily: [],
+            tridaily: [],
+            weekly: [],
+            weeklyBP: [],
+            monthly: [],
+            yearly: []
+        };
+
+        const STORAGE_KEY = 'wuwa_routine_data';
+
+        // --- Default Tasks ---
+        const defaultDaily = [
+            "Daily Log In Rewards",
+            "Spend Resin",
+            "Claim and send out Expeditions",
+            "Check for Commission Achievements",
+            "Fish (if have time)",
+            "Artifact Run (if have time)",
+            "Leylines for Material Drops (if have time)",
+            "Mining Areas (if have time)",
+            "Forge Ore (if have time)"
+        ];
+        
+        const defaultTridaily = [
+           "Teapot Currency",
+            "Teapot Plants",
+            "Teapot Friendship"
+        ];
+
+        const defaultWeekly = [
+            "Trounce Domains (1)",
+            "Trounce Domains (2)",
+            "Trounce Domains (3)",
+            "Teapot - Buy from Shop",
+            "Artifact Transmuter",
+            "Parametric Transmuter",
+            "Crystal Flytrap (if low)",
+            "Requests",
+            "Bounties",
+            "Check Limited-Time Events",
+            "Redeem any New Codes (last checked 12/5)"
+        ];
+
+        const defaultWeeklyBP = [
+            "Defeat Boss (1)",
+            "Defeat Boss (2)",
+            "Defeat Boss (3)",
+            "Defeat Boss (4)",
+            "Defeat Boss (5)",
+            "Defeat Boss (6)",
+            "Defeat Boss (7)",
+            "Defeat Boss (8)",
+            "Defeat Boss (9)",
+            "Defeat Boss (10)",
+            "Teapot — Claim 10 Furniture",
+            "Teapot — Claim 20 Ore",
+            "Teapot — Cook 20 Dishes",
+            "Teapot - Buy from Shop",
+            "Teapot - Sunday Night - Craft Furniture (10)",
+            "Teapot - Sunday Night - Forge Ore (20)"
+        ];
+
+        const defaultMonthly = [
+            "Spiral Abyss",
+            "Stygian Onslaught",
+            "Imaginarium Theater",
+            "Redeem any New Codes (last checked 12/5)"
+        ];
+
+        const defaultYearly = [
+            "Buy Wishes (Jan)",
+            "Redeem any New Codes (Jan)",
+            "Buy Wishes (Feb)",
+            "Redeem any New Codes (Feb)",
+            "Buy Wishes (Mar)",
+            "Redeem any New Codes (Mar)",
+            "Buy Wishes (Apr)",
+            "Redeem any New Codes (Apr)",
+            "Buy Wishes (May)",
+            "Redeem any New Codes (May)",
+            "Buy Wishes (Jun)",
+            "Redeem any New Codes (Jun)",
+            "Buy Wishes (July)",
+            "Redeem any New Codes (Jul)",
+            "Buy Wishes (Aug)",
+            "Redeem any New Codes (Aug)",
+            "Buy Wishes (Sep)",
+            "Redeem any New Codes (Sep)",
+            "Buy Wishes (Oct)",
+            "Redeem any New Codes (Oct)",
+            "Buy Wishes (Nov)",
+            "Redeem any New Codes (Nov)",
+            "Buy Wishes (Dec)",
+            "Redeem any New Codes (Dec)" 
+        ];
+
+        // --- Default Task Templates ---
+        const DEFAULTS_KEY = 'genshin_routine_defaults';
+        
+        let taskDefaults = {
+            daily: defaultDaily,
+            tridaily: defaultTridaily,
+            weekly: defaultWeekly,
+            weeklyBP: defaultWeeklyBP,
+            monthly: defaultMonthly,
+            yearly: defaultYearly
+        };
+        
+        function loadTaskDefaults() {
+            const savedDefaults = localStorage.getItem(DEFAULTS_KEY);
+        
+            if (savedDefaults) {
+                const parsed = JSON.parse(savedDefaults);
+        
+                Object.keys(taskDefaults).forEach(type => {
+                    if (Array.isArray(parsed[type])) {
+                        taskDefaults[type] = parsed[type];
+                    }
+                });
+            }
+        }
+        
+        function saveTaskDefaults() {
+            localStorage.setItem(
+                DEFAULTS_KEY,
+                JSON.stringify(taskDefaults)
+            );
+        }
+
+        // --- Automatic Reset System ---
+        const RESET_KEY = 'genshin_routine_reset_dates';
+        
+        function getLocalDateString(date = new Date()) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+        
+            return `${year}-${month}-${day}`;
+        }
+        
+        function getMondayDate(date = new Date()) {
+            const monday = new Date(date);
+            const day = monday.getDay();
+        
+            monday.setDate(monday.getDate() - ((day + 6) % 7));
+        
+            return getLocalDateString(monday);
+        }
+        
+        function getDayNumber(date = new Date()) {
+            const localDate = getLocalDateString(date);
+            const [year, month, day] = localDate.split('-').map(Number);
+        
+            return Math.floor(
+                Date.UTC(year, month - 1, day) / 86400000
+            );
+        }
+        
+        function resetCategory(type) {
+            if (!Array.isArray(state[type])) return;
+        
+            state[type].forEach(task => {
+                task.completed = false;
+            });
+        }
+        
+        function checkAutomaticResets() {
+            const today = new Date();
+            const todayString = getLocalDateString(today);
+        
+            let resetDates = {};
+        
+            try {
+                resetDates = JSON.parse(
+                    localStorage.getItem(RESET_KEY) || '{}'
+                );
+            } catch (error) {
+                resetDates = {};
+            }
+        
+            let changed = false;
+        
+            // Tridaily: Every 3 elapsed calendar days
+             // const todayNumber = getDayNumber(today);
+        
+             // if (resetDates.tridailyDay === undefined) {
+                 // resetDates.tridailyDay = todayNumber;
+             // } else if (
+                 // todayNumber - resetDates.tridailyDay >= 3
+             // ) {
+                 // resetCategory('tridaily');
+                 // resetDates.tridailyDay = todayNumber;
+                 // changed = true;
+             // }
+        
+            // Weekly: Every Monday
+            const monday = getMondayDate(today);
+        
+            if (resetDates.weeklyMonday === undefined) {
+                resetDates.weeklyMonday = monday;
+            } else if (resetDates.weeklyMonday !== monday) {
+                resetCategory('weekly');
+                resetCategory('weeklyBP');
+        
+                resetDates.weeklyMonday = monday;
+                changed = true;
+            }
+        
+            // Monthly: First day of each month
+            const currentMonth = `${today.getFullYear()}-${String(
+                today.getMonth() + 1
+            ).padStart(2, '0')}`;
+        
+            if (resetDates.monthly !== currentMonth) {
+                if (resetDates.monthly !== undefined) {
+                    resetCategory('monthly');
+                    changed = true;
+                }
+        
+                resetDates.monthly = currentMonth;
+            }
+        
+            // Yearly: January 1
+            const currentYear = String(today.getFullYear());
+        
+            if (resetDates.yearly !== currentYear) {
+                if (resetDates.yearly !== undefined) {
+                    resetCategory('yearly');
+                    changed = true;
+                }
+        
+                resetDates.yearly = currentYear;
+            }
+        
+            localStorage.setItem(
+                RESET_KEY,
+                JSON.stringify(resetDates)
+            );
+        
+            if (changed) {
+                saveState();
+            }
+        }
+
+        // --- Core Functions ---
+        function init() {
+            // Load edited default templates first
+            loadTaskDefaults();
+        
+            const saved = localStorage.getItem(STORAGE_KEY);
+        
+            const createTasks = (tasks) => tasks.map(text => ({
+                id: crypto.randomUUID(),
+                text,
+                completed: false,
+                isDefault: true
+            }));
+        
+            if (saved) {
+                state = JSON.parse(saved);
+        
+                // Make sure all categories exist
+                const types = [
+                    'daily',
+                    'tridaily',
+                    'weekly',
+                    'weeklyBP',
+                    'monthly',
+                    'yearly'
+                ];
+        
+                types.forEach(type => {
+                    if (!Array.isArray(state[type])) {
+                        state[type] = createTasks(taskDefaults[type]);
+                    }
+                });
+        
+                // Identify existing default and custom tasks
+                types.forEach(type => {
+                    state[type].forEach(task => {
+                        if (task.isDefault === undefined) {
+                            task.isDefault = taskDefaults[type].includes(task.text);
+                        }
+                    });
+                });
+        
+                saveState();
+        
+            } else {
+                state.daily = createTasks(taskDefaults.daily);
+                state.tridaily = createTasks(taskDefaults.tridaily);
+                state.weekly = createTasks(taskDefaults.weekly);
+                state.weeklyBP = createTasks(taskDefaults.weeklyBP);
+                state.monthly = createTasks(taskDefaults.monthly);
+                state.yearly = createTasks(taskDefaults.yearly);
+        
+                saveState();
+            }
+        
+            // Check whether any scheduled resets are due
+            checkAutomaticResets();
+        
+            render();
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            updateCounters();
+        }
+
+        function render() {
+            renderList('daily');
+            renderList('tridaily');
+            renderList('weekly');
+            renderList('weeklyBP');
+            renderList('monthly');
+            renderList('yearly');
+        
+            updateCounters();
+        }
+
+        function renderList(type) {
+            const listEl = document.getElementById(`${type}-list`);
+            listEl.innerHTML = '';
+
+            state[type].forEach(task => {
+                const li = document.createElement('li');
+                li.className = `task-item ${task.completed ? 'completed' : ''}`;
+                
+                li.innerHTML = `
+                    <label class="checkbox-container">
+                        <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask('${type}', '${task.id}')">
+                        <span class="checkmark"></span>
+                    </label>
+                    <span class="task-text" onclick="toggleTask('${type}', '${task.id}')">${task.text}</span>
+                    <button class="btn-danger-text" onclick="confirmDelete('${type}', '${task.id}')" title="Delete Task">×</button>
+                `;
+                listEl.appendChild(li);
+            });
+        }
+
+        function updateCounters() {
+            const types = [
+                'daily',
+                'tridaily',
+                'weekly',
+                'weeklyBP',
+                'monthly',
+                'yearly'
+            ];
+        
+            types.forEach(type => {
+                const total = state[type].length;
+                const completed = state[type].filter(t => t.completed).length;
+        
+                document.getElementById(`${type}-counter`).textContent =
+                    `${completed}/${total}`;
+            });
+        }
+
+        // --- Event Handlers ---
+        function handleAddTask(e, type) {
+            e.preventDefault();
+            const input = document.getElementById(`${type}-input`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const newTask = {
+                id: crypto.randomUUID(),
+                text: text,
+                completed: false,
+                isDefault: false
+            };
+
+            state[type].push(newTask);
+            input.value = '';
+            saveState();
+            renderList(type);
+        }
+
+        window.toggleTask = function(type, id) {
+            const task = state[type].find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveState();
+                renderList(type);
+            }
+        };
+
+        // --- Modals & Confirmations ---
+        let currentModalAction = null;
+
+        function closeModal() {
+            document.getElementById('modal-overlay').style.display = 'none';
+            currentModalAction = null;
+        }
+
+        function openModal(title, body, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').textContent = body;
+            document.getElementById('modal-overlay').style.display = 'flex';
+            
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            // Remove old listeners
+            const newBtn = confirmBtn.cloneNode(true);
+            confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
+            
+            newBtn.addEventListener('click', () => {
+                onConfirm();
+                closeModal();
+            });
+        }
+
+        window.confirmDelete = function(type, id) {
+            const task = state[type].find(t => t.id === id);
+            openModal(
+                'Delete Task?', 
+                `Are you sure you want to delete "${task.text}"?`,
+                () => {
+                    state[type] = state[type].filter(t => t.id !== id);
+                    saveState();
+                    renderList(type);
+                }
+            );
+        };
+
+        window.showResetModal = function(type) {
+            const titles = {
+                daily: 'Reset Daily Progress?',
+                tridaily: 'Reset Tridaily Progress?',
+                weekly: 'Reset Weekly Progress?',
+                weeklyBP: 'Reset Weekly Battle Pass Progress?',
+                monthly: 'Reset Monthly Progress?',
+                yearly: 'Reset Yearly Progress?'
+            };
+        
+            const title = titles[type] || 'Reset Progress?';
+            const body = `This will uncheck all ${type} tasks. Your custom tasks will not be deleted.`;
+        
+            openModal(
+                title,
+                body,
+                () => {
+                    state[type].forEach(t => t.completed = false);
+                    saveState();
+                    renderList(type);
+                }
+            );
+        };
+
+        // --- Default Tasks Editor ---
+        function openDefaultsEditor() {
+            document.getElementById('defaults-overlay').style.display = 'flex';
+        
+            loadDefaultsIntoEditor();
+        }
+        
+        function closeDefaultsEditor() {
+            document.getElementById('defaults-overlay').style.display = 'none';
+        }
+        
+        function loadDefaultsIntoEditor() {
+            const type = document.getElementById('defaults-category').value;
+        
+            document.getElementById('defaults-textarea').value =
+                taskDefaults[type].join('\n');
+        }
+        
+        // Preserve task IDs and completion status when defaults change
+        function applyDefaultTasks(type) {
+            const existingTasks = state[type] || [];
+        
+            // Identify existing default tasks
+            existingTasks.forEach(task => {
+                if (task.isDefault === undefined) {
+                    task.isDefault = taskDefaults[type].includes(task.text);
+                }
+            });
+        
+            const oldDefaults = existingTasks.filter(
+                task => task.isDefault === true
+            );
+        
+            // Keep custom tasks
+            const customTasks = existingTasks.filter(
+                task => task.isDefault === false
+            );
+        
+            // Build updated defaults, preserving matching progress
+            const updatedDefaults = taskDefaults[type].map(text => {
+                const existing = oldDefaults.find(
+                    task => task.text === text
+                );
+        
+                return existing
+                    ? { ...existing }
+                    : {
+                        id: crypto.randomUUID(),
+                        text,
+                        completed: false,
+                        isDefault: true
+                    };
+            });
+        
+            state[type] = [...updatedDefaults, ...customTasks];
+        
+            saveState();
+            renderList(type);
+        }
+        
+        function saveEditedDefaults() {
+            const type = document.getElementById('defaults-category').value;
+        
+            const tasks = document.getElementById('defaults-textarea')
+                .value
+                .split('\n')
+                .map(text => text.trim())
+                .filter(text => text.length > 0);
+        
+            if (tasks.length === 0) {
+                alert('Please enter at least one default task.');
+                return;
+            }
+        
+            // Identify existing defaults using the OLD template
+            (state[type] || []).forEach(task => {
+                if (task.isDefault === undefined) {
+                    task.isDefault = taskDefaults[type].includes(task.text);
+                }
+            });
+        
+            // Save the new template
+            taskDefaults[type] = tasks;
+        
+            saveTaskDefaults();
+            applyDefaultTasks(type);
+        
+            closeDefaultsEditor();
+        }
+        
+        function restoreDefaultTasks() {
+            const type = document.getElementById('defaults-category').value;
+        
+            if (!confirm(
+                `Restore the saved default tasks for ${type}?`
+            )) {
+                return;
+            }
+        
+            applyDefaultTasks(type);
+        
+            closeDefaultsEditor();
+        }
+
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>
