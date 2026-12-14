@@ -574,6 +574,85 @@
                     grid-template-columns: 1fr;
                 }
             }
+
+            /* ==========================================
+               LAYOUT FIXES
+            ========================================== */
+
+            /* Keep all website sections within the main container */
+            .container {
+                width: 100%;
+                max-width: 1000px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            /* Prevent sections from overflowing horizontally */
+            .section {
+                width: 100%;
+                min-width: 0;
+            }
+
+            /* Keep cards contained within their sections */
+            .section > .card {
+                width: 100%;
+                min-width: 0;
+            }
+
+            /* Improve cooking ingredient rows */
+            .cooking-ingredient-row {
+                display: grid;
+                grid-template-columns: minmax(0, 2fr) minmax(80px, 1fr) auto;
+                gap: 10px;
+                align-items: center;
+                margin: 12px 0;
+            }
+
+            .cooking-ingredient-row input,
+            .cooking-ingredient-row select {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .cooking-ingredient-row button {
+                white-space: nowrap;
+            }
+
+            /* Collection progress */
+            .collection-progress {
+                background: var(--bg);
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 15px;
+                margin: 15px 0;
+            }
+
+            .progress-track {
+                width: 100%;
+                height: 12px;
+                background: var(--border);
+                border-radius: 20px;
+                overflow: hidden;
+                margin-top: 10px;
+            }
+
+            .progress-fill {
+                height: 100%;
+                background: var(--accent);
+                border-radius: 20px;
+                transition: width 0.3s ease;
+            }
+
+            /* Better mobile cooking rows */
+            @media (max-width: 600px) {
+                .cooking-ingredient-row {
+                    grid-template-columns: minmax(0, 1fr) 75px;
+                }
+
+                .cooking-ingredient-row button {
+                    grid-column: 1 / -1;
+                }
+            }
         </style>
     </head>
 
@@ -590,11 +669,35 @@
                 </button>
             </header>
             <nav>
-                <button class="nav-btn active" onclick="showSection('daily',this)">📅 Daily Tasks</button>
-                <button class="nav-btn" onclick="showSection('encyclopedia',this)">📖 Encyclopedia</button>
-                <button class="nav-btn" onclick="showSection('calculator',this)">🍳 Profit Calculator</button>
-                <button class="nav-btn" onclick="showSection('inventory',this)">🎒 My Inventory</button>
-                <button class="nav-btn" onclick="showSection('collection',this)">✨ Undiscovered</button>
+                <button class="nav-btn active"
+                    onclick="showSection('daily',this)">
+                    📅 Daily Tasks
+                </button>
+
+                <button class="nav-btn"
+                    onclick="showSection('encyclopedia',this)">
+                    📖 Encyclopedia
+                </button>
+
+                <button class="nav-btn"
+                    onclick="showSection('dishes',this)">
+                    🍲 Dish Encyclopedia
+                </button>
+
+                <button class="nav-btn"
+                    onclick="showSection('calculator',this)">
+                    🍳 Profit Calculator
+                </button>
+
+                <button class="nav-btn"
+                    onclick="showSection('inventory',this)">
+                    🎒 My Inventory
+                </button>
+
+                <button class="nav-btn"
+                    onclick="showSection('collection',this)">
+                    ✨ Undiscovered
+                </button>
             </nav>
 
             <!-- DAILY TASKS -->
@@ -891,23 +994,20 @@
                 </div>
             </section>
 
-            <!-- SECTION 5: UNDISCOVERED COLLECTION -->
+            <!-- UNDISCOVERED COLLECTION -->
             <section id="collection" class="section">
                 <div class="card">
                     <h2>✨ Undiscovered Collection</h2>
-                    <p class="subtitle">Track everything you have yet to find.</p>
+                    <p class="subtitle">Track everything you have yet to find. </p>
                     <div id="collection-progress"></div>
-                    <input id="collection-search"
-                           placeholder="Search collection..."
-                           oninput="renderCollection()">
+                    <input
+                        id="collection-search"
+                        placeholder="Search collection..."
+                        oninput="renderUndiscoveredCollection()"
+                    >
                     <div id="collection-list"></div>
                 </div>
             </section>
-
-            <button class="nav-btn"
-                    onclick="showSection('dishes',this)">
-                📚 Dish Encyclopedia
-            </button>
 
             <!-- DATA BACKUP -->
             <div class="card">
@@ -924,137 +1024,12 @@
             </div>
         </div>
 
-        <!-- UNDISCOVERED COLLECTION -->
-        <section class="encyclopedia-section" id="undiscovered-collection">
-            <div class="section-header">
-                <div>
-                    <h2>🌱 Undiscovered Collection</h2>
-                    <p class="subtitle">
-                        Prepare your reference before finding new items
-                    </p>
-                </div>
-                <span class="counter" id="undiscovered-counter">0 Items</span>
-            </div>
-            <p class="subtitle" style="margin-bottom:15px;">
-                These items remain in your reference database.
-                Mark them discovered when you obtain them.
-            </p>
-            <div id="undiscovered-list" class="ingredient-grid"></div>
-        </section>
-
-        <!-- ==========================================
-             COOKING PROFIT CALCULATOR
-        ========================================== -->
-        <section class="cooking-section" id="cooking-calculator">
-            <div class="section-header">
-                <div>
-                    <h2>🍳 Cooking Profit Calculator</h2>
-                    <p class="subtitle">
-                        Compare ingredient costs against dish selling prices
-                    </p>
-                </div>
-            </div>
-            <div class="cooking-controls">
-                <select id="cooking-dish-select"
-                    onchange="loadCookingDish()">
-                    <option value="">Select a dish...</option>
-                </select>
-            </div>
-            <div class="cooking-results" style="margin-top:10px;">
-                <h3>Dish Information</h3>
-                <div class="cooking-form">
-                    <input id="cooking-dish-name"
-                        placeholder="Dish name">
-                    <input id="cooking-selling-price"
-                        type="number"
-                        min="0"
-                        placeholder="Selling price (🪙)">
-                    <select id="cooking-discovered">
-                        <option value="false">Recipe not yet discovered</option>
-                        <option value="true">Recipe discovered</option>
-                    </select>
-                </div>
-                <p class="cooking-note">
-                    Selling price is the amount you receive when selling
-                    the finished dish, not its ingredient cost.
-                </p>
-                <button class="btn-primary"
-                    type="button"
-                    onclick="saveCookingDish()">
-                    Save Dish Information
-                </button>
-            </div>
-
-            <!-- RECIPE INGREDIENTS -->
-            <div class="cooking-results">
-                <div class="section-header">
-                    <div>
-                        <h3>Recipe Ingredients</h3>
-                        <p class="subtitle">
-                            Add the ingredients and quantities required
-                        </p>
-                    </div>
-                </div>
-                <div id="cooking-recipe-rows"></div>
-                <div class="cooking-controls">
-                    <button class="btn-outline"
-                        type="button"
-                        onclick="addCookingIngredientRow()">
-                        + Add Ingredient
-                    </button>
-                    <button class="btn-primary"
-                        type="button"
-                        onclick="saveCookingDish()">
-                        Save Recipe
-                    </button>
-                </div>
-            </div>
-
-            <!-- CALCULATION RESULTS -->
-            <div class="cooking-results">
-                <h3>💰 Profit & Loss Breakdown</h3>
-                <div class="cooking-result-line">
-                    <span>Total Ingredient Cost</span>
-                    <strong id="cooking-total-cost">0 🪙</strong>
-                </div>
-                <div class="cooking-result-line">
-                    <span>Dish Selling Price</span>
-                    <strong id="cooking-total-selling">Unknown</strong>
-                </div>
-                <div class="cooking-result-line">
-                    <span>Profit / Loss</span>
-                    <strong id="cooking-profit-result">Awaiting data</strong>
-                </div>
-                <p id="cooking-result-status"
-                    class="cooking-note">
-                    Select a dish and enter its recipe to calculate.
-                </p>
-            </div>
-
-            <!-- INVENTORY CHECK -->
-            <div class="cooking-results">
-                <h3>🎒 Inventory Availability</h3>
-                <p class="subtitle">
-                    Check whether you have enough ingredients to prepare this dish.
-                </p>
-                <div id="cooking-inventory-result"
-                    style="margin-top:12px;">
-                    Select a dish to check your inventory.
-                </div>
-            </div>
-        </section>
-
         <script>
-            // ==========================================
-            // DAILY TASKS AND 3 AM RESET
-            // ==========================================
+            /* =========================================
+               DAILY TASK DATABASE
+            ========================================= */
 
-            const STORAGE_KEY = 'pp_routine_data';
-            const DEFAULTS_KEY = 'pp_routine_defaults';
-            const RESET_KEY = 'pp_routine_reset_dates';
-
-            // Original daily tasks
-            const defaultDaily = [
+            const defaultDailyTasks = [
                 "Daily Log In Rewards",
                 "Fertilizer - Morning",
                 "Buy 1st Star Anchor from the Loomix Mart",
@@ -1171,59 +1146,128 @@
                 "Wildgrass - 1 🪙"
             ];
 
-            // Saved defaults
-            let taskDefaults = {
-                daily: defaultDaily,
-                price: defaultPrice
+            /* ==========================================
+               DAILY TASK STORAGE
+            ========================================== */
+
+            // Dedicated storage keys.
+            // These are separate from the ingredient and cooking databases.
+
+            const STORAGE_KEY = 'pp_daily_tasks_v1';
+            const DEFAULTS_KEY = 'pp_daily_defaults_v1';
+            const RESET_KEY = 'pp_daily_reset_v1';
+
+            // Keep the daily task data in one consistent format.
+
+            let state = {
+                daily: []
             };
 
-            // Existing data structure preserved
-            let state = {
-                daily: [],
-                price: []
-            };
+            // Generate unique IDs for tasks, ingredients and dishes.
 
             function createId() {
-                return crypto.randomUUID();
+                if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                    return window.crypto.randomUUID();
+                }
+
+                return 'pp-' + Date.now() + '-' +
+                    Math.random().toString(36).slice(2, 11);
             }
+
+
+            /* ==========================================
+               DAILY TASK DEFAULTS
+            ========================================== */
+
+            let taskDefaults = {
+                daily: [...defaultDailyTasks]
+            };
 
             function loadTaskDefaults() {
                 try {
-                    const saved = JSON.parse(localStorage.getItem(DEFAULTS_KEY) || '{}');
+                    const saved = JSON.parse(
+                        localStorage.getItem(DEFAULTS_KEY) || 'null'
+                    );
 
-                    Object.keys(taskDefaults).forEach(type => {
-                        if (Array.isArray(saved[type])) {
-                            taskDefaults[type] = saved[type];
-                        }
-                    });
-                } catch(e) {
-                    console.warn("Could not load task defaults.");
+                    if (saved && Array.isArray(saved.daily)) {
+                        taskDefaults.daily = saved.daily.filter(
+                            task => typeof task === 'string' && task.trim()
+                        );
+                    }
+                } catch (error) {
+                    console.warn('Could not load daily task defaults:', error);
+
+                    taskDefaults.daily = [...defaultDailyTasks];
                 }
             }
 
             function saveTaskDefaults() {
-                localStorage.setItem(DEFAULTS_KEY, JSON.stringify(taskDefaults));
+                try {
+                    localStorage.setItem(
+                        DEFAULTS_KEY,
+                        JSON.stringify(taskDefaults)
+                    );
+                } catch (error) {
+                    console.error('Could not save daily task defaults:', error);
+                    alert('Unable to save your default tasks.');
+                }
             }
+
+
+            /* ==========================================
+               LOAD AND SAVE DAILY TASKS
+            ========================================== */
 
             function saveState() {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                try {
+                    localStorage.setItem(
+                        STORAGE_KEY,
+                        JSON.stringify(state)
+                    );
+                } catch (error) {
+                    console.error('Could not save daily tasks:', error);
+                    alert('Unable to save your daily tasks.');
+                }
             }
 
-            function initializeDailyTasks() {
+            function loadDailyState() {
                 loadTaskDefaults();
 
                 try {
-                    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                    const saved = localStorage.getItem(STORAGE_KEY);
 
-                    state.daily = Array.isArray(saved.daily) ? saved.daily : [];
-                    state.price = Array.isArray(saved.price) ? saved.price : [];
+                    if (saved !== null) {
+                        const parsed = JSON.parse(saved);
 
-                } catch(e) {
-                    state.daily = [];
-                    state.price = [];
-                }
+                        if (Array.isArray(parsed.daily)) {
+                            state.daily = parsed.daily
+                                .filter(task =>
+                                    task &&
+                                    typeof task.text === 'string'
+                                )
+                                .map(task => ({
+                                    id: task.id || createId(),
+                                    text: task.text,
+                                    completed: task.completed === true,
+                                    isDefault: task.isDefault === true
+                                }));
+                        } else {
+                            state.daily = [];
+                        }
 
-                if (state.daily.length === 0) {
+                    } else {
+                        // First-time initialization.
+                        state.daily = taskDefaults.daily.map(text => ({
+                            id: createId(),
+                            text,
+                            completed: false,
+                            isDefault: true
+                        }));
+                    }
+
+                } catch (error) {
+                    console.error('Could not load daily tasks:', error);
+
                     state.daily = taskDefaults.daily.map(text => ({
                         id: createId(),
                         text,
@@ -1232,135 +1276,181 @@
                     }));
                 }
 
-                if (state.price.length === 0) {
-                    state.price = taskDefaults.price.map(text => ({
-                        id: createId(),
-                        text,
-                        completed: false,
-                        isDefault: true
-                    }));
-                }
-
-                state.daily.forEach(task => {
-                    if (task.isDefault === undefined) {
-                        task.isDefault = taskDefaults.daily.includes(task.text);
-                    }
-                });
-
-                state.price.forEach(task => {
-                    if (task.isDefault === undefined) {
-                        task.isDefault = taskDefaults.price.includes(task.text);
-                    }
-                });
-
                 saveState();
-                checkDailyReset();
-                renderDailyTasks();
             }
 
-            // The daily cycle runs from 3 AM to 2:59 AM.
+
+            /* ==========================================
+               3 AM DAILY RESET
+            ========================================== */
+
+            // A daily cycle runs from 3:00 AM until 2:59 AM
+            // the following calendar day.
+
             function getDailyCycleDate(date = new Date()) {
                 const adjusted = new Date(date);
 
-                // Shift the daily cycle back by 3 hours
                 adjusted.setHours(adjusted.getHours() - 3);
+
                 const year = adjusted.getFullYear();
                 const month = String(adjusted.getMonth() + 1).padStart(2, '0');
                 const day = String(adjusted.getDate()).padStart(2, '0');
+
                 return `${year}-${month}-${day}`;
             }
 
             function checkDailyReset() {
                 const currentCycle = getDailyCycleDate();
+
                 let resetData = {};
+
                 try {
                     resetData = JSON.parse(
                         localStorage.getItem(RESET_KEY) || '{}'
                     );
                 } catch (error) {
-                    resetData = {};
+                    console.warn('Could not read daily reset date:', error);
                 }
 
-                // Only reset when a new daily cycle begins
-                if (resetData.dailyCycle !== currentCycle) {
-                    state.daily.forEach(task => {
-                        task.completed = false;
-                    });
-                    resetData.dailyCycle = currentCycle;
+                // Do nothing if the current daily cycle has already been processed.
+
+                if (resetData.dailyCycle === currentCycle) {
+                    return;
+                }
+
+                // Uncheck every task when a new cycle begins.
+
+                state.daily.forEach(task => {
+                    task.completed = false;
+                });
+
+                resetData.dailyCycle = currentCycle;
+
+                try {
                     localStorage.setItem(
                         RESET_KEY,
                         JSON.stringify(resetData)
                     );
-                    saveState();
-                    console.log('Daily tasks have reset!');
+                } catch (error) {
+                    console.error('Could not save reset date:', error);
                 }
+
+                saveState();
                 renderDailyTasks();
+
+                console.log('Petit Planet daily tasks have reset!');
             }
+
+
+            /* ==========================================
+               RENDER DAILY TASKS
+            ========================================== */
 
             function renderDailyTasks() {
                 const list = document.getElementById('daily-list');
+                const counter = document.getElementById('daily-counter');
 
                 if (!list) return;
 
                 list.innerHTML = '';
 
                 state.daily.forEach(task => {
+
                     const item = document.createElement('div');
 
                     item.className = 'task-item' +
                         (task.completed ? ' completed' : '');
 
                     const checkbox = document.createElement('input');
+
                     checkbox.type = 'checkbox';
                     checkbox.checked = task.completed;
+                    checkbox.setAttribute('aria-label', 'Complete ' + task.text);
 
                     checkbox.addEventListener('change', () => {
                         task.completed = checkbox.checked;
+
                         saveState();
                         renderDailyTasks();
                     });
 
                     const text = document.createElement('span');
+
                     text.textContent = task.text;
                     text.style.flex = '1';
                     text.style.cursor = 'pointer';
 
-                    text.onclick = () => {
+                    text.addEventListener('click', () => {
                         task.completed = !task.completed;
+
                         saveState();
                         renderDailyTasks();
-                    };
+                    });
 
                     const remove = document.createElement('button');
+
+                    remove.type = 'button';
                     remove.className = 'danger';
                     remove.textContent = '×';
+                    remove.title = 'Delete task';
 
-                    remove.onclick = () => {
-                        if (confirm(`Delete "${task.text}"?`)) {
-                            state.daily = state.daily.filter(t => t.id !== task.id);
-                            saveState();
-                            renderDailyTasks();
-                        }
-                    };
+                    remove.addEventListener('click', () => {
+
+                        if (!confirm(`Delete "${task.text}"?`)) return;
+
+                        state.daily = state.daily.filter(
+                            existing => existing.id !== task.id
+                        );
+
+                        saveState();
+                        renderDailyTasks();
+                    });
 
                     item.append(checkbox, text, remove);
                     list.appendChild(item);
                 });
 
-                const completed = state.daily.filter(t => t.completed).length;
+                const completed = state.daily.filter(
+                    task => task.completed
+                ).length;
+
                 const total = state.daily.length;
+
                 const percentage = total === 0
                     ? 0
                     : Math.round((completed / total) * 100);
-                document.getElementById('daily-counter').textContent =
-                    `${completed}/${total} completed (${percentage}%)`;
+
+                if (counter) {
+                    counter.textContent =
+                        `${completed}/${total} completed (${percentage}%)`;
+                }
             }
+
+
+            /* ==========================================
+               ADD DAILY TASK
+            ========================================== */
 
             function addDailyTask() {
                 const input = document.getElementById('daily-input');
+
+                if (!input) return;
+
                 const text = input.value.trim();
 
-                if (!text) return;
+                if (!text) {
+                    alert('Please enter a task.');
+                    return;
+                }
+
+                const duplicate = state.daily.some(
+                    task => task.text.toLowerCase() === text.toLowerCase()
+                );
+
+                if (duplicate) {
+                    alert('This task already exists.');
+                    return;
+                }
 
                 state.daily.push({
                     id: createId(),
@@ -1370,9 +1460,15 @@
                 });
 
                 input.value = '';
+
                 saveState();
                 renderDailyTasks();
             }
+
+
+            /* ==========================================
+               MANUAL DAILY RESET
+            ========================================== */
 
             function resetDaily() {
                 if (!confirm('Uncheck all daily tasks?')) return;
@@ -1385,19 +1481,26 @@
                 renderDailyTasks();
             }
 
-            // Edit default tasks
+
+            /* ==========================================
+               EDIT DEFAULT DAILY TASKS
+            ========================================== */
+
             function editDailyDefaults() {
+
                 const current = taskDefaults.daily.join('\n');
 
                 const updated = prompt(
-                    'Edit your default daily tasks. Enter one task per line:',
+                    'Edit your default daily tasks.\n' +
+                    'Enter one task per line:',
                     current
                 );
 
                 if (updated === null) return;
 
-                const tasks = updated.split('\n')
-                    .map(t => t.trim())
+                const tasks = updated
+                    .split('\n')
+                    .map(task => task.trim())
                     .filter(Boolean);
 
                 if (!tasks.length) {
@@ -1405,13 +1508,21 @@
                     return;
                 }
 
-                const oldDefaults = state.daily.filter(t => t.isDefault);
-                const customTasks = state.daily.filter(t => !t.isDefault);
+                const uniqueTasks = [...new Set(tasks)];
 
-                taskDefaults.daily = tasks;
+                const oldDefaults = state.daily.filter(
+                    task => task.isDefault
+                );
 
-                const updatedDefaults = tasks.map(text => {
-                    const existing = oldDefaults.find(t => t.text === text);
+                const customTasks = state.daily.filter(
+                    task => !task.isDefault
+                );
+
+                const updatedDefaults = uniqueTasks.map(text => {
+
+                    const existing = oldDefaults.find(
+                        task => task.text === text
+                    );
 
                     return existing || {
                         id: createId(),
@@ -1421,18 +1532,44 @@
                     };
                 });
 
-                state.daily = [...updatedDefaults, ...customTasks];
+                taskDefaults.daily = uniqueTasks;
+
+                state.daily = [
+                    ...updatedDefaults,
+                    ...customTasks
+                ];
 
                 saveTaskDefaults();
                 saveState();
+
                 renderDailyTasks();
+
+                alert('Your default daily tasks have been updated!');
             }
 
-            // ==========================================
-            // AUTOMATIC RESET MONITORING
-            // ==========================================
 
-            // Check whenever the user returns to the website
+            /* ==========================================
+               INITIALIZE DAILY TASK SYSTEM
+            ========================================== */
+
+            function initializeDailyTasks() {
+
+                loadDailyState();
+
+                // Check whether the current 3 AM cycle requires a reset.
+                checkDailyReset();
+
+                renderDailyTasks();
+
+            }
+
+
+            /* ==========================================
+               AUTOMATIC RESET MONITORING
+            ========================================== */
+
+            // Check when returning to the website.
+
             document.addEventListener('visibilitychange', () => {
 
                 if (!document.hidden) {
@@ -1441,21 +1578,22 @@
 
             });
 
-            // Check when the browser window regains focus
+            // Check when the browser window regains focus.
+
             window.addEventListener('focus', () => {
                 checkDailyReset();
             });
 
-            // Check when the page is restored from browser cache
+            // Check when restored from browser cache.
+
             window.addEventListener('pageshow', () => {
                 checkDailyReset();
             });
 
-            // Check periodically while the website is open
+            // Check every 30 seconds while the website is open.
+
             setInterval(() => {
-
                 checkDailyReset();
-
             }, 30000);
 
             // ==========================================
@@ -3260,7 +3398,6 @@
                 document.querySelectorAll('.nav-btn').forEach(navButton => {
                     navButton.classList.remove('active');
                 });
-o your Dish Encyclopedia starts as complete as possible
                 if (button) {
                     button.classList.add('active');
                 }
