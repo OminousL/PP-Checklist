@@ -537,6 +537,16 @@
                 font-size: .85rem;
             }
 
+            .data-management-footer {
+                margin-top: 35px;
+                padding-top: 20px;
+                border-top: 2px solid var(--border);
+            }
+
+            .data-management-footer .card {
+                margin-bottom: 0;
+            }
+
             @media(max-width:600px) {
                 .cooking-form {
                     grid-template-columns: 1fr;
@@ -654,15 +664,6 @@
                 }
             }
 
-            /* Restore orange daily task checkmarks */
-            .task-item input[type="checkbox"] {
-                accent-color: var(--accent);
-                width: 20px;
-                height: 20px;
-                cursor: pointer;
-                flex: 0 0 20px;
-            }
-
             /* ==========================================
                ITEM AND DISH IMAGES
             ========================================== */
@@ -726,13 +727,123 @@
                 margin-top: 8px;
             }
 
-            /* Mobile image sizing */
 
+            /* Ingredient image display improvements */
+            .ingredient-card .item-image {
+                object-fit: contain;
+                width: 100%;
+                height: 150px;
+            }
+
+            .ingredient-card .item-image-placeholder {
+                width: 100%;
+                height: 150px;
+            }
+
+            .ingredient-card {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+
+            .item-image {
+                object-fit: contain;
+            }
+
+            /* Mobile image sizing */
             @media (max-width: 600px) {
                 .item-image,
                 .item-image-placeholder {
                     height: 135px;
                 }
+            }
+
+            /* ==========================================
+               SHARED DATA MANAGEMENT FOOTER
+            ========================================== */
+
+            .data-management-footer {
+                width: 100%;
+                margin-top: 30px;
+                padding-bottom: 15px;
+            }
+
+            .data-management-footer .card {
+                margin-bottom: 0;
+            }
+
+            .data-management-footer h3 {
+                color: var(--accent);
+            }
+
+            .data-management-footer .flex {
+                margin-top: 15px;
+            }
+
+            /* Restore orange daily task checkmarks */
+            .task-item input[type="checkbox"] {
+                accent-color: var(--accent);
+                width: 20px;
+                height: 20px;
+                cursor: pointer;
+                flex: 0 0 20px;
+            }
+
+            .checkbox-container {
+                position: relative;
+                display: block;
+                width: 24px;
+                height: 24px;
+                margin-right: 15px;
+                cursor: pointer;
+                user-select: none;
+            }
+
+            .checkbox-container input {
+                position: absolute;
+                opacity: 0;
+                cursor: pointer;
+                height: 0;
+                width: 0;
+            }
+
+            .checkmark {
+                position: absolute;
+                top: 0;
+                left: 0;
+                height: 24px;
+                width: 24px;
+                background-color: var(--bg-color);
+                border: 2px solid var(--border);
+                border-radius: 6px;
+            }
+
+            .checkbox-container:hover input ~ .checkmark {
+                border-color: var(--accent);
+            }
+
+            .checkbox-container input:checked ~ .checkmark {
+                background-color: var(--accent);
+                border-color: var(--accent);
+            }
+
+            .checkmark:after {
+                content: "";
+                position: absolute;
+                display: none;
+            }
+
+            .checkbox-container input:checked ~ .checkmark:after {
+                display: block;
+            }
+
+            .checkbox-container .checkmark:after {
+                left: 8px;
+                top: 4px;
+                width: 5px;
+                height: 10px;
+                border: solid #000;
+                border-width: 0 2px 2px 0;
+                transform: rotate(45deg);
             }
         </style>
     </head>
@@ -865,6 +976,11 @@
                             placeholder="Ingredient or creature name"
                             required
                         >
+                        <input
+                            type="url"
+                            id="new-ingredient-image"
+                            placeholder="Image URL (optional)"
+                        >
                         <select id="new-ingredient-category">
                             <option value="crop">Crop</option>
                             <option value="fruit">Fruit</option>
@@ -984,10 +1100,8 @@
                         <button class="primary" type="submit">
                             + Add Dish
                         </button>
-
                     </form>
                 </div>
-
             </section>
 
             <!-- ==========================================
@@ -1170,61 +1284,38 @@
             ========================================== -->
 
             <section id="collection" class="section">
-
                 <div class="card">
-
                     <h2>✨ Undiscovered Collection</h2>
-
                     <p class="subtitle">
                         Track everything you have yet to find.
                     </p>
-
                     <div
                         id="collection-progress"
                         class="collection-progress"
                     >
                         Collection progress will appear here.
                     </div>
-
                     <div class="flex">
-
                         <input
                             id="collection-search"
                             type="search"
                             placeholder="Search collection..."
                             oninput="renderUndiscoveredCollection()"
                         >
-
                         <span
                             class="counter"
                             id="undiscovered-counter"
                         >
                             0 Items
                         </span>
-
                     </div>
-
                     <div
                         id="undiscovered-list"
                         class="ingredient-grid"
                     ></div>
 
                 </div>
-
-            <!-- DATA BACKUP -->
-            <div class="card">
-                <h3>💾 Data Management</h3>
-                <p class="small">Back up your Petit Planet dashboard or restore a previous backup.</p>
-                <div class="flex">
-                    <button class="secondary" onclick="exportData()">Export Backup</button>
-                    <button class="secondary" onclick="document.getElementById('import-file').click()">
-                        Import Backup
-                    </button>
-                    <input type="file" id="import-file" accept=".json"
-                           style="display:none" onchange="importData(event)">
-                </div>
-            </div>
-        </div>
+            </section>
 
         <script>
             /* =========================================
@@ -1755,14 +1846,11 @@
             ========================================== */
 
             function initializeDailyTasks() {
-
                 loadDailyState();
 
                 // Check whether the current 3 AM cycle requires a reset.
                 checkDailyReset();
-
                 renderDailyTasks();
-
             }
 
 
@@ -1771,29 +1859,23 @@
             ========================================== */
 
             // Check when returning to the website.
-
             document.addEventListener('visibilitychange', () => {
-
                 if (!document.hidden) {
                     checkDailyReset();
                 }
-
             });
 
             // Check when the browser window regains focus.
-
             window.addEventListener('focus', () => {
                 checkDailyReset();
             });
 
             // Check when restored from browser cache.
-
             window.addEventListener('pageshow', () => {
                 checkDailyReset();
             });
 
             // Check every 30 seconds while the website is open.
-
             setInterval(() => {
                 checkDailyReset();
             }, 30000);
@@ -1986,10 +2068,14 @@
                                     : 0,
                                 discovered: item.discovered !== false,
                                 rarity: item.rarity || '',
-                                notes: item.notes || ''
+                                notes: item.notes || '',
+                                image: typeof item.image === 'string'
+                                    ? item.image
+                                    : ''
                             }));
 
                         saveIngredients();
+
                     } else {
                         ingredients = starterIngredients.map(item => ({
                             id: createId(),
@@ -1997,7 +2083,8 @@
                             discovered: true,
                             quantity: 0,
                             rarity: item.rarity || '',
-                            notes: item.notes || ''
+                            notes: item.notes || '',
+                            image: item.image || ''
                         }));
 
                         saveIngredients();
@@ -2008,7 +2095,6 @@
                     ingredients = [];
                 }
             }
-
 
             // ==========================================
             // INGREDIENT ENCYCLOPEDIA
@@ -2023,6 +2109,51 @@
                 if (button) button.classList.add('active');
 
                 renderIngredients();
+            }
+
+            // ==========================================
+            // INGREDIENT IMAGE HELPER
+            // ==========================================
+
+            function createIngredientImage(item) {
+                const wrapper = document.createElement('div');
+
+                if (item.image) {
+                    try {
+                        const url = new URL(item.image);
+
+                        if (url.protocol === 'https:' || url.protocol === 'http:') {
+                            const img = document.createElement('img');
+
+                            img.className = 'item-image';
+                            img.src = url.href;
+                            img.alt = item.name;
+                            img.loading = 'lazy';
+
+                            img.onerror = () => {
+                                wrapper.innerHTML = '';
+                                wrapper.appendChild(createImagePlaceholder());
+                            };
+
+                            wrapper.appendChild(img);
+                            return wrapper;
+                        }
+                    } catch(error) {
+                        // Invalid image URL: show placeholder.
+                    }
+                }
+
+                wrapper.appendChild(createImagePlaceholder());
+                return wrapper;
+            }
+
+            function createImagePlaceholder() {
+                const placeholder = document.createElement('div');
+
+                placeholder.className = 'item-image-placeholder';
+                placeholder.textContent = '🖼️ No image added';
+
+                return placeholder;
             }
 
             // ==========================================
@@ -2105,6 +2236,8 @@
                     const card = document.createElement('article');
                     card.className = 'ingredient-card';
 
+                    const image = createIngredientImage(item);
+
                     const heading = document.createElement('h3');
                     heading.textContent = item.name;
 
@@ -2160,9 +2293,11 @@
 
                         saveIngredients();
                         renderAllIngredients();
+                        renderAllCookingDisplays();
                     };
 
                     card.append(
+                        image,
                         heading,
                         categoryText,
                         status,
@@ -2205,6 +2340,10 @@
                     'new-ingredient-notes'
                 ).value.trim();
 
+                const image = document.getElementById(
+                    'new-ingredient-image'
+                ).value.trim();
+
                 const discovered = document.getElementById(
                     'new-ingredient-status'
                 ).value === 'discovered';
@@ -2234,6 +2373,7 @@
                 ingredients.push({
                     id: createId(),
                     name,
+                    image,
                     category,
                     price,
                     discovered,
@@ -2247,6 +2387,7 @@
                 event.target.reset();
 
                 renderAllIngredients();
+                renderAllCookingDisplays();
 
                 alert(`${name} was added successfully!`);
             }
@@ -2313,7 +2454,29 @@
                 const notes = prompt('Notes:', item.notes || '');
                 if (notes === null) return;
 
+                const image = prompt(
+                    'Image URL (leave blank to remove image):',
+                    item.image || ''
+                );
+
+                if (image === null) return;
+
+                if (image.trim() !== '') {
+                    try {
+                        const url = new URL(image.trim());
+
+                        if (!['https:', 'http:'].includes(url.protocol)) {
+                            alert('Please enter a valid HTTP or HTTPS image URL.');
+                            return;
+                        }
+                    } catch(error) {
+                        alert('Please enter a valid image URL.');
+                        return;
+                    }
+                }
+
                 item.name = name.trim();
+                item.image = image.trim();
                 item.price = price.trim() === '' ? null : Number(price);
                 item.category = cleanCategory;
                 item.rarity = rarity.trim();
@@ -2321,6 +2484,7 @@
 
                 saveIngredients();
                 renderAllIngredients();
+                renderAllCookingDisplays();
             }
 
             // ==========================================
@@ -2386,6 +2550,8 @@
                     const card = document.createElement('article');
                     card.className = 'ingredient-card';
 
+                    const image = createIngredientImage(item);
+
                     const heading = document.createElement('h3');
                     heading.textContent = item.name;
 
@@ -2426,6 +2592,7 @@
                         item.quantity = newQuantity;
                         saveIngredients();
                         renderAllIngredients();
+                        renderAllCookingDisplays();
                     };
 
                     const remove = document.createElement('button');
@@ -2438,11 +2605,18 @@
                         item.quantity = 0;
                         saveIngredients();
                         renderAllIngredients();
+                        renderAllCookingDisplays();
                     };
 
                     card.append(
-                        heading, category, price, quantity,
-                        value, amount, remove
+                        image,
+                        heading,
+                        category,
+                        price,
+                        quantity,
+                        value,
+                        amount,
+                        remove
                     );
 
                     grid.appendChild(card);
@@ -3186,7 +3360,7 @@
 
                     if (
                         ingredientId &&
-                        Number.isFinite(quantity) &&
+                        Number.isSafeInteger(quantity) &&
                         quantity > 0
                     ) {
                         recipe.push({
@@ -3566,12 +3740,70 @@
             }
 
             // ==========================================
-            // REFRESH COOKING DISPLAYS
+            // REFRESH COOKING INGREDIENT SELECTORS
+            // ==========================================
+
+            function refreshCookingIngredientSelectors() {
+
+                const rows = document.querySelectorAll(
+                    '#cooking-recipe-rows .cooking-ingredient-row'
+                );
+
+                rows.forEach(row => {
+
+                    const select = row.querySelector('.recipe-ingredient');
+
+                    if (!select) return;
+
+                    // Remember the currently selected ingredient
+                    const previousValue = select.value;
+
+                    // Rebuild the dropdown
+                    select.innerHTML = '';
+
+                    const placeholder = document.createElement('option');
+                    placeholder.value = '';
+                    placeholder.textContent = 'Select ingredient...';
+
+                    select.appendChild(placeholder);
+
+                    ingredients.forEach(ingredient => {
+
+                        const option = document.createElement('option');
+
+                        option.value = String(ingredient.id);
+
+                        option.textContent = ingredient.price == null
+                            ? `${ingredient.name} (Price unknown)`
+                            : `${ingredient.name} — ${ingredient.price} 🪙`;
+
+                        select.appendChild(option);
+                    });
+
+                    // Restore the selection if the ingredient still exists
+                    if (
+                        ingredients.some(
+                            item => String(item.id) === previousValue
+                        )
+                    ) {
+                        select.value = previousValue;
+                    } else {
+                        select.value = '';
+                    }
+                });
+
+                calculateCookingProfit();
+                checkCookingInventory();
+            }
+
+            // ==========================================
+            // REFRESH ALL COOKING DISPLAYS
             // ==========================================
 
             function renderAllCookingDisplays() {
                 renderDishEncyclopedia();
                 renderCookingDishSelector();
+                refreshCookingIngredientSelectors();
                 calculateCookingProfit();
                 checkCookingInventory();
                 if (typeof renderCookableRecipes === 'function') {
@@ -3628,4 +3860,19 @@
             });
         </script>
     </body>
+    <footer class="data-management-footer">
+        <!-- DATA BACKUP -->
+        <div class="card">
+            <h3>💾 Data Management</h3>
+            <p class="small">Back up your Petit Planet dashboard or restore a previous backup.</p>
+            <div class="flex">
+                <button class="secondary" onclick="exportData()">Export Backup</button>
+                <button class="secondary" onclick="document.getElementById('import-file').click()">
+                    Import Backup
+                </button>
+                <input type="file" id="import-file" accept=".json"
+                       style="display:none" onchange="importData(event)">
+            </div>
+        </div>
+    </footer>
 </html>
