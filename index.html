@@ -1,1166 +1,3292 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Petit Planet - Routine Tracker</title>
-    <link rel="icon" type="image/png" href="https://petitplanetcalc.com/favicon.svg">
-    <style>
-        :root {
-            --bg-color: #121629;
-            --card-bg: #1E2542;
-            --text-main: #f8fafc;
-            --text-dim: #94a3b8;
-            --accent: #FF8C5A;
-            --accent-hover: #0ea5e9;
-            --danger: #ef4444;
-            --success: #22c55e;
-            --border: #334155;
-            --radius: 12px;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            line-height: 1.6;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 800px;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        h1 {
-            font-size: 2rem;
-            color: var(--accent);
-            margin-bottom: 5px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        p.subtitle {
-            color: var(--text-dim);
-            font-size: 0.9rem;
-        }
-
-        .section-card {
-            background: var(--card-bg);
-            border-radius: var(--radius);
-            padding: 20px;
-            margin-bottom: 25px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-            border: 1px solid var(--border);
-        }
-
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .section-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .section-title h2 {
-            font-size: 1.4rem;
-        }
-
-        .counter {
-            background: var(--bg-color);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            color: var(--accent);
-            font-weight: bold;
-            border: 1px solid var(--border);
-        }
-
-        .controls {
-            display: flex;
-            gap: 8px;
-        }
-
-        /* Input area */
-        .add-task-form {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 20px;
-        }
-
-        input[type="text"] {
-            flex-grow: 1;
-            background: var(--bg-color);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 10px 15px;
-            border-radius: 8px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        input[type="text"]:focus {
-            border-color: var(--accent);
-        }
-
-        button {
-            cursor: pointer;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 15px;
-            font-weight: 600;
-            transition: opacity 0.2s, transform 0.1s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            white-space: nowrap;
-        }
-
-        button:active {
-            transform: scale(0.98);
-        }
-
-        .btn-primary {
-            background: var(--accent);
-            color: #000;
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text-dim);
-            font-size: 0.8rem;
-        }
-
-        .btn-outline:hover {
-            color: var(--text-main);
-            border-color: var(--text-dim);
-        }
-
-        .btn-danger-text {
-            background: transparent;
-            color: var(--danger);
-            padding: 5px;
-            font-size: 1.2rem;
-        }
-
-        /* Task List */
-        .task-list {
-            list-style: none;
-        }
-
-        .task-item {
-            display: flex;
-            align-items: center;
-            padding: 12px;
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 8px;
-            margin-bottom: 8px;
-            transition: background 0.2s;
-        }
-
-        .task-item:hover {
-            background: rgba(255, 255, 255, 0.06);
-        }
-
-        .task-item.completed span {
-            text-decoration: line-through;
-            color: var(--text-dim);
-            opacity: 0.6;
-        }
-
-        .checkbox-container {
-            position: relative;
-            display: block;
-            width: 24px;
-            height: 24px;
-            margin-right: 15px;
-            cursor: pointer;
-            user-select: none;
-        }
-
-        .checkbox-container input {
-            position: absolute;
-            opacity: 0;
-            cursor: pointer;
-            height: 0;
-            width: 0;
-        }
-
-        .checkmark {
-            position: absolute;
-            top: 0;
-            left: 0;
-            height: 24px;
-            width: 24px;
-            background-color: var(--bg-color);
-            border: 2px solid var(--border);
-            border-radius: 6px;
-        }
-
-        .checkbox-container:hover input ~ .checkmark {
-            border-color: var(--accent);
-        }
-
-        .checkbox-container input:checked ~ .checkmark {
-            background-color: var(--accent);
-            border-color: var(--accent);
-        }
-
-        .checkmark:after {
-            content: "";
-            position: absolute;
-            display: none;
-        }
-
-        .checkbox-container input:checked ~ .checkmark:after {
-            display: block;
-        }
-
-        .checkbox-container .checkmark:after {
-            left: 8px;
-            top: 4px;
-            width: 5px;
-            height: 10px;
-            border: solid #000;
-            border-width: 0 2px 2px 0;
-            transform: rotate(45deg);
-        }
-
-        .task-text {
-            flex-grow: 1;
-            font-size: 1rem;
-            cursor: pointer;
-        }
-
-        /* Modal Overlay */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.7);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            backdrop-filter: blur(4px);
-        }
-
-        .modal {
-            background: var(--card-bg);
-            padding: 25px;
-            border-radius: var(--radius);
-            max-width: 400px;
-            width: 90%;
-            text-align: center;
-            border: 1px solid var(--border);
-        }
-
-        .modal h3 {
-            margin-bottom: 15px;
-        }
-
-        .modal p {
-            color: var(--text-dim);
-            margin-bottom: 20px;
-        }
-
-        .modal-buttons {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-        }
-
-        .btn-confirm {
-            background: var(--danger);
-            color: white;
-        }
-
-        .btn-cancel {
-            background: var(--border);
-            color: white;
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            h1 { font-size: 1.5rem; }
-            .section-header { flex-direction: column; align-items: flex-start; }
-            .controls { width: 100%; justify-content: space-between; }
-            .add-task-form { flex-direction: column; }
-            button { width: 100%; }
-        }
-    </style>
-</head>
-<body>
-
-    <div class="container">
-        <header>
-            <h1>PP Routine</h1>
-            <p class="subtitle">Petit Planet Daily Checklist</p>
-            <div class="controls" style="justify-content: center; margin-top: 15px;">
-                <button class="btn-primary" onclick="openDefaultsEditor()">
-                    Edit Default Tasks
-                </button>
-            </div>
-        </header>
-
-        <!-- Daily Tasks Section -->
-        <div class="section-card">
-            <div class="section-header">
-                <div class="section-title">
-                    <h2>Daily Tasks</h2>
-                    <span id="daily-counter" class="counter">0/0</span>
-                </div>
-                <div class="controls">
-                    <button class="btn-outline" onclick="showResetModal('daily')">Reset Progress</button>
-                </div>
-            </div>
-
-            <form class="add-task-form" onsubmit="handleAddTask(event, 'daily')">
-                <input type="text" id="daily-input" placeholder="Add a daily task..." required>
-                <button type="submit" class="btn-primary">Add</button>
-            </form>
-
-            <ul id="daily-list" class="task-list">
-                <!-- Daily items injected here -->
-            </ul>
-        </div>
-
-        <!-- Base Ingredient Price Section -->
-        <div class="section-card">
-            <div class="section-header">
-                <div class="section-title">
-                    <h2>Base Ingredient Prices for Reference</h2>
-                    <p class="subtitle">Steamed Seafood 53 🪙 | Catch of the Day 36 🪙 | Aromatic Fruit Tea 5 🪙 | Floral & Fruit Tea 4 🪙 | Fruit Skewers 2 🪙</p>
-                    <span id="price-counter" class="counter">0/0</span>
-                </div>
-                <div class="controls">
-                    <button class="btn-outline" onclick="showResetModal('price')">Reset Progress</button>
-                </div>
-            </div>
-        
-            <form class="add-task-form" onsubmit="handleAddTask(event, 'price')">
-                <input type="text" id="price-input" placeholder="Add a price tag..." required>
-                <button type="submit" class="btn-primary">Add</button>
-            </form>
-        
-            <ul id="price-list" class="task-list"></ul>
-        </div>
-
-        <!-- Weekly Tasks Section -->
-        <!-- <div class="section-card">
-            <div class="section-header">
-                <div class="section-title">
-                    <h2>Weekly Tasks</h2>
-                    <span id="weekly-counter" class="counter">0/0</span>
-                </div>
-                <div class="controls">
-                    <button class="btn-outline" onclick="showResetModal('weekly')">Reset Progress</button>
-                </div>
-            </div>
-
-            <form class="add-task-form" onsubmit="handleAddTask(event, 'weekly')">
-                <input type="text" id="weekly-input" placeholder="Add a weekly task..." required>
-                <button type="submit" class="btn-primary">Add</button>
-            </form>
-
-            <ul id="weekly-list" class="task-list"> -->
-                <!-- Weekly items injected here -->
-            <!-- </ul>
-        </div> -->
-
-        <!-- Weekly Battle Pass Tasks Section -->
-        <!-- <div class="section-card">
-            <div class="section-header">
-                <div class="section-title">
-                    <h2>Weekly Battle Pass</h2>
-                    <span id="weeklyBP-counter" class="counter">0/0</span>
-                </div>
-                <div class="controls">
-                    <button class="btn-outline" onclick="showResetModal('weeklyBP')">Reset Progress</button>
-                </div>
-            </div>
-        
-            <form class="add-task-form" onsubmit="handleAddTask(event, 'weeklyBP')">
-                <input type="text" id="weeklyBP-input" placeholder="Add a Battle Pass task..." required>
-                <button type="submit" class="btn-primary">Add</button>
-            </form>
-        
-            <ul id="weeklyBP-list" class="task-list"></ul>
-        </div> -->
-
-        <!-- Monthly Tasks Section -->
-        <!-- <div class="section-card">
-            <div class="section-header">
-                <div class="section-title">
-                    <h2>Monthly Tasks</h2>
-                    <span id="monthly-counter" class="counter">0/0</span>
-                </div>
-                <div class="controls">
-                    <button class="btn-outline" onclick="showResetModal('monthly')">Reset Progress</button>
-                </div>
-            </div>
-        
-            <form class="add-task-form" onsubmit="handleAddTask(event, 'monthly')">
-                <input type="text" id="monthly-input" placeholder="Add a monthly task..." required>
-                <button type="submit" class="btn-primary">Add</button>
-            </form>
-        
-            <ul id="monthly-list" class="task-list"></ul>
-        </div> -->
-
-        <!-- Yearly Tasks Section -->
-        <!-- <div class="section-card">
-            <div class="section-header">
-                <div class="section-title">
-                    <h2>Yearly Tasks</h2>
-                    <span id="yearly-counter" class="counter">0/0</span>
-                </div>
-                <div class="controls">
-                    <button class="btn-outline" onclick="showResetModal('yearly')">Reset Progress</button>
-                </div>
-            </div>
-
-            <form class="add-task-form" onsubmit="handleAddTask(event, 'yearly')">
-                <input type="text" id="yearly-input" placeholder="Add a yearly task..." required>
-                <button type="submit" class="btn-primary">Add</button>
-            </form>
-
-            <ul id="yearly-list" class="task-list"> -->
-                <!-- Yearly items injected here -->
-            <!-- </ul>
-        </div> -->
-    </div>
-
-    <!-- Confirmation Modal -->
-    <div id="modal-overlay" class="modal-overlay">
-        <div class="modal">
-            <h3 id="modal-title">Are you sure?</h3>
-            <p id="modal-body">This action cannot be undone.</p>
-            <div class="modal-buttons">
-                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-                <button id="modal-confirm-btn" class="btn-confirm">Confirm</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Default Tasks Editor -->
-    <div id="defaults-overlay" class="modal-overlay">
-        <div class="modal" style="max-width: 500px;">
-            <h3>Edit Default Tasks</h3>
-    
-            <p>
-                Select a category and enter one task per line.
-                These will become your saved default tasks.
-            </p>
-    
-            <select
-                id="defaults-category"
-                onchange="loadDefaultsIntoEditor()"
-                style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 8px;"
-            >
-                <option value="daily">Daily Tasks</option>
-                <option value="price">Prices</option>
-                <!-- <option value="weekly">Weekly Tasks</option>
-                <option value="weeklyBP">Weekly Battle Pass</option>
-                <option value="monthly">Monthly Tasks</option>
-                <option value="yearly">Yearly Tasks</option> -->
-            </select>
-    
-            <textarea
-                id="defaults-textarea"
-                rows="12"
-                style="width: 100%; padding: 12px; border-radius: 8px; resize: vertical; background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border); margin-bottom: 15px;"
-            ></textarea>
-    
-            <div class="modal-buttons" style="flex-wrap: wrap;">
-                <button class="btn-confirm" onclick="restoreDefaultTasks()">
-                    Restore Defaults
-                </button>
-    
-                <button class="btn-primary" onclick="saveEditedDefaults()">
-                    Save Defaults
-                </button>
-    
-                <button class="btn-cancel" onclick="closeDefaultsEditor()">
-                    Close
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // --- State Management ---
-        let state = {
-            daily: [],
-            price: []
-            // weekly: [],
-            // weeklyBP: [],
-            // monthly: [],
-            // yearly: []
-            
-        };
-
-        const STORAGE_KEY = 'pp_routine_data';
-
-        // --- Default Tasks ---
-        const defaultDaily = [
-            "Daily Log In Rewards",
-            "Fertilizer - Morning",
-            "Buy Star Anchors from the Loomix Mart",
-            "Claim first Daily Footprint",
-            "Deliver StarDash Order (1)",
-            "Deliver StarDash Order (2)",
-            "Deliver StarDash Order (3)",
-            "Check out Glenn's Goods",
-            "Mors Trivia Question",
-            "Fertilizer - Evening",
-            "Chat with Yunguo",
-            "Give Yunguo a gift",
-            "Chat with Msafiri",
-            "Send Msafiri out on an Expedition",
-            "Give Msafiri a gift",
-            "Chat with Rebella",
-            "Give Rebella a gift",
-            "Chat with Dorjelang",
-            "Give Dorjelang a gift",
-            "Buy a hat from Dorjelang",
-            "Do Memo Tasks or Neighbor Requests",
-            "Galactic Bazaar - Claim free daily Ticket",
-            "Galactic Bazaar - Earn Daily Jellies",
-            "Find and break all Rocks",
-            "Get inspo card from tree (1)",
-            "Get inspo card from tree (2)",
-            "Water plants (10 max for crossbreeding)",
-            "Manage Your Farm and Crops",
-            "Cooking - Max out daily limit",
-            "Collect Drifting Star from the beach",
-            "Collect Shooting Star (1)",
-            "Collect Shooting Star (2)",
-            "Collect Shooting Star (3)",
-            "Starsea Voyage - Visit a New Planet",
-            "Starsea Voyage - Repeat Planet (1)",
-            "Starsea Voyage - Repeat Planet (2)",
-            "Sell crops on Greenmarket",
-            "Refill Visitor Gifts",
-            "Refill Trading Post",
-            "Chop remaining trees",
-            "Visit Other Planets to buy daily item (1)",
-            "Visit Other Planets to buy daily item (2)",
-            "Visit Other Planets to buy daily item (3)",
-            "Visit Other Planets to buy daily item (4)",
-            "Visit Other Planets to buy daily item (5)",
-            "Read and Write Star Notes",
-            "Invite Neighbor for a Saturday Meal",
-            "Invite Neighbor for a Sunday Meal",
-            "Check for Redemption Codes - Last checked 12/11"
-        ];
-        
-        const defaultPrice = [
-           "Wheat / Rice / Pepper / Garlic - 12 🪙",
-            "Mushroom (Selling in Hexia) - 20 🪙",
-            "Corn / Tomato / Potato / Cabbage / Cucumber / Carrot / Eggplant - 24 🪙",
-            "Buy Star Anchors from the Loomix Mart",
-            "Passion Fruit / Melon / Pineapple / Strawberry / Blueberry - 24 🪙",
-            "Dragonfruit - 12 🪙",
-            "Mango / Avocado / Cactus / Plum / Apple / Bamboo Shoot / Flowers- 2 🪙",
-            "Grass Carp / Black Tilapia / Bay Salmon / Turbot / Largetooth Flounder - 14 🪙",
-            "Mosquito Fish / Yellow Seabream / Sardine - 15 🪙",
-            "Black Carp / Sweetfish / Hooksnout Carp / Noodlefish / Red Tilapia / Piranha / Eel Loach / Electric Yellow Cichlid / Sharpbelly / Obscure Pufferfish / Yellowback Demoiselle / Bluelined Angelfish / Pinktail Triggerfish / Golfrn Threadfin Bream / Silver Pomfret / Small Yellow Croaker / Milkfish / Anchovy - 16 🪙",
-            "Goldfish / Grey Angelfish - 17 🪙",
-            "Red Garra / Brown-Marbled Grouper - 20 🪙",
-            "Black Grab - 20 🪙",
-            "Stained Collector Urchin - 21 🪙",
-            "Moon Crab / Tiger Prawn - 22 🪙",
-            "Blue Crab / Cushion Star - 23 🪙",
-            "Sea Urchin / Disk Abalone - 24 🪙",
-            "Hermit Crab / Mantis Shrimp / Pearl Oyster / Sea Pineapple / Bubble-Tip Anemone / Razor Clam / Calling Fiddler Crab / Tuberculate Pebble Crab / Whiteleg Shrimp - 25 🪙",
-            "Flower Crab - 28 🪙",
-            "Scalloped Spiny Lobster - 29 🪙",
-            "P — Chum Salmon / Spined Loach / Leopard Coral Grouper - 33 🪙",
-            "P — Smallscale Toothfish - 34 🪙",
-            "P — Bluegill / Light's Bitterling / Silver Pacu / Clownfish / Red Stringray - 36 🪙",
-            "P — Burton's Mouthbrooder - 37 🪙",
-            "P — Rice Fish / Large Yellow Croaker / Canary Wrasse - 38 🪙",
-            "P — Rainbow Shiner / Barred Spinefoot - 40 🪙",
-            "P — Emperor Angelfish - 41 🪙",
-            "P — Redfin Pickerel - 42 🪙",
-            "P — Zebra Fish - 43 🪙",
-            "P — Regal Tang - 44 🪙",
-            "P — Pink Spiny Lobster / Striped Bumblebee Shrimp- 51 🪙",
-            "P — Sea Cactus- 52 🪙",
-            "P — - 53 🪙",
-            "P — Six-Rayed Star - 54 🪙",
-            "P — - 55 🪙",
-            "P — - 56 🪙",
-            "P — Candy-Striped Shrimp - 57 🪙",
-            "P — Milky Fiddler Crab / Tuxedo Sea Urchin - 58 🪙",
-            "P — Deep-Sea Clawed Lobster / Strawberry Crab / Skunk Cleaner Shrimp - 59 🪙",
-            "P — True Lobster / Blue Lobster / Spear Lobster / Langoustine / Flat-Clawed Hermit Crab / Electric Blue Hermit Crab / Brown Crab / Three-Spot Swimming Crab / Red Swimming Crab / Calico Box Crab / Regal Thorny Oyster / Pea Pebble Crab / Flat Rock Crab / Banded Coral Shrimp / Golden Mantis Shrimp / Magnificent Snemone Shrimp / Green Sea Urchin / Morning Sun Star / Purple Scallop - 60 🪙",
-            "P — Stripped Hermit Crab - 61 🪙",
-            "P — Heart Cockle - 64 🪙",
-            "P — Keeltail Mantis Shrimp / Royal Cloak Scallop - 65 🪙",
-            "P — Crystal Crab / Angel Red Shrimp / Green Abalone - 68 🪙",
-            "P — Sally Lightfoot Crab - 69 🪙",
-            "P — Hingebeak Shrimp - 70 🪙",
-            "G — Sockeye Salmon - 130 🪙",
-            "G — Arapaima - 153 🪙",
-            "G — Golden Rainbow Trout - 180 🪙",
-            "Wildgrass - 1 🪙"
-        ];
-
-        // const defaultWeekly = [
-        //     "Trounce Domains (1)",
-        //     "Trounce Domains (2)",
-        //     "Trounce Domains (3)",
-        //     "Teapot - Buy from Shop",
-        //     "Artifact Transmuter",
-        //     "Parametric Transmuter",
-        //     "Crystal Flytrap (if low)",
-        //     "Requests",
-        //     "Bounties",
-        //     "Check Limited-Time Events",
-        //     "Redeem any New Codes (last checked 12/5)"
-        // ];
-
-        // const defaultWeeklyBP = [
-        //     "Defeat Boss (1)",
-        //     "Defeat Boss (2)",
-        //     "Defeat Boss (3)",
-        //     "Defeat Boss (4)",
-        //     "Defeat Boss (5)",
-        //     "Defeat Boss (6)",
-        //     "Defeat Boss (7)",
-        //     "Defeat Boss (8)",
-        //     "Defeat Boss (9)",
-        //     "Defeat Boss (10)",
-        //     "Teapot — Claim 10 Furniture",
-        //     "Teapot — Claim 20 Ore",
-        //     "Teapot — Cook 20 Dishes",
-        //     "Teapot - Buy from Shop",
-        //     "Teapot - Sunday Night - Craft Furniture (10)",
-        //     "Teapot - Sunday Night - Forge Ore (20)"
-        // ];
-
-        // const defaultMonthly = [
-        //     "Spiral Abyss",
-        //     "Stygian Onslaught",
-        //     "Imaginarium Theater",
-        //     "Redeem any New Codes (last checked 12/5)"
-        // ];
-
-        // const defaultYearly = [
-        //     "Buy Wishes (Jan)",
-        //     "Redeem any New Codes (Jan)",
-        //     "Buy Wishes (Feb)",
-        //     "Redeem any New Codes (Feb)",
-        //     "Buy Wishes (Mar)",
-        //     "Redeem any New Codes (Mar)",
-        //     "Buy Wishes (Apr)",
-        //     "Redeem any New Codes (Apr)",
-        //     "Buy Wishes (May)",
-        //     "Redeem any New Codes (May)",
-        //     "Buy Wishes (Jun)",
-        //     "Redeem any New Codes (Jun)",
-        //     "Buy Wishes (July)",
-        //     "Redeem any New Codes (Jul)",
-        //     "Buy Wishes (Aug)",
-        //     "Redeem any New Codes (Aug)",
-        //     "Buy Wishes (Sep)",
-        //     "Redeem any New Codes (Sep)",
-        //     "Buy Wishes (Oct)",
-        //     "Redeem any New Codes (Oct)",
-        //     "Buy Wishes (Nov)",
-        //     "Redeem any New Codes (Nov)",
-        //     "Buy Wishes (Dec)",
-        //     "Redeem any New Codes (Dec)" 
-        // ];
-
-        // --- Default Task Templates ---
-        const DEFAULTS_KEY = 'pp_routine_defaults';
-        
-        let taskDefaults = {
-            daily: defaultDaily,
-            price: defaultPrice
-            // weekly: defaultWeekly,
-            // weeklyBP: defaultWeeklyBP,
-            // monthly: defaultMonthly,
-            // yearly: defaultYearly
-            
-        };
-        
-        function loadTaskDefaults() {
-            const savedDefaults = localStorage.getItem(DEFAULTS_KEY);
-        
-            if (savedDefaults) {
-                const parsed = JSON.parse(savedDefaults);
-        
-                Object.keys(taskDefaults).forEach(type => {
-                    if (Array.isArray(parsed[type])) {
-                        taskDefaults[type] = parsed[type];
-                    }
-                });
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Petit Planet Companion</title>
+        <link rel="icon" type="image/png" href="https://petitplanetcalc.com/favicon.svg">
+        <style>
+            :root {
+                --bg: #121629;
+                --card: #1E2542;
+                --input: #121629;
+                --text: #f8fafc;
+                --dim: #94a3b8;
+                --accent: #FF8C5A;
+                --green: #22c55e;
+                --red: #ef4444;
+                --border: #334155;
+                --radius: 12px;
+
+                /* Compatibility variables */
+                --bg-color: #121629;
+                --card-bg: #1E2542;
+                --text-main: #f8fafc;
+                --text-dim: #94a3b8;
+                --success: #22c55e;
+                --danger: #ef4444;
             }
-        }
-        
-        function saveTaskDefaults() {
-            localStorage.setItem(
-                DEFAULTS_KEY,
-                JSON.stringify(taskDefaults)
-            );
-        }
 
-        // --- Automatic Reset System ---
-        // const RESET_KEY = 'pp_routine_reset_dates';
-        
-        // function getLocalDateString(date = new Date()) {
-        //     const year = date.getFullYear();
-        //     const month = String(date.getMonth() + 1).padStart(2, '0');
-        //     const day = String(date.getDate()).padStart(2, '0');
-        
-        //     return `${year}-${month}-${day}`;
-        // }
-        
-        // function getMondayDate(date = new Date()) {
-        //     const monday = new Date(date);
-        //     const day = monday.getDay();
-        
-        //     monday.setDate(monday.getDate() - ((day + 6) % 7));
-        
-        //     return getLocalDateString(monday);
-        // }
-        
-        // function getDayNumber(date = new Date()) {
-        //     const localDate = getLocalDateString(date);
-        //     const [year, month, day] = localDate.split('-').map(Number);
-        
-        //     return Math.floor(
-        //         Date.UTC(year, month - 1, day) / 86400000
-        //     );
-        // }
-        
-        // function resetCategory(type) {
-        //     if (!Array.isArray(state[type])) return;
-        
-        //     state[type].forEach(task => {
-        //         task.completed = false;
-        //     });
-        // }
-        
-        // function checkAutomaticResets() {
-        //     const today = new Date();
-        //     const todayString = getLocalDateString(today);
-        
-        //     let resetDates = {};
-        
-        //     try {
-        //         resetDates = JSON.parse(
-        //             localStorage.getItem(RESET_KEY) || '{}'
-        //         );
-        //     } catch (error) {
-        //         resetDates = {};
-        //     }
-        
-        //     let changed = false;
-        
-            // Tridaily: Every 3 elapsed calendar days
-             // const todayNumber = getDayNumber(today);
-        
-             // if (resetDates.tridailyDay === undefined) {
-                 // resetDates.tridailyDay = todayNumber;
-             // } else if (
-                 // todayNumber - resetDates.tridailyDay >= 3
-             // ) {
-                 // resetCategory('tridaily');
-                 // resetDates.tridailyDay = todayNumber;
-                 // changed = true;
-             // }
-        
-            // Weekly: Every Monday
-            // const monday = getMondayDate(today);
-        
-            // if (resetDates.weeklyMonday === undefined) {
-            //     resetDates.weeklyMonday = monday;
-            // } else if (resetDates.weeklyMonday !== monday) {
-            //     resetCategory('weekly');
-            //     resetCategory('weeklyBP');
-        
-            //     resetDates.weeklyMonday = monday;
-            //     changed = true;
-            // }
-        
-            // Monthly: First day of each month
-            // const currentMonth = `${today.getFullYear()}-${String(
-            //     today.getMonth() + 1
-            // ).padStart(2, '0')}`;
-        
-            // if (resetDates.monthly !== currentMonth) {
-            //     if (resetDates.monthly !== undefined) {
-            //         resetCategory('monthly');
-            //         changed = true;
-            //     }
-        
-            //     resetDates.monthly = currentMonth;
-            // }
-        
-            // Yearly: January 1
-        //     const currentYear = String(today.getFullYear());
-        
-        //     if (resetDates.yearly !== currentYear) {
-        //         if (resetDates.yearly !== undefined) {
-        //             resetCategory('yearly');
-        //             changed = true;
-        //         }
-        
-        //         resetDates.yearly = currentYear;
-        //     }
-        
-        //     localStorage.setItem(
-        //         RESET_KEY,
-        //         JSON.stringify(resetDates)
-        //     );
-        
-        //     if (changed) {
-        //         saveState();
-        //     }
-        // }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+                font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            }
 
-        // --- Core Functions ---
-        function init() {
-            // Load edited default templates first
-            loadTaskDefaults();
-        
-            const saved = localStorage.getItem(STORAGE_KEY);
-        
-            const createTasks = (tasks) => tasks.map(text => ({
-                id: crypto.randomUUID(),
-                text,
-                completed: false,
-                isDefault: true
-            }));
-        
-            if (saved) {
-                state = JSON.parse(saved);
-        
-                // Make sure all categories exist
-                const types = [
-                    'daily',
-                    'price'
-                    // 'weekly',
-                    // 'weeklyBP',
-                    // 'monthly',
-                    // 'yearly'
-                    
-                ];
-        
-                types.forEach(type => {
-                    if (!Array.isArray(state[type])) {
-                        state[type] = createTasks(taskDefaults[type]);
-                    }
-                });
-        
-                // Identify existing default and custom tasks
-                types.forEach(type => {
-                    state[type].forEach(task => {
-                        if (task.isDefault === undefined) {
-                            task.isDefault = taskDefaults[type].includes(task.text);
+            body {
+                background: var(--bg);
+                color: var(--text);
+                line-height: 1.6;
+                padding: 20px;
+            }
+
+            .container {
+                max-width: 1000px;
+                margin: auto;
+            }
+
+            header {
+                text-align: center;
+                margin-bottom: 25px;
+            }
+
+            h1 {
+                color: var(--accent);
+                font-size: 2rem;
+                letter-spacing: 2px;
+            }
+
+            .subtitle {
+                color: var(--dim);
+                font-size: .9rem;
+            }
+
+            nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                margin: 20px 0 30px;
+            }
+
+            .nav-btn {
+                background: var(--card);
+                border: 1px solid var(--border);
+                color: var(--text);
+                padding: 10px 14px;
+                border-radius: 9px;
+                cursor: pointer;
+            }
+
+            .nav-btn.active,
+            .nav-btn:hover {
+                background: var(--accent);
+                color: #000;
+            }
+
+            .section {
+                display: none;
+            }
+
+            .section.active {
+                display: block;
+            }
+
+            .card {
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 20px;
+                margin-bottom: 20px;
+                box-shadow: 0 4px 15px rgba(0,0,0,.2);
+            }
+
+            h2 {
+                margin-bottom: 15px;
+                font-size: 1.35rem;
+            }
+
+            h3 {
+                margin-bottom: 10px;
+                color: var(--accent);
+            }
+
+            input, select, textarea {
+                background: var(--input);
+                color: var(--text);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 11px;
+                width: 100%;
+                margin: 5px 0 12px;
+            }
+
+            button {
+                cursor: pointer;
+                border: none;
+                border-radius: 8px;
+                padding: 10px 14px;
+                font-weight: 600;
+            }
+
+            .primary {
+                background: var(--accent);
+                color: #000;
+            }
+
+            .secondary {
+                background: transparent;
+                border: 1px solid var(--border);
+                color: var(--dim);
+            }
+
+            .danger {
+                background: transparent;
+                color: var(--red);
+            }
+
+            .success {
+                color: var(--green);
+            }
+
+            .loss {
+                color: var(--red);
+            }
+
+            .neutral {
+                color: #facc15;
+            }
+
+            .flex {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                align-items: center;
+            }
+
+            .flex > * {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                gap: 12px;
+            }
+
+            .item-card {
+                background: rgba(255,255,255,.035);
+                border: 1px solid var(--border);
+                border-radius: 9px;
+                padding: 14px;
+                margin-bottom: 10px;
+            }
+
+            .item-card p {
+                color: var(--dim);
+                font-size: .9rem;
+            }
+
+            .badge {
+                display: inline-block;
+                padding: 3px 9px;
+                border-radius: 20px;
+                background: var(--bg);
+                color: var(--accent);
+                font-size: .8rem;
+                margin: 3px;
+            }
+
+            .task-item {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 11px;
+                margin-bottom: 7px;
+                background: rgba(255,255,255,.035);
+                border-radius: 8px;
+            }
+
+            .task-item input {
+                width: 20px;
+                margin: 0;
+            }
+
+            .task-item.completed span {
+                text-decoration: line-through;
+                opacity: .5;
+            }
+
+            .counter {
+                color: var(--accent);
+                font-weight: bold;
+            }
+
+            .result {
+                padding: 16px;
+                border-radius: 9px;
+                background: var(--bg);
+                margin-top: 15px;
+            }
+
+            .result strong {
+                font-size: 1.25rem;
+            }
+
+            .table-wrap {
+                overflow-x: auto;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                min-width: 500px;
+            }
+
+            th, td {
+                padding: 10px;
+                text-align: left;
+                border-bottom: 1px solid var(--border);
+            }
+
+            th {
+                color: var(--accent);
+            }
+
+            .small {
+                color: var(--dim);
+                font-size: .8rem;
+            }
+
+            .hidden {
+                display: none !important;
+            }
+
+            .encyclopedia-section {
+                background: var(--card-bg);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 20px;
+                margin-bottom: 25px;
+            }
+
+            .ingredient-controls {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                margin: 15px 0;
+            }
+
+            .ingredient-controls input,
+            .ingredient-controls select,
+            .ingredient-form input,
+            .ingredient-form select {
+                background: var(--bg-color);
+                border: 1px solid var(--border);
+                color: var(--text-main);
+                padding: 10px;
+                border-radius: 8px;
+                min-width: 0;
+            }
+
+            .ingredient-controls input {
+                flex: 1;
+            }
+
+            .ingredient-controls select {
+                flex: 1;
+            }
+
+            .ingredient-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                gap: 12px;
+            }
+
+            .ingredient-card {
+                background: rgba(255,255,255,.035);
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 14px;
+            }
+
+            .ingredient-card h3 {
+                font-size: 1rem;
+                margin-bottom: 5px;
+            }
+
+            .ingredient-card p {
+                color: var(--text-dim);
+                font-size: .85rem;
+                margin: 3px 0;
+            }
+
+            .ingredient-card .ingredient-price {
+                color: var(--accent);
+                font-weight: bold;
+                margin-top: 8px;
+            }
+
+            .ingredient-card button {
+                margin-top: 10px;
+                margin-right: 5px;
+            }
+
+            .ingredient-form {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0,1fr));
+                gap: 10px;
+                margin: 15px 0;
+            }
+
+            .ingredient-form input,
+            .ingredient-form select {
+                width: 100%;
+            }
+
+            .ingredient-form button {
+                grid-column: 1 / -1;
+            }
+
+            .ingredient-tabs {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin: 15px 0;
+            }
+
+            .ingredient-tabs button.active {
+                background: var(--accent);
+                color: #000;
+            }
+
+            .inventory-quantity {
+                width: 75px;
+                padding: 7px;
+                border-radius: 6px;
+                background: var(--bg-color);
+                color: var(--text-main);
+                border: 1px solid var(--border);
+            }
+
+            .ingredient-empty {
+                color: var(--text-dim);
+                text-align: center;
+                padding: 25px;
+            }
+
+            .ingredient-status {
+                display: inline-block;
+                font-size: .75rem;
+                padding: 3px 8px;
+                border-radius: 20px;
+                background: rgba(255,140,90,.12);
+                color: var(--accent);
+            }
+
+            /*========================================== */
+            /*     PART 4A: COOKING PROFIT CALCULATOR    */
+            /*========================================== */
+            .cooking-section {
+                background: var(--card-bg);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 20px;
+                margin-bottom: 25px;
+            }
+
+            .cooking-controls {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin: 15px 0;
+            }
+
+            .cooking-controls input,
+            .cooking-controls select,
+            .cooking-row select,
+            .cooking-row input,
+            .cooking-form input,
+            .cooking-form select {
+                background: var(--bg-color);
+                color: var(--text-main);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 10px;
+                min-width: 0;
+            }
+
+            .cooking-controls select,
+            .cooking-controls input {
+                flex: 1;
+            }
+
+            .cooking-form {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                margin: 15px 0;
+            }
+
+            .cooking-form input,
+            .cooking-form select {
+                width: 100%;
+            }
+
+            .cooking-form button {
+                grid-column: 1 / -1;
+            }
+
+            .cooking-row {
+                display: grid;
+                grid-template-columns: minmax(0,2fr) minmax(65px,1fr) auto;
+                gap: 8px;
+                align-items: center;
+                margin-bottom: 10px;
+            }
+
+            .cooking-row select,
+            .cooking-row input {
+                width: 100%;
+            }
+
+            .cooking-results {
+                background: rgba(255,255,255,.035);
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 16px;
+                margin-top: 18px;
+            }
+
+            .cooking-result-line {
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 8px 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .cooking-result-line:last-child {
+                border-bottom: none;
+            }
+
+            .cooking-profit {
+                color: var(--success);
+                font-size: 1.5rem;
+                font-weight: bold;
+            }
+
+            .cooking-loss {
+                color: var(--danger);
+                font-size: 1.5rem;
+                font-weight: bold;
+            }
+
+            .cooking-even {
+                color: var(--accent);
+                font-size: 1.5rem;
+                font-weight: bold;
+            }
+
+            .cooking-note {
+                color: var(--text-dim);
+                font-size: .85rem;
+                margin-top: 10px;
+            }
+
+            .cooking-dish-card {
+                background: rgba(255,255,255,.035);
+                border: 1px solid var(--border);
+                border-radius: 9px;
+                padding: 12px;
+                margin-bottom: 9px;
+            }
+
+            .cooking-dish-card h3 {
+                font-size: 1rem;
+                margin-bottom: 5px;
+            }
+
+            .cooking-dish-card p {
+                color: var(--text-dim);
+                font-size: .85rem;
+            }
+
+            .cooking-status {
+                display: inline-block;
+                padding: 3px 8px;
+                border-radius: 20px;
+                background: rgba(255,140,90,.12);
+                color: var(--accent);
+                font-size: .75rem;
+                margin-top: 6px;
+            }
+
+            .cooking-inventory-warning {
+                color: var(--danger);
+            }
+
+            .cooking-inventory-success {
+                color: var(--success);
+            }
+
+            .cooking-reference {
+                color: var(--text-dim);
+                font-size: .85rem;
+            }
+
+            @media(max-width:600px) {
+                .cooking-form {
+                    grid-template-columns: 1fr;
+                }
+
+                .cooking-row {
+                    grid-template-columns: minmax(0,1fr) 65px auto;
+                }
+            }
+            @media(max-width:600px) {
+                body {
+                    padding: 12px;
+                }
+
+                h1 {
+                    font-size: 1.5rem;
+                }
+
+                .card {
+                    padding: 14px;
+                }
+
+                nav {
+                    display: grid;
+                    grid-template-columns: repeat(2, 1fr);
+                }
+
+                .nav-btn {
+                    width: 100%;
+                }
+            }
+
+            @media(max-width:600px) {
+                .ingredient-form {
+                    grid-template-columns: 1fr;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="container">
+            <header>
+                <h1>🌍 PETIT PLANET</h1>
+                <p class="subtitle">Your Personal Planet Companion</p>
+                <button
+                    type="button"
+                    class="btn-outline"
+                    onclick="refreshEntireWebsite()">
+                    🔄 Refresh Encyclopedia
+                </button>
+            </header>
+            <nav>
+                <button class="nav-btn active" onclick="showSection('daily',this)">📅 Daily Tasks</button>
+                <button class="nav-btn" onclick="showSection('encyclopedia',this)">📖 Encyclopedia</button>
+                <button class="nav-btn" onclick="showSection('calculator',this)">🍳 Profit Calculator</button>
+                <button class="nav-btn" onclick="showSection('inventory',this)">🎒 My Inventory</button>
+                <button class="nav-btn" onclick="showSection('collection',this)">✨ Undiscovered</button>
+            </nav>
+
+            <!-- DAILY TASKS -->
+            <section id="daily" class="section active">
+                <div class="card">
+                    <h2>📅 Daily Tasks</h2>
+                    <p class="subtitle">Automatically resets every day at 3:00 AM local time.</p>
+                    <p class="counter" id="daily-counter">0/0 completed</p>
+                    <div class="flex" style="margin-top:15px">
+                        <input id="daily-input" placeholder="Add a daily task">
+                        <button class="primary" onclick="addDailyTask()">Add Task</button>
+                    </div>
+                    <div id="daily-list"></div>
+                    <button class="secondary" onclick="resetDaily()">Reset Progress</button>
+                    <button class="secondary" onclick="editDailyDefaults()">
+                        Edit Default Tasks
+                    </button>
+                </div>
+            </section>
+
+            <!-- INGREDIENT ENCYCLOPEDIA -->
+            <section id="encyclopedia" class="section">
+                <div class="card">
+                    <h2>📖 Ingredient & Creature Encyclopedia</h2>
+                    <p class="subtitle">
+                        Your master database of Petit Planet ingredients,
+                        creatures, and selling prices.
+                    </p>
+                    <div class="flex">
+                        <input
+                            id="ingredient-search"
+                            type="search"
+                            placeholder="Search ingredients or creatures..."
+                            oninput="renderAllIngredients()"
+                        >
+                        <select
+                            id="ingredient-filter"
+                            onchange="renderAllIngredients()"
+                        >
+                            <option value="all">All Categories</option>
+                            <option value="crop">Crops</option>
+                            <option value="fruit">Fruit</option>
+                            <option value="flower">Flowers</option>
+                            <option value="mushroom">Mushrooms</option>
+                            <option value="fish">Fish</option>
+                            <option value="seafood">Sea Creatures</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="flex">
+                        <select
+                            id="ingredient-status-filter"
+                            onchange="renderAllIngredients()"
+                        >
+                            <option value="all">All Items</option>
+                            <option value="discovered">Discovered</option>
+                            <option value="undiscovered">Undiscovered</option>
+                        </select>
+                        <select
+                            id="ingredient-sort"
+                            onchange="renderAllIngredients()"
+                        >
+                            <option value="name">Sort: Name</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="rarity">Sort: Rarity</option>
+                        </select>
+                    </div>
+                    <div class="flex">
+                        <span class="counter" id="encyclopedia-counter">
+                            0 Items
+                        </span>
+                    </div>
+                    <div id="ingredient-grid" class="ingredient-grid"></div>
+                </div>
+                <div class="card">
+                    <h3>➕ Add New Ingredient or Creature</h3>
+                    <form
+                        class="ingredient-form"
+                        onsubmit="addIngredient(event)"
+                    >
+                        <input
+                            id="new-ingredient-name"
+                            placeholder="Ingredient or creature name"
+                            required
+                        >
+                        <select id="new-ingredient-category">
+                            <option value="crop">Crop</option>
+                            <option value="fruit">Fruit</option>
+                            <option value="flower">Flower</option>
+                            <option value="mushroom">Mushroom</option>
+                            <option value="fish">Fish</option>
+                            <option value="seafood">Sea Creature</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <input
+                            id="new-ingredient-price"
+                            type="number"
+                            min="0"
+                            step="any"
+                            placeholder="Selling price (coins)"
+                        >
+                        <select id="new-ingredient-status">
+                            <option value="discovered">Discovered</option>
+                            <option value="undiscovered">Undiscovered</option>
+                        </select>
+                        <input
+                            id="new-ingredient-rarity"
+                            placeholder="Rarity (optional)"
+                        >
+                        <input
+                            id="new-ingredient-notes"
+                            placeholder="Notes (optional)"
+                        >
+                        <button class="primary" type="submit">
+                            + Save to Encyclopedia
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 COOKING PROFIT CALCULATOR
+            ========================================== -->
+
+            <section id="calculator" class="section">
+                <div class="card">
+                    <h2>🍳 Cooking Profit Calculator</h2>
+                    <p class="subtitle">
+                        Find out whether cooking a dish is more profitable
+                        than selling its ingredients separately.
+                    </p>
+                    <label for="cooking-dish-select">Choose a Dish</label>
+                    <select id="cooking-dish-select"
+                            onchange="loadCookingDish()">
+                        <option value="">Select a dish...</option>
+                    </select>
+                    <div id="cooking-dish-information"></div>
+                </div>
+                <div class="card">
+                    <h3>📝 Dish Information</h3>
+                    <label for="cooking-dish-name">Dish Name</label>
+                    <input id="cooking-dish-name"
+                           placeholder="Dish name">
+                    <label for="cooking-selling-price">
+                        Finished Dish Selling Price (🪙)
+                    </label>
+                    <input id="cooking-selling-price"
+                           type="number"
+                           min="0"
+                           step="any"
+                           placeholder="Enter selling price"
+                           oninput="calculateCookingProfit()">
+                    <label for="cooking-discovered">
+                        Recipe Discovery
+                    </label>
+                    <select id="cooking-discovered">
+                        <option value="false">Not discovered</option>
+                        <option value="true">Discovered</option>
+                    </select>
+                </div>
+                <div class="card">
+                    <h3>🥕 Recipe Ingredients</h3>
+                    <p class="small">
+                        Add every ingredient and the quantity required
+                        to make ONE dish.
+                    </p>
+                    <div id="cooking-recipe-rows"></div>
+                    <button class="secondary"
+                            type="button"
+                            onclick="addCookingIngredientRow()">
+                        + Add Ingredient
+                    </button>
+                    <button class="primary"
+                            type="button"
+                            onclick="saveCookingDish()">
+                        Save Recipe
+                    </button>
+                </div>
+                <div class="card">
+                    <h3>💰 Profit & Loss Breakdown</h3>
+                    <div class="result">
+                        <div class="cooking-result-line">
+                            <span>Ingredient Selling Value</span>
+                            <strong id="cooking-ingredient-value">
+                                0 🪙
+                            </strong>
+                        </div>
+                        <div class="cooking-result-line">
+                            <span>Finished Dish Selling Price</span>
+                            <strong id="cooking-total-selling">
+                                Unknown
+                            </strong>
+                        </div>
+                        <div class="cooking-result-line">
+                            <span>Profit / Loss From Cooking</span>
+                            <strong id="cooking-profit-result">
+                                Awaiting data
+                            </strong>
+                        </div>
+                        <div class="cooking-result-line">
+                            <span>Break-Even Dish Price</span>
+                            <strong id="cooking-break-even">
+                                Unknown
+                            </strong>
+                        </div>
+                        <p id="cooking-result-status"
+                           class="cooking-note">
+                            Enter a recipe and selling price to begin.
+                        </p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>🎒 Inventory Check</h3>
+                    <div id="cooking-inventory-result">
+                        Select a dish to check your ingredients.
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: MY INVENTORY -->
+            <section id="inventory" class="section">
+                <div class="card">
+                    <h2>🎒 My Inventory</h2>
+                    <p class="subtitle">
+                        Keep track of everything currently in your bag.
+                    </p>
+                    <div class="grid">
+                        <div class="item-card">
+                            <p>Total Different Items</p>
+                            <h2 id="inventory-counter">0</h2>
+                        </div>
+                        <div class="item-card">
+                            <p>Total Item Quantity</p>
+                            <h2 id="inventory-total-quantity">0</h2>
+                        </div>
+                        <div class="item-card">
+                            <p>Total Selling Value</p>
+                            <h2 id="inventory-total-value">0 🪙</h2>
+                        </div>
+                    </div>
+                    <input
+                        id="inventory-search"
+                        type="search"
+                        placeholder="Search your inventory..."
+                        oninput="renderInventory()"
+                    >
+                    <select
+                        id="inventory-filter"
+                        onchange="renderInventory()"
+                    >
+                        <option value="all">All Categories</option>
+                        <option value="crop">Crops</option>
+                        <option value="fruit">Fruit</option>
+                        <option value="flower">Flowers</option>
+                        <option value="mushroom">Mushrooms</option>
+                        <option value="fish">Fish</option>
+                        <option value="seafood">Sea Creatures</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <div id="inventory-list" class="ingredient-grid"></div>
+                </div>
+                <div class="card">
+                    <h3>➕ Add Items to Inventory</h3>
+                    <label for="inventory-ingredient">
+                        Choose an ingredient or creature
+                    </label>
+                    <select id="inventory-ingredient">
+                        <option value="">Select an item...</option>
+                    </select>
+                    <label for="inventory-quantity">
+                        Quantity
+                    </label>
+                    <input
+                        id="inventory-quantity"
+                        type="number"
+                        min="1"
+                        step="1"
+                        value="1"
+                    >
+                    <button
+                        class="primary"
+                        onclick="addInventory()"
+                    >
+                        Add to Inventory
+                    </button>
+                </div>
+                <div class="card">
+                    <h3>🍳 What Can I Cook?</h3>
+                    <p class="subtitle">
+                        Recipes you have enough ingredients to prepare.
+                    </p>
+                    <div id="cookable-recipes"></div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: UNDISCOVERED COLLECTION -->
+            <section id="collection" class="section">
+                <div class="card">
+                    <h2>✨ Undiscovered Collection</h2>
+                    <p class="subtitle">Track everything you have yet to find.</p>
+                    <div id="collection-progress"></div>
+                    <input id="collection-search"
+                           placeholder="Search collection..."
+                           oninput="renderCollection()">
+                    <div id="collection-list"></div>
+                </div>
+            </section>
+
+            <button class="nav-btn"
+                    onclick="showSection('dishes',this)">
+                📚 Dish Encyclopedia
+            </button>
+
+            <!-- DATA BACKUP -->
+            <div class="card">
+                <h3>💾 Data Management</h3>
+                <p class="small">Back up your Petit Planet dashboard or restore a previous backup.</p>
+                <div class="flex">
+                    <button class="secondary" onclick="exportData()">Export Backup</button>
+                    <button class="secondary" onclick="document.getElementById('import-file').click()">
+                        Import Backup
+                    </button>
+                    <input type="file" id="import-file" accept=".json"
+                           style="display:none" onchange="importData(event)">
+                </div>
+            </div>
+        </div>
+
+        <!-- UNDISCOVERED COLLECTION -->
+        <section class="encyclopedia-section" id="undiscovered-collection">
+            <div class="section-header">
+                <div>
+                    <h2>🌱 Undiscovered Collection</h2>
+                    <p class="subtitle">
+                        Prepare your reference before finding new items
+                    </p>
+                </div>
+                <span class="counter" id="undiscovered-counter">0 Items</span>
+            </div>
+            <p class="subtitle" style="margin-bottom:15px;">
+                These items remain in your reference database.
+                Mark them discovered when you obtain them.
+            </p>
+            <div id="undiscovered-list" class="ingredient-grid"></div>
+        </section>
+
+        <!-- ==========================================
+             COOKING PROFIT CALCULATOR
+        ========================================== -->
+        <section class="cooking-section" id="cooking-calculator">
+            <div class="section-header">
+                <div>
+                    <h2>🍳 Cooking Profit Calculator</h2>
+                    <p class="subtitle">
+                        Compare ingredient costs against dish selling prices
+                    </p>
+                </div>
+            </div>
+            <div class="cooking-controls">
+                <select id="cooking-dish-select"
+                    onchange="loadCookingDish()">
+                    <option value="">Select a dish...</option>
+                </select>
+            </div>
+            <div class="cooking-results" style="margin-top:10px;">
+                <h3>Dish Information</h3>
+                <div class="cooking-form">
+                    <input id="cooking-dish-name"
+                        placeholder="Dish name">
+                    <input id="cooking-selling-price"
+                        type="number"
+                        min="0"
+                        placeholder="Selling price (🪙)">
+                    <select id="cooking-discovered">
+                        <option value="false">Recipe not yet discovered</option>
+                        <option value="true">Recipe discovered</option>
+                    </select>
+                </div>
+                <p class="cooking-note">
+                    Selling price is the amount you receive when selling
+                    the finished dish, not its ingredient cost.
+                </p>
+                <button class="btn-primary"
+                    type="button"
+                    onclick="saveCookingDish()">
+                    Save Dish Information
+                </button>
+            </div>
+
+            <!-- RECIPE INGREDIENTS -->
+            <div class="cooking-results">
+                <div class="section-header">
+                    <div>
+                        <h3>Recipe Ingredients</h3>
+                        <p class="subtitle">
+                            Add the ingredients and quantities required
+                        </p>
+                    </div>
+                </div>
+                <div id="cooking-recipe-rows"></div>
+                <div class="cooking-controls">
+                    <button class="btn-outline"
+                        type="button"
+                        onclick="addCookingIngredientRow()">
+                        + Add Ingredient
+                    </button>
+                    <button class="btn-primary"
+                        type="button"
+                        onclick="saveCookingDish()">
+                        Save Recipe
+                    </button>
+                </div>
+            </div>
+
+            <!-- CALCULATION RESULTS -->
+            <div class="cooking-results">
+                <h3>💰 Profit & Loss Breakdown</h3>
+                <div class="cooking-result-line">
+                    <span>Total Ingredient Cost</span>
+                    <strong id="cooking-total-cost">0 🪙</strong>
+                </div>
+                <div class="cooking-result-line">
+                    <span>Dish Selling Price</span>
+                    <strong id="cooking-total-selling">Unknown</strong>
+                </div>
+                <div class="cooking-result-line">
+                    <span>Profit / Loss</span>
+                    <strong id="cooking-profit-result">Awaiting data</strong>
+                </div>
+                <p id="cooking-result-status"
+                    class="cooking-note">
+                    Select a dish and enter its recipe to calculate.
+                </p>
+            </div>
+
+            <!-- INVENTORY CHECK -->
+            <div class="cooking-results">
+                <h3>🎒 Inventory Availability</h3>
+                <p class="subtitle">
+                    Check whether you have enough ingredients to prepare this dish.
+                </p>
+                <div id="cooking-inventory-result"
+                    style="margin-top:12px;">
+                    Select a dish to check your inventory.
+                </div>
+            </div>
+        </section>
+
+        <script>
+            // ==========================================
+            // DAILY TASKS AND 3 AM RESET
+            // ==========================================
+
+            const STORAGE_KEY = 'pp_routine_data';
+            const DEFAULTS_KEY = 'pp_routine_defaults';
+            const RESET_KEY = 'pp_routine_reset_dates';
+
+            // Original daily tasks
+            const defaultDaily = [
+                "Daily Log In Rewards",
+                "Fertilizer - Morning",
+                "Buy 1st Star Anchor from the Loomix Mart",
+                "Buy 2nd Star Anchor from the Loomix Mart",
+                "Buy 3rd Star Anchors from the Loomix Mart",
+                "Claim first Daily Footprint",
+                "Snowfall Daily Footprint (1)",
+                "Snowfall Daily Footprint (2)",
+                "Snowfall Daily Footprint (3)",
+                "Snowfall Daily Footprint (4)",
+                "Deliver StarDash Order (1)",
+                "Deliver StarDash Order (2)",
+                "Deliver StarDash Order (3)",
+                "Check out Glenn's Goods",
+                "Mors Trivia Question",
+                "Fertilizer - Evening",
+                "Chat with Yunguo",
+                "Give Yunguo a gift",
+                "Chat with Msafiri",
+                "Send Msafiri out on an Expedition",
+                "Give Msafiri a gift",
+                "Chat with Rebella",
+                "Give Rebella a gift",
+                "Chat with Heyu",
+                "Give Heyu a gift",
+                "Chat with Dorjelang",
+                "Give Dorjelang a gift",
+                "Buy a hat from Dorjelang",
+                "Do Memo Tasks or Neighbor Requests",
+                "Galactic Bazaar - Earn Daily Jellies",
+                "Find and break all Rocks",
+                "Get inspo card from tree (1)",
+                "Get inspo card from tree (2)",
+                "Water plants (10 max for crossbreeding)",
+                "Manage Your Farm and Crops",
+                "Cooking - Max out daily limit",
+                "Collect Drifting Star from the beach",
+                "Collect Shooting Star (1)",
+                "Collect Shooting Star (2)",
+                "Collect Shooting Star (3)",
+                "Starsea Voyage - Visit a New Planet",
+                "Starsea Voyage - Repeat Planet (1)",
+                "Starsea Voyage - Repeat Planet (2)",
+                "Sell crops on Greenmarket",
+                "Refill Visitor Gifts",
+                "Refill Trading Post",
+                "Chop remaining trees",
+                "Read Star Notes",
+                "Write Star Note (1)",
+                "Write Star Note (2)",
+                "Write Star Note (3)",
+                "Visit Other Planets to buy daily item (1)",
+                "Visit Other Planets to buy daily item (2)",
+                "Visit Other Planets to buy daily item (3)",
+                "Visit Other Planets to buy daily item (4)",
+                "Visit Other Planets to buy daily item (5)",
+                "Invite Neighbor for a Saturday Meal",
+                "Invite Neighbor for a Sunday Meal",
+                "Check for Redemption Codes - Last checked 12/11"
+            ];
+
+            // Original price reference tasks retained for migration
+            const defaultPrice = [
+                "Wheat / Rice / Pepper / Garlic - 12 🪙",
+                "Mushroom (Selling in Hexia) - 20 🪙",
+                "Corn / Tomato / Potato / Cabbage / Cucumber / Carrot / Eggplant - 24 🪙",
+                "Buy Star Anchors from the Loomix Mart",
+                "Passion Fruit / Melon / Pineapple / Strawberry / Blueberry - 24 🪙",
+                "Dragonfruit - 12 🪙",
+                "Mango / Avocado / Cactus / Plum / Apple / Bamboo Shoot / Flowers- 2 🪙",
+                "Strange Pinapple - 50 🪙",
+                "Grass Carp / Black Tilapia / Bay Salmon / Turbot / Largetooth Flounder - 14 🪙",
+                "Mosquito Fish / Yellow Seabream / Sardine - 15 🪙",
+                "Black Carp / Sweetfish / Hooksnout Carp / Noodlefish / Red Tilapia / Piranha / Eel Loach / Electric Yellow Cichlid / Sharpbelly / Obscure Pufferfish / Yellowback Demoiselle / Bluelined Angelfish / Pinktail Triggerfish / Golden Threadfin Bream / Silver Pomfret / Small Yellow Croaker / Milkfish / Anchovy - 16 🪙",
+                "Goldfish / Grey Angelfish - 17 🪙",
+                "Red Garra / Brown-Marbled Grouper - 20 🪙",
+                "Black Grab - 20 🪙",
+                "Stained Collector Urchin - 21 🪙",
+                "Moon Crab / Tiger Prawn - 22 🪙",
+                "Blue Crab / Cushion Star - 23 🪙",
+                "Sea Urchin / Disk Abalone - 24 🪙",
+                "Hermit Crab / Calling Fiddler Crab / Tuberculate Pebble Crab / Mantis Shrimp / Whiteleg Shrimp / Pearl Oyster / Razor Clam / Sea Pineapple / Bubble-Tip Anemone - 25 🪙",
+                "Flower Crab - 28 🪙",
+                "Scalloped Spiny Lobster - 29 🪙",
+                "P — Chum Salmon / Spined Loach / Leopard Coral Grouper - 33 🪙",
+                "P — Smallscale Toothfish - 34 🪙",
+                "P — Bluegill / Light's Bitterling / Silver Pacu / Clownfish / Red Stringray - 36 🪙",
+                "P — Burton's Mouthbrooder / Emperor Angelfish / Half-And-Half Chromis - 37 🪙",
+                "P — Rice Fish / Large Yellow Croaker / Canary Wrasse / Bluespotted Ribbontail Ray - 38 🪙",
+                "P — Rainbow Shiner / Argus Snakehead / Barred Spinefoot - 40 🪙",
+                "P — Redfin Pickerel - 42 🪙",
+                "P — Zebra Fish - 43 🪙",
+                "P — Regal Tang - 44 🪙",
+                "P — Pink Spiny Lobster / Striped Bumblebee Shrimp - 51 🪙",
+                "P — Sea Cactus - 52 🪙",
+                "P — Six-Rayed Star - 54 🪙",
+                "P — Candy-Striped Shrimp - 57 🪙",
+                "P — Milky Fiddler Crab / Tuxedo Sea Urchin - 58 🪙",
+                "P — Deep-Sea Clawed Lobster / Strawberry Crab / Skunk Cleaner Shrimp - 59 🪙",
+                "P — True Lobster / Blue Lobster / Spear Lobster / Langoustine / Flat-Clawed Hermit Crab / Electric Blue Hermit Crab / Brown Crab / Three-Spot Swimming Crab / Red Swimming Crab / Calico Box Crab / Pea Pebble Crab / Flat Rock Crab / Banded Coral Shrimp / Golden Mantis Shrimp / Magnificent Anemone Shrimp / Regal Thorny Oyster / Green Sea Urchin / Morning Sun Star / Purple Scallop - 60 🪙",
+                "P — Stripped Hermit Crab - 61 🪙",
+                "P — Heart Cockle - 64 🪙",
+                "P — Keeltail Mantis Shrimp / Royal Cloak Scallop - 65 🪙",
+                "P — Crystal Crab / Angel Red Shrimp / Green Abalone - 68 🪙",
+                "P — Sally Lightfoot Crab - 69 🪙",
+                "P — Hingebeak Shrimp - 70 🪙",
+                "G — Sockeye Salmon - 130 🪙",
+                "G — Arapaima - 153 🪙",
+                "G — Giant Freshwater Stingray - 173 🪙",
+                "G — Whitespotted Pike - 174 🪙",
+                "G — Golden Rainbow Trout - 180 🪙",
+                "G — Blackspot Tuskfish - 197 🪙",
+                "G — Melo Melo - 220 🪙",
+                "Wildgrass - 1 🪙"
+            ];
+
+            // Saved defaults
+            let taskDefaults = {
+                daily: defaultDaily,
+                price: defaultPrice
+            };
+
+            // Existing data structure preserved
+            let state = {
+                daily: [],
+                price: []
+            };
+
+            function createId() {
+                return crypto.randomUUID();
+            }
+
+            function loadTaskDefaults() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(DEFAULTS_KEY) || '{}');
+
+                    Object.keys(taskDefaults).forEach(type => {
+                        if (Array.isArray(saved[type])) {
+                            taskDefaults[type] = saved[type];
                         }
                     });
+                } catch(e) {
+                    console.warn("Could not load task defaults.");
+                }
+            }
+
+            function saveTaskDefaults() {
+                localStorage.setItem(DEFAULTS_KEY, JSON.stringify(taskDefaults));
+            }
+
+            function saveState() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            }
+
+            function initializeDailyTasks() {
+                loadTaskDefaults();
+
+                try {
+                    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+                    state.daily = Array.isArray(saved.daily) ? saved.daily : [];
+                    state.price = Array.isArray(saved.price) ? saved.price : [];
+
+                } catch(e) {
+                    state.daily = [];
+                    state.price = [];
+                }
+
+                if (state.daily.length === 0) {
+                    state.daily = taskDefaults.daily.map(text => ({
+                        id: createId(),
+                        text,
+                        completed: false,
+                        isDefault: true
+                    }));
+                }
+
+                if (state.price.length === 0) {
+                    state.price = taskDefaults.price.map(text => ({
+                        id: createId(),
+                        text,
+                        completed: false,
+                        isDefault: true
+                    }));
+                }
+
+                state.daily.forEach(task => {
+                    if (task.isDefault === undefined) {
+                        task.isDefault = taskDefaults.daily.includes(task.text);
+                    }
                 });
-        
+
+                state.price.forEach(task => {
+                    if (task.isDefault === undefined) {
+                        task.isDefault = taskDefaults.price.includes(task.text);
+                    }
+                });
+
                 saveState();
-        
-            } else {
-                state.daily = createTasks(taskDefaults.daily);
-                state.price = createTasks(taskDefaults.price);
-                // state.weekly = createTasks(taskDefaults.weekly);
-                // state.weeklyBP = createTasks(taskDefaults.weeklyBP);
-                // state.monthly = createTasks(taskDefaults.monthly);
-                // state.yearly = createTasks(taskDefaults.yearly);
-        
-                saveState();
+                checkDailyReset();
+                renderDailyTasks();
             }
-        
-            // Check whether any scheduled resets are due
-            // checkAutomaticResets();
-        
-            render();
-        }
 
-        function saveState() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            updateCounters();
-        }
+            // The daily cycle runs from 3 AM to 2:59 AM.
+            function getDailyCycleDate(date = new Date()) {
+                const adjusted = new Date(date);
 
-        function render() {
-            renderList('daily');
-            renderList('price');
-            // renderList('weekly');
-            // renderList('weeklyBP');
-            // renderList('monthly');
-            // renderList('yearly');
-        
-            updateCounters();
-        }
-
-        function renderList(type) {
-            const listEl = document.getElementById(`${type}-list`);
-            listEl.innerHTML = '';
-
-            state[type].forEach(task => {
-                const li = document.createElement('li');
-                li.className = `task-item ${task.completed ? 'completed' : ''}`;
-                
-                li.innerHTML = `
-                    <label class="checkbox-container">
-                        <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask('${type}', '${task.id}')">
-                        <span class="checkmark"></span>
-                    </label>
-                    <span class="task-text" onclick="toggleTask('${type}', '${task.id}')">${task.text}</span>
-                    <button class="btn-danger-text" onclick="confirmDelete('${type}', '${task.id}')" title="Delete Task">×</button>
-                `;
-                listEl.appendChild(li);
-            });
-        }
-
-        function updateCounters() {
-            const types = [
-                'daily',
-                'price'
-                // 'weekly',
-                // 'weeklyBP',
-                // 'monthly',
-                // 'yearly'
-                
-            ];
-        
-            types.forEach(type => {
-                const total = state[type].length;
-                const completed = state[type].filter(t => t.completed).length;
-        
-                document.getElementById(`${type}-counter`).textContent =
-                    `${completed}/${total}`;
-            });
-        }
-
-        // --- Event Handlers ---
-        function handleAddTask(e, type) {
-            e.preventDefault();
-            const input = document.getElementById(`${type}-input`);
-            const text = input.value.trim();
-            if (!text) return;
-
-            const newTask = {
-                id: crypto.randomUUID(),
-                text: text,
-                completed: false,
-                isDefault: false
-            };
-
-            state[type].push(newTask);
-            input.value = '';
-            saveState();
-            renderList(type);
-        }
-
-        window.toggleTask = function(type, id) {
-            const task = state[type].find(t => t.id === id);
-            if (task) {
-                task.completed = !task.completed;
-                saveState();
-                renderList(type);
+                // Shift the daily cycle back by 3 hours
+                adjusted.setHours(adjusted.getHours() - 3);
+                const year = adjusted.getFullYear();
+                const month = String(adjusted.getMonth() + 1).padStart(2, '0');
+                const day = String(adjusted.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
             }
-        };
 
-        // --- Modals & Confirmations ---
-        let currentModalAction = null;
+            function checkDailyReset() {
+                const currentCycle = getDailyCycleDate();
+                let resetData = {};
+                try {
+                    resetData = JSON.parse(
+                        localStorage.getItem(RESET_KEY) || '{}'
+                    );
+                } catch (error) {
+                    resetData = {};
+                }
 
-        function closeModal() {
-            document.getElementById('modal-overlay').style.display = 'none';
-            currentModalAction = null;
-        }
-
-        function openModal(title, body, onConfirm) {
-            document.getElementById('modal-title').textContent = title;
-            document.getElementById('modal-body').textContent = body;
-            document.getElementById('modal-overlay').style.display = 'flex';
-            
-            const confirmBtn = document.getElementById('modal-confirm-btn');
-            // Remove old listeners
-            const newBtn = confirmBtn.cloneNode(true);
-            confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
-            
-            newBtn.addEventListener('click', () => {
-                onConfirm();
-                closeModal();
-            });
-        }
-
-        window.confirmDelete = function(type, id) {
-            const task = state[type].find(t => t.id === id);
-            openModal(
-                'Delete Task?', 
-                `Are you sure you want to delete "${task.text}"?`,
-                () => {
-                    state[type] = state[type].filter(t => t.id !== id);
+                // Only reset when a new daily cycle begins
+                if (resetData.dailyCycle !== currentCycle) {
+                    state.daily.forEach(task => {
+                        task.completed = false;
+                    });
+                    resetData.dailyCycle = currentCycle;
+                    localStorage.setItem(
+                        RESET_KEY,
+                        JSON.stringify(resetData)
+                    );
                     saveState();
-                    renderList(type);
+                    console.log('Daily tasks have reset!');
                 }
-            );
-        };
+                renderDailyTasks();
+            }
 
-        window.showResetModal = function(type) {
-            const titles = {
-                daily: 'Reset Daily Progress?',
-                price: 'Reset Prices?',
-                // weekly: 'Reset Weekly Progress?',
-                // weeklyBP: 'Reset Weekly Battle Pass Progress?',
-                // monthly: 'Reset Monthly Progress?',
-                // yearly: 'Reset Yearly Progress?'
-            };
-        
-            const title = titles[type] || 'Reset Progress?';
-            const body = `This will uncheck all ${type} tasks. Your custom tasks will not be deleted.`;
-        
-            openModal(
-                title,
-                body,
-                () => {
-                    state[type].forEach(t => t.completed = false);
-                    saveState();
-                    renderList(type);
-                }
-            );
-        };
+            function renderDailyTasks() {
+                const list = document.getElementById('daily-list');
 
-        // --- Default Tasks Editor ---
-        function openDefaultsEditor() {
-            document.getElementById('defaults-overlay').style.display = 'flex';
-        
-            loadDefaultsIntoEditor();
-        }
-        
-        function closeDefaultsEditor() {
-            document.getElementById('defaults-overlay').style.display = 'none';
-        }
-        
-        function loadDefaultsIntoEditor() {
-            const type = document.getElementById('defaults-category').value;
-        
-            document.getElementById('defaults-textarea').value =
-                taskDefaults[type].join('\n');
-        }
-        
-        // Preserve task IDs and completion status when defaults change
-        function applyDefaultTasks(type) {
-            const existingTasks = state[type] || [];
-        
-            // Identify existing default tasks
-            existingTasks.forEach(task => {
-                if (task.isDefault === undefined) {
-                    task.isDefault = taskDefaults[type].includes(task.text);
-                }
-            });
-        
-            const oldDefaults = existingTasks.filter(
-                task => task.isDefault === true
-            );
-        
-            // Keep custom tasks
-            const customTasks = existingTasks.filter(
-                task => task.isDefault === false
-            );
-        
-            // Build updated defaults, preserving matching progress
-            const updatedDefaults = taskDefaults[type].map(text => {
-                const existing = oldDefaults.find(
-                    task => task.text === text
+                if (!list) return;
+
+                list.innerHTML = '';
+
+                state.daily.forEach(task => {
+                    const item = document.createElement('div');
+
+                    item.className = 'task-item' +
+                        (task.completed ? ' completed' : '');
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = task.completed;
+
+                    checkbox.addEventListener('change', () => {
+                        task.completed = checkbox.checked;
+                        saveState();
+                        renderDailyTasks();
+                    });
+
+                    const text = document.createElement('span');
+                    text.textContent = task.text;
+                    text.style.flex = '1';
+                    text.style.cursor = 'pointer';
+
+                    text.onclick = () => {
+                        task.completed = !task.completed;
+                        saveState();
+                        renderDailyTasks();
+                    };
+
+                    const remove = document.createElement('button');
+                    remove.className = 'danger';
+                    remove.textContent = '×';
+
+                    remove.onclick = () => {
+                        if (confirm(`Delete "${task.text}"?`)) {
+                            state.daily = state.daily.filter(t => t.id !== task.id);
+                            saveState();
+                            renderDailyTasks();
+                        }
+                    };
+
+                    item.append(checkbox, text, remove);
+                    list.appendChild(item);
+                });
+
+                const completed = state.daily.filter(t => t.completed).length;
+                const total = state.daily.length;
+                const percentage = total === 0
+                    ? 0
+                    : Math.round((completed / total) * 100);
+                document.getElementById('daily-counter').textContent =
+                    `${completed}/${total} completed (${percentage}%)`;
+            }
+
+            function addDailyTask() {
+                const input = document.getElementById('daily-input');
+                const text = input.value.trim();
+
+                if (!text) return;
+
+                state.daily.push({
+                    id: createId(),
+                    text,
+                    completed: false,
+                    isDefault: false
+                });
+
+                input.value = '';
+                saveState();
+                renderDailyTasks();
+            }
+
+            function resetDaily() {
+                if (!confirm('Uncheck all daily tasks?')) return;
+
+                state.daily.forEach(task => {
+                    task.completed = false;
+                });
+
+                saveState();
+                renderDailyTasks();
+            }
+
+            // Edit default tasks
+            function editDailyDefaults() {
+                const current = taskDefaults.daily.join('\n');
+
+                const updated = prompt(
+                    'Edit your default daily tasks. Enter one task per line:',
+                    current
                 );
-        
-                return existing
-                    ? { ...existing }
-                    : {
-                        id: crypto.randomUUID(),
+
+                if (updated === null) return;
+
+                const tasks = updated.split('\n')
+                    .map(t => t.trim())
+                    .filter(Boolean);
+
+                if (!tasks.length) {
+                    alert('Please keep at least one default task.');
+                    return;
+                }
+
+                const oldDefaults = state.daily.filter(t => t.isDefault);
+                const customTasks = state.daily.filter(t => !t.isDefault);
+
+                taskDefaults.daily = tasks;
+
+                const updatedDefaults = tasks.map(text => {
+                    const existing = oldDefaults.find(t => t.text === text);
+
+                    return existing || {
+                        id: createId(),
                         text,
                         completed: false,
                         isDefault: true
                     };
-            });
-        
-            state[type] = [...updatedDefaults, ...customTasks];
-        
-            saveState();
-            renderList(type);
-        }
-        
-        function saveEditedDefaults() {
-            const type = document.getElementById('defaults-category').value;
-        
-            const tasks = document.getElementById('defaults-textarea')
-                .value
-                .split('\n')
-                .map(text => text.trim())
-                .filter(text => text.length > 0);
-        
-            if (tasks.length === 0) {
-                alert('Please enter at least one default task.');
-                return;
-            }
-        
-            // Identify existing defaults using the OLD template
-            (state[type] || []).forEach(task => {
-                if (task.isDefault === undefined) {
-                    task.isDefault = taskDefaults[type].includes(task.text);
-                }
-            });
-        
-            // Save the new template
-            taskDefaults[type] = tasks;
-        
-            saveTaskDefaults();
-            applyDefaultTasks(type);
-        
-            closeDefaultsEditor();
-        }
-        
-        function restoreDefaultTasks() {
-            const type = document.getElementById('defaults-category').value;
-        
-            if (!confirm(
-                `Restore the saved default tasks for ${type}?`
-            )) {
-                return;
-            }
-        
-            applyDefaultTasks(type);
-        
-            closeDefaultsEditor();
-        }
+                });
 
-        // Initialize on load
-        window.onload = init;
-    </script>
-</body>
+                state.daily = [...updatedDefaults, ...customTasks];
+
+                saveTaskDefaults();
+                saveState();
+                renderDailyTasks();
+            }
+
+            // ==========================================
+            // AUTOMATIC RESET MONITORING
+            // ==========================================
+
+            // Check whenever the user returns to the website
+            document.addEventListener('visibilitychange', () => {
+
+                if (!document.hidden) {
+                    checkDailyReset();
+                }
+
+            });
+
+            // Check when the browser window regains focus
+            window.addEventListener('focus', () => {
+                checkDailyReset();
+            });
+
+            // Check when the page is restored from browser cache
+            window.addEventListener('pageshow', () => {
+                checkDailyReset();
+            });
+
+            // Check periodically while the website is open
+            setInterval(() => {
+
+                checkDailyReset();
+
+            }, 30000);
+
+            // ==========================================
+            // INGREDIENT DATABASE
+            // ==========================================
+
+            const INGREDIENT_STORAGE_KEY = 'pp_ingredient_encyclopedia_v1';
+
+            let ingredients = [];
+            let ingredientView = 'all';
+
+            // ==========================================
+            // STARTER INGREDIENT DATABASE
+            // ==========================================
+
+            const starterIngredients = [
+
+                // CROPS
+                ...[
+                    ['Wheat',12],['Rice',12],['Pepper',12],['Garlic',12],
+                    ['Corn',24],['Tomato',24],['Potato',24],
+                    ['Cabbage',24],['Cucumber',24],['Carrot',24],
+                    ['Eggplant',24],['Dragonfruit',12],
+                    ['Cactus',2],['Bamboo Shoot',2],
+                    ['Wildgrass',1]
+                ].map(([name,price]) => ({name,category:'crop',price})),
+
+                // FRUITS
+                ...[
+                    ['Passion Fruit',24],['Melon',24],
+                    ['Pineapple',24],['Strawberry',24],
+                    ['Blueberry',24],['Mango',2],
+                    ['Avocado',2],['Plum',2],['Apple',2],
+                    ['Strange Pineapple',50]
+                ].map(([name,price]) => ({name,category:'fruit',price})),
+
+                // MUSHROOMS
+                {
+                    name:'Mushroom',
+                    category:'mushroom',
+                    price:20,
+                    notes:'Selling in Hexia'
+                },
+
+                // FISH
+                ...[
+                    ['Grass Carp',14],['Black Tilapia',14],
+                    ['Bay Salmon',14],['Turbot',14],
+                    ['Largetooth Flounder',14],
+                    ['Mosquito Fish',15],['Yellow Seabream',15],
+                    ['Sardine',15],
+                    ['Black Carp',16],['Sweetfish',16],
+                    ['Hooksnout Carp',16],['Noodlefish',16],
+                    ['Red Tilapia',16],['Piranha',16],
+                    ['Eel Loach',16],['Electric Yellow Cichlid',16],
+                    ['Sharpbelly',16],['Obscure Pufferfish',16],
+                    ['Yellowback Demoiselle',16],['Bluelined Angelfish',16],
+                    ['Pinktail Triggerfish',16],
+                    ['Golden Threadfin Bream',16],
+                    ['Silver Pomfret',16],['Small Yellow Croaker',16],
+                    ['Milkfish',16],['Anchovy',16],
+                    ['Goldfish',17],['Grey Angelfish',17],
+                    ['Red Garra',20],['Brown-Marbled Grouper',20],
+                    ['Chum Salmon',33],['Spined Loach',33],
+                    ['Leopard Coral Grouper',33],
+                    ['Smallscale Toothfish',34],
+                    ['Bluegill',36],["Light's Bitterling",36],
+                    ['Silver Pacu',36],['Clownfish',36],
+                    ['Red Stingray',36],
+                    ["Burton's Mouthbrooder",37],
+                    ['Emperor Angelfish',37],
+                    ['Half-And-Half Chromis',37],
+                    ['Rice Fish',38],['Large Yellow Croaker',38],
+                    ['Canary Wrasse',38],
+                    ['Bluespotted Ribbontail Ray',38],
+                    ['Rainbow Shiner',40],['Argus Snakehead',40],
+                    ['Barred Spinefoot',40],
+                    ['Redfin Pickerel',42],['Zebra Fish',43],
+                    ['Regal Tang',44],
+                    ['Sockeye Salmon',130],['Arapaima',153],
+                    ['Giant Freshwater Stingray',173],
+                    ['Whitespotted Pike',174],
+                    ['Golden Rainbow Trout',180],
+                    ['Blackspot Tuskfish',197],
+                    ['Melo Melo',220]
+                ].map(([name,price]) => ({
+                    name,
+                    category:'fish',
+                    price,
+                    rarity:price >= 100 ? 'Gold' : ''
+                })),
+
+                // SEA CREATURES
+                ...[
+                    ['Black Grab',20],
+                    ['Stained Collector Urchin',21],
+                    ['Moon Crab',22],['Tiger Prawn',22],
+                    ['Blue Crab',23],['Cushion Star',23],
+                    ['Sea Urchin',24],['Disk Abalone',24],
+                    ['Hermit Crab',25],['Calling Fiddler Crab',25],
+                    ['Tuberculate Pebble Crab',25],
+                    ['Mantis Shrimp',25],['Whiteleg Shrimp',25],
+                    ['Pearl Oyster',25],['Razor Clam',25],
+                    ['Sea Pineapple',25],['Bubble-Tip Anemone',25],
+                    ['Flower Crab',28],['Scalloped Spiny Lobster',29],
+                    ['Pink Spiny Lobster',51],
+                    ['Striped Bumblebee Shrimp',51],
+                    ['Sea Cactus',52],
+                    ['Six-Rayed Star',54],
+                    ['Candy-Striped Shrimp',57],
+                    ['Milky Fiddler Crab',58],
+                    ['Tuxedo Sea Urchin',58],
+                    ['Deep-Sea Clawed Lobster',59],
+                    ['Strawberry Crab',59],
+                    ['Skunk Cleaner Shrimp',59],
+                    ['True Lobster',60],['Blue Lobster',60],
+                    ['Spear Lobster',60],['Langoustine',60],
+                    ['Flat-Clawed Hermit Crab',60],
+                    ['Electric Blue Hermit Crab',60],
+                    ['Brown Crab',60],['Three-Spot Swimming Crab',60],
+                    ['Red Swimming Crab',60],['Calico Box Crab',60],
+                    ['Pea Pebble Crab',60],['Flat Rock Crab',60],
+                    ['Banded Coral Shrimp',60],
+                    ['Golden Mantis Shrimp',60],
+                    ['Magnificent Anemone Shrimp',60],
+                    ['Regal Thorny Oyster',60],
+                    ['Green Sea Urchin',60],['Morning Sun Star',60],
+                    ['Purple Scallop',60],
+                    ['Stripped Hermit Crab',61],
+                    ['Heart Cockle',64],
+                    ['Keeltail Mantis Shrimp',65],
+                    ['Royal Cloak Scallop',65],
+                    ['Crystal Crab',68],['Angel Red Shrimp',68],
+                    ['Green Abalone',68],
+                    ['Sally Lightfoot Crab',69],
+                    ['Hingebeak Shrimp',70]
+                ].map(([name,price]) => ({
+                    name,
+                    category:'seafood',
+                    price
+                }))
+            ];
+
+            // ==========================================
+            // SAVE INGREDIENTS
+            // ==========================================
+
+            function saveIngredients() {
+                try {
+                    localStorage.setItem(
+                        INGREDIENT_STORAGE_KEY,
+                        JSON.stringify(ingredients)
+                    );
+                } catch(error) {
+                    console.error('Unable to save ingredients:', error);
+                    alert('Unable to save ingredient database.');
+                }
+            }
+
+            // ==========================================
+            // LOAD INGREDIENTS
+            // ==========================================
+
+            function loadIngredients() {
+                try {
+                    const saved = JSON.parse(
+                        localStorage.getItem(INGREDIENT_STORAGE_KEY) || 'null'
+                    );
+
+                    if (Array.isArray(saved)) {
+                        ingredients = saved
+                            .filter(item =>
+                                item &&
+                                typeof item.name === 'string' &&
+                                item.name.trim() !== ''
+                            )
+                            .map(item => ({
+                                ...item,
+                                id: item.id || createId(),
+                                name: item.name.trim(),
+                                price: item.price == null
+                                    ? null
+                                    : Number(item.price),
+                                quantity: Number.isSafeInteger(Number(item.quantity)) &&
+                                    Number.isFinite(Number(item.quantity)) &&
+                                    Number(item.quantity) >= 0
+                                    ? Number(item.quantity)
+                                    : 0,
+                                discovered: item.discovered !== false,
+                                rarity: item.rarity || '',
+                                notes: item.notes || ''
+                            }));
+
+                        saveIngredients();
+                    } else {
+                        ingredients = starterIngredients.map(item => ({
+                            id: createId(),
+                            ...item,
+                            discovered: true,
+                            quantity: 0,
+                            rarity: item.rarity || '',
+                            notes: item.notes || ''
+                        }));
+
+                        saveIngredients();
+                    }
+
+                } catch(error) {
+                    console.error('Unable to load ingredients:', error);
+                    ingredients = [];
+                }
+            }
+
+
+            // ==========================================
+            // INGREDIENT ENCYCLOPEDIA
+            // ==========================================
+
+            function setIngredientView(view, button) {
+                ingredientView = view;
+
+                document.querySelectorAll('.ingredient-tabs button')
+                    .forEach(b => b.classList.remove('active'));
+
+                if (button) button.classList.add('active');
+
+                renderIngredients();
+            }
+
+            // ==========================================
+            // RENDER INGREDIENTS
+            // ==========================================
+
+            function renderIngredients() {
+                const grid = document.getElementById('ingredient-grid');
+                if (!grid) return;
+
+                const search = (
+                    document.getElementById('ingredient-search')?.value || ''
+                ).toLowerCase().trim();
+
+                const category =
+                    document.getElementById('ingredient-filter')?.value || 'all';
+
+                const status =
+                    document.getElementById('ingredient-status-filter')?.value || 'all';
+
+                const sort =
+                    document.getElementById('ingredient-sort')?.value || 'name';
+
+                let filtered = ingredients.filter(item => {
+                    const matchesSearch =
+                        item.name.toLowerCase().includes(search);
+
+                    const matchesCategory =
+                        category === 'all' || item.category === category;
+
+                    const matchesStatus =
+                        status === 'all' ||
+                        (status === 'discovered' && item.discovered) ||
+                        (status === 'undiscovered' && !item.discovered);
+
+                    return matchesSearch && matchesCategory && matchesStatus;
+                });
+
+                if (sort === 'name') {
+                    filtered.sort((a,b) => a.name.localeCompare(b.name));
+                }
+
+                if (sort === 'price-low') {
+                    filtered.sort((a,b) =>
+                        (a.price ?? Infinity) - (b.price ?? Infinity)
+                    );
+                }
+
+                if (sort === 'price-high') {
+                    filtered.sort((a,b) =>
+                        (b.price ?? -Infinity) - (a.price ?? -Infinity)
+                    );
+                }
+
+                if (sort === 'rarity') {
+                    filtered.sort((a,b) =>
+                        (a.rarity || 'Unknown').localeCompare(
+                            b.rarity || 'Unknown'
+                        )
+                    );
+                }
+
+                grid.innerHTML = '';
+
+                const counter = document.getElementById(
+                    'encyclopedia-counter'
+                );
+
+                if (counter) {
+                    counter.textContent =
+                        `${filtered.length} / ${ingredients.length} Items`;
+                }
+
+                if (!filtered.length) {
+                    grid.textContent = 'No items found.';
+                    return;
+                }
+
+                filtered.forEach(item => {
+                    const card = document.createElement('article');
+                    card.className = 'ingredient-card';
+
+                    const heading = document.createElement('h3');
+                    heading.textContent = item.name;
+
+                    const categoryText = document.createElement('p');
+                    categoryText.textContent =
+                        (item.category || 'other').toUpperCase();
+
+                    const status = document.createElement('span');
+                    status.className = 'ingredient-status';
+                    status.textContent =
+                        item.discovered ? 'Discovered' : 'Undiscovered';
+
+                    const price = document.createElement('p');
+                    price.className = 'ingredient-price';
+                    price.textContent = item.price == null
+                        ? 'Selling price: Unknown'
+                        : `${item.price} 🪙`;
+
+                    const rarity = document.createElement('p');
+                    rarity.textContent =
+                        `Rarity: ${item.rarity || 'Not recorded'}`;
+
+                    const notes = document.createElement('p');
+                    notes.textContent = item.notes || '';
+
+                    const edit = document.createElement('button');
+                    edit.className = 'secondary';
+                    edit.textContent = 'Edit';
+                    edit.onclick = () => editIngredient(item.id);
+
+                    const discover = document.createElement('button');
+                    discover.className = 'secondary';
+                    discover.textContent = item.discovered
+                        ? 'Mark Undiscovered'
+                        : 'Mark Discovered';
+
+                    discover.onclick = () => {
+                        item.discovered = !item.discovered;
+                        saveIngredients();
+                        renderAllIngredients();
+                    };
+
+                    const remove = document.createElement('button');
+                    remove.className = 'danger';
+                    remove.textContent = 'Delete';
+
+                    remove.onclick = () => {
+                        if (!confirm(`Delete ${item.name}?`)) return;
+
+                        ingredients = ingredients.filter(
+                            ingredient => ingredient.id !== item.id
+                        );
+
+                        saveIngredients();
+                        renderAllIngredients();
+                    };
+
+                    card.append(
+                        heading,
+                        categoryText,
+                        status,
+                        price,
+                        rarity,
+                        notes,
+                        edit,
+                        discover,
+                        remove
+                    );
+
+                    grid.appendChild(card);
+                });
+            }
+
+            // ==========================================
+            // ADD INGREDIENT
+            // ==========================================
+
+            function addIngredient(event) {
+                event.preventDefault();
+
+                const name = document.getElementById(
+                    'new-ingredient-name'
+                ).value.trim();
+
+                const category = document.getElementById(
+                    'new-ingredient-category'
+                ).value;
+
+                const priceValue = document.getElementById(
+                    'new-ingredient-price'
+                ).value;
+
+                const rarity = document.getElementById(
+                    'new-ingredient-rarity'
+                ).value.trim();
+
+                const notes = document.getElementById(
+                    'new-ingredient-notes'
+                ).value.trim();
+
+                const discovered = document.getElementById(
+                    'new-ingredient-status'
+                ).value === 'discovered';
+
+                if (!name) {
+                    alert('Please enter an item name.');
+                    return;
+                }
+
+                if (ingredients.some(item =>
+                    item.name.toLowerCase() === name.toLowerCase()
+                )) {
+                    alert('This item already exists.');
+                    return;
+                }
+
+                const price = priceValue === ''
+                    ? null
+                    : Number(priceValue);
+
+                if (price !== null &&
+                    (!Number.isFinite(price) || price < 0)) {
+                    alert('Please enter a valid selling price.');
+                    return;
+                }
+
+                ingredients.push({
+                    id: createId(),
+                    name,
+                    category,
+                    price,
+                    discovered,
+                    quantity: 0,
+                    rarity,
+                    notes
+                });
+
+                saveIngredients();
+
+                event.target.reset();
+
+                renderAllIngredients();
+
+                alert(`${name} was added successfully!`);
+            }
+
+            // ==========================================
+            // EDIT INGREDIENT
+            // ==========================================
+
+            function editIngredient(id) {
+                const item = ingredients.find(i => i.id === id);
+                if (!item) return;
+
+                const name = prompt('Item name:', item.name);
+                if (name === null) return;
+
+                if (!name.trim()) {
+                    alert('Item name cannot be empty.');
+                    return;
+                }
+
+                if (ingredients.some(i =>
+                    i.id !== id &&
+                    i.name.toLowerCase() === name.trim().toLowerCase()
+                )) {
+                    alert('Another item already uses this name.');
+                    return;
+                }
+
+                const price = prompt(
+                    'Selling price (blank if unknown):',
+                    item.price ?? ''
+                );
+
+                if (price === null) return;
+
+                if (price.trim() !== '' &&
+                    (!Number.isFinite(Number(price)) || Number(price) < 0)) {
+                    alert('Invalid selling price.');
+                    return;
+                }
+
+                const category = prompt(
+                    'Category: crop, fruit, flower, mushroom, fish, seafood, other',
+                    item.category
+                );
+
+                if (category === null) return;
+
+                const allowed = [
+                    'crop','fruit','flower','mushroom',
+                    'fish','seafood','other'
+                ];
+
+                const cleanCategory = category.trim().toLowerCase();
+
+                if (!allowed.includes(cleanCategory)) {
+                    alert('Invalid category.');
+                    return;
+                }
+
+                const rarity = prompt('Rarity:', item.rarity || '');
+                if (rarity === null) return;
+
+                const notes = prompt('Notes:', item.notes || '');
+                if (notes === null) return;
+
+                item.name = name.trim();
+                item.price = price.trim() === '' ? null : Number(price);
+                item.category = cleanCategory;
+                item.rarity = rarity.trim();
+                item.notes = notes.trim();
+
+                saveIngredients();
+                renderAllIngredients();
+            }
+
+            // ==========================================
+            // INVENTORY DISPLAY
+            // ==========================================
+
+            function renderInventory() {
+                const grid = document.getElementById('inventory-list');
+                if (!grid) return;
+
+                const search = (
+                    document.getElementById('inventory-search')?.value || ''
+                ).toLowerCase().trim();
+
+                const category =
+                    document.getElementById('inventory-filter')?.value || 'all';
+
+                const ownedItems = ingredients.filter(item =>
+                    Number(item.quantity) > 0
+                );
+
+                const filtered = ownedItems.filter(item =>
+                    item.name.toLowerCase().includes(search) &&
+                    (category === 'all' || item.category === category)
+                ).sort((a,b) => a.name.localeCompare(b.name));
+
+                grid.innerHTML = '';
+
+                const totalQuantity = ownedItems.reduce(
+                    (total,item) => total + Number(item.quantity), 0
+                );
+
+                const knownValue = ownedItems.reduce(
+                    (total,item) => total +
+                        (item.price == null ? 0 :
+                        Number(item.price) * Number(item.quantity)),
+                    0
+                );
+
+                const unknownItems = ownedItems.filter(
+                    item => item.price == null
+                ).length;
+
+                const inventoryCounter = document.getElementById('inventory-counter');
+                const quantityCounter = document.getElementById('inventory-total-quantity');
+                const valueCounter = document.getElementById('inventory-total-value');
+
+                if (inventoryCounter) inventoryCounter.textContent = ownedItems.length;
+                if (quantityCounter) quantityCounter.textContent = totalQuantity;
+
+                if (valueCounter) {
+                    valueCounter.textContent =
+                        `${knownValue.toLocaleString()} 🪙` +
+                        (unknownItems ? ' + unknown prices' : '');
+                }
+
+                if (!filtered.length) {
+                    grid.textContent = 'No inventory items found.';
+                    return;
+                }
+
+                filtered.forEach(item => {
+                    const card = document.createElement('article');
+                    card.className = 'ingredient-card';
+
+                    const heading = document.createElement('h3');
+                    heading.textContent = item.name;
+
+                    const category = document.createElement('p');
+                    category.textContent = item.category.toUpperCase();
+
+                    const price = document.createElement('p');
+                    price.textContent = item.price == null
+                        ? 'Selling price: Unknown'
+                        : `Selling price: ${item.price} 🪙 each`;
+
+                    const quantity = document.createElement('p');
+                    quantity.textContent = `Quantity owned: ${item.quantity}`;
+
+                    const value = document.createElement('p');
+                    value.className = 'ingredient-price';
+                    value.textContent = item.price == null
+                        ? 'Total value: Unknown'
+                        : `Total value: ${
+                            (item.price * item.quantity).toLocaleString()
+                        } 🪙`;
+
+                    const amount = document.createElement('input');
+                    amount.type = 'number';
+                    amount.min = '0';
+                    amount.step = '1';
+                    amount.value = item.quantity;
+
+                    amount.onchange = () => {
+                        const newQuantity = Number(amount.value);
+
+                        if (!Number.isSafeInteger(newQuantity) || newQuantity < 0) {
+                            alert('Enter a valid whole number.');
+                            amount.value = item.quantity;
+                            return;
+                        }
+
+                        item.quantity = newQuantity;
+                        saveIngredients();
+                        renderAllIngredients();
+                    };
+
+                    const remove = document.createElement('button');
+                    remove.className = 'secondary';
+                    remove.textContent = 'Remove';
+
+                    remove.onclick = () => {
+                        if (!confirm(`Remove all ${item.name}?`)) return;
+
+                        item.quantity = 0;
+                        saveIngredients();
+                        renderAllIngredients();
+                    };
+
+                    card.append(
+                        heading, category, price, quantity,
+                        value, amount, remove
+                    );
+
+                    grid.appendChild(card);
+                });
+            }
+
+            // ==========================================
+            // INVENTORY SELECTOR
+            // ==========================================
+
+            function renderInventorySelector() {
+                const select = document.getElementById('inventory-ingredient');
+                if (!select) return;
+
+                const previousValue = select.value;
+
+                select.innerHTML = '';
+
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = 'Select an item...';
+                select.appendChild(placeholder);
+
+                ingredients
+                    .filter(item => item.discovered)
+                    .sort((a,b) => a.name.localeCompare(b.name))
+                    .forEach(item => {
+                        const option = document.createElement('option');
+                        option.value = item.id;
+                        option.textContent = item.price == null
+                            ? `${item.name} — Price unknown`
+                            : `${item.name} — ${item.price} 🪙`;
+
+                        select.appendChild(option);
+                    });
+
+                if (ingredients.some(item => item.id === previousValue &&
+                    item.discovered)) {
+                    select.value = previousValue;
+                }
+            }
+
+            // ==========================================
+            // ADD TO INVENTORY
+            // ==========================================
+
+            function addInventory() {
+                const ingredientId = document.getElementById(
+                    'inventory-ingredient'
+                ).value;
+
+                const quantityInput = document.getElementById(
+                    'inventory-quantity'
+                );
+
+                const quantity = Number(quantityInput.value);
+
+                if (!ingredientId) {
+                    alert('Please select an item.');
+                    return;
+                }
+
+                if (!Number.isSafeInteger(quantity) || quantity < 1) {
+                    alert('Please enter a valid whole quantity.');
+                    return;
+                }
+
+                const item = ingredients.find(i => i.id === ingredientId);
+
+                if (!item) {
+                    alert('Item not found.');
+                    return;
+                }
+
+                const newQuantity = Number(item.quantity || 0) + quantity;
+
+                if (!Number.isSafeInteger(newQuantity)) {
+                    alert('Inventory quantity exceeds the maximum supported amount.');
+                    return;
+                }
+
+                item.quantity = newQuantity;
+
+                saveIngredients();
+
+                quantityInput.value = 1;
+
+                renderAllIngredients();
+
+                alert(`Added ${quantity} ${item.name} to inventory!`);
+            }
+
+            // ==========================================
+            // UNDISCOVERED COLLECTION
+            // ==========================================
+
+            function renderUndiscoveredCollection() {
+                const list = document.getElementById('undiscovered-list');
+                const counter = document.getElementById('undiscovered-counter');
+
+                if (!list) return;
+
+                const undiscovered = ingredients.filter(
+                    item => !item.discovered
+                );
+
+                if (counter) {
+                    counter.textContent = `${undiscovered.length} Items`;
+                }
+
+                list.innerHTML = '';
+
+                if (!undiscovered.length) {
+                    list.textContent = 'All ingredients have been discovered!';
+                    return;
+                }
+
+                undiscovered.forEach(item => {
+                    const card = document.createElement('article');
+                    card.className = 'ingredient-card';
+
+                    const name = document.createElement('h3');
+                    name.textContent = item.name;
+
+                    const category = document.createElement('p');
+                    category.textContent = `Category: ${item.category}`;
+
+                    const price = document.createElement('p');
+                    price.textContent = item.price == null
+                        ? 'Selling price: Unknown'
+                        : `${item.price} 🪙`;
+
+                    const button = document.createElement('button');
+                    button.textContent = '✓ Mark as Discovered';
+
+                    button.onclick = () => {
+                        item.discovered = true;
+                        saveIngredients();
+                        renderAllIngredients();
+                    };
+
+                    card.append(name, category, price, button);
+                    list.appendChild(card);
+                });
+            }
+
+            // ==========================================
+            // REFRESH INGREDIENT DISPLAYS
+            // ==========================================
+
+            function renderAllIngredients() {
+                renderIngredients();
+                renderInventory();
+                renderUndiscoveredCollection();
+                renderInventorySelector();
+
+                if (typeof renderCookableRecipes === 'function') {
+                    renderCookableRecipes();
+                }
+            }
+
+            // ==========================================
+            // COOKING DATABASE
+            // ==========================================
+
+            const COOKING_STORAGE_KEY = 'petitPlanetCookingDishes';
+
+            let cookingDishes = [];
+            let selectedCookingDishId = null;
+
+            // ==========================================
+            // STARTER DISH DATABASE
+            // ==========================================
+
+            const starterDishes = [
+                {name:'Steamed Seafood',referenceProfit:53},
+                {name:'Catch of the Day',referenceProfit:36},
+                {name:'Aromatic Fruit Tea',referenceProfit:5},
+                {name:'Floral & Fruit Tea',referenceProfit:4},
+                {name:'Sizzling Mixed Fruit Skewers',referenceProfit:4},
+                {name:'Tomato Potato Cakes',referenceProfit:48},
+                {name:'Fruit Skewers',referenceProfit:-2},
+                {name:'Dazzling Juice',referenceProfit:4,investigating:true},
+                {name:'Carrot & Meat Stew',referenceProfit:4,investigating:true},
+                {name:'Vibrant Veggie Juice',referenceProfit:7,investigating:true},
+                {name:'Grilled Fish & Veggies',referenceProfit:10,investigating:true},
+                {name:'Caterpillar Fungus Herbal Remedy',referenceProfit:20,investigating:true},
+                {name:'Seafood Clay Pot Rice',referenceProfit:20,investigating:true},
+                {name:'Fruity Seafood Laksa',referenceProfit:29,investigating:true},
+                {name:'Simmered Fish and Bamboo Soup',referenceProfit:30,investigating:true},
+                {name:'Floral Fruit Claypot',referenceProfit:32,investigating:true},
+                {name:'Pineapple Fish Skewers',referenceProfit:38,investigating:true},
+                {name:'Campfire-Grilled Fish',referenceProfit:60,investigating:true},
+                {name:'Seaside Skewers',referenceProfit:68,investigating:true},
+                {name:'Rare Crab & Spring Bamboo Broth',referenceProfit:73,investigating:true}
+            ];
+
+            // ==========================================
+            // SAVE COOKING DATABASE
+            // ==========================================
+
+            function saveCookingDishes() {
+                try {
+                    localStorage.setItem(
+                        COOKING_STORAGE_KEY,
+                        JSON.stringify(cookingDishes)
+                    );
+                } catch(error) {
+                    console.error('Unable to save cooking database:',error);
+                    alert('Unable to save cooking dishes.');
+                }
+            }
+
+            // ==========================================
+            // LOAD COOKING DATABASE
+            // ==========================================
+
+            function loadCookingDishes() {
+                try {
+                    const saved = JSON.parse(
+                        localStorage.getItem(COOKING_STORAGE_KEY) || 'null'
+                    );
+
+                    if (Array.isArray(saved)) {
+                        cookingDishes = saved.map(dish => ({
+                            ...dish,
+                            id: dish.id || createId(),
+                            name: dish.name || 'Unnamed Dish',
+                            sellingPrice: dish.sellingPrice ?? null,
+                            referenceProfit: dish.referenceProfit ?? null,
+                            investigating: dish.investigating || false,
+                            discovered: dish.discovered === true,
+                            ingredients: Array.isArray(dish.ingredients)
+                                ? dish.ingredients
+                                : [],
+                            notes: dish.notes || ''
+                        }));
+
+                        saveCookingDishes();
+                    } else {
+                        cookingDishes = starterDishes.map(dish => ({
+                            id: createId(),
+                            name: dish.name,
+                            sellingPrice: null,
+                            referenceProfit: dish.referenceProfit,
+                            investigating: dish.investigating || false,
+                            discovered: false,
+                            ingredients: [],
+                            notes: ''
+                        }));
+
+                        saveCookingDishes();
+                    }
+
+                } catch(error) {
+                    console.error('Unable to load cooking database:',error);
+                    cookingDishes = [];
+                }
+            }
+
+            // ==========================================
+            // DISH ENCYCLOPEDIA
+            // ==========================================
+
+            function renderDishEncyclopedia() {
+
+                const container = document.getElementById(
+                    'dish-encyclopedia-list'
+                );
+
+                if (!container) return;
+
+                const search = (
+                    document.getElementById('dish-search')?.value || ''
+                ).trim().toLowerCase();
+
+                const filter = document.getElementById(
+                    'dish-filter'
+                )?.value || 'all';
+
+                const filtered = cookingDishes.filter(dish => {
+
+                    const matchesSearch = dish.name
+                        .toLowerCase()
+                        .includes(search);
+
+                    const matchesFilter =
+                        filter === 'all' ||
+                        (filter === 'discovered' && dish.discovered) ||
+                        (filter === 'undiscovered' && !dish.discovered);
+
+                    return matchesSearch && matchesFilter;
+                });
+
+                container.innerHTML = '';
+
+                const counter = document.getElementById('dish-counter');
+
+                if (counter) {
+                    counter.textContent =
+                        `${filtered.length} / ${cookingDishes.length} Dishes`;
+                }
+
+                if (!filtered.length) {
+                    container.textContent = 'No dishes found.';
+                    return;
+                }
+
+                filtered.forEach(dish => {
+
+                    const card = document.createElement('article');
+                    card.className = 'cooking-dish-card';
+
+                    const heading = document.createElement('h3');
+                    heading.textContent = dish.name;
+
+                    const status = document.createElement('p');
+                    status.textContent = dish.discovered
+                        ? '✓ Discovered'
+                        : '🌱 Undiscovered';
+
+                    const price = document.createElement('p');
+                    price.textContent = dish.sellingPrice == null
+                        ? 'Selling price: Unknown'
+                        : `Selling price: ${dish.sellingPrice} 🪙`;
+
+                    const reference = document.createElement('p');
+                    reference.textContent = dish.referenceProfit == null
+                        ? 'Reference profit: Unknown'
+                        : `Reference profit: ${dish.referenceProfit} 🪙`;
+
+                    const edit = document.createElement('button');
+                    edit.type = 'button';
+                    edit.className = 'secondary';
+                    edit.textContent = 'Edit';
+                    edit.onclick = () => editCookingDish(dish.id);
+
+                    const toggle = document.createElement('button');
+                    toggle.type = 'button';
+                    toggle.className = 'secondary';
+
+                    toggle.textContent = dish.discovered
+                        ? 'Mark Undiscovered'
+                        : 'Mark Discovered';
+
+                    toggle.onclick = () => {
+                        dish.discovered = !dish.discovered;
+                        saveCookingDishes();
+                        renderAllCookingDisplays();
+                    };
+
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'danger';
+                    remove.textContent = 'Delete';
+                    remove.onclick = () => deleteCookingDish(dish.id);
+
+                    card.append(
+                        heading,
+                        status,
+                        price,
+                        reference,
+                        edit,
+                        toggle,
+                        remove
+                    );
+
+                    container.appendChild(card);
+                });
+            }
+
+            // ==========================================
+            // ADD NEW DISH
+            // ==========================================
+
+            function addCookingDish(event) {
+
+                if (event) event.preventDefault();
+
+                const nameInput = document.getElementById('new-dish-name');
+                const priceInput = document.getElementById('new-dish-price');
+                const discoveredInput = document.getElementById(
+                    'new-dish-discovered'
+                );
+
+                const name = nameInput?.value.trim();
+
+                if (!name) {
+                    alert('Please enter a dish name.');
+                    return;
+                }
+
+                if (cookingDishes.some(
+                    dish => dish.name.toLowerCase() === name.toLowerCase()
+                )) {
+                    alert('This dish already exists.');
+                    return;
+                }
+
+                const priceValue = priceInput?.value ?? '';
+                const price = priceValue === '' ? null : Number(priceValue);
+
+                if (
+                    price !== null &&
+                    (!Number.isFinite(price) || price < 0)
+                ) {
+                    alert('Please enter a valid selling price.');
+                    return;
+                }
+
+                const dish = {
+                    id: createId(),
+                    name,
+                    sellingPrice: price,
+                    discovered: discoveredInput?.value === 'true',
+                    ingredients: [],
+                    notes: '',
+                    referenceProfit: null,
+                    investigating: false
+                };
+
+                cookingDishes.push(dish);
+
+                saveCookingDishes();
+                renderAllCookingDisplays();
+
+                if (nameInput) nameInput.value = '';
+                if (priceInput) priceInput.value = '';
+                if (discoveredInput) discoveredInput.value = 'false';
+
+                alert(`${name} has been added!`);
+            }
+
+            // ==========================================
+            // EDIT EXISTING DISH
+            // ==========================================
+
+            function editCookingDish(id) {
+
+                const dish = cookingDishes.find(item => item.id === id);
+                if (!dish) return;
+
+                const name = prompt('Dish name:', dish.name);
+                if (name === null) return;
+
+                if (!name.trim()) {
+                    alert('Dish name cannot be empty.');
+                    return;
+                }
+
+                const duplicate = cookingDishes.some(
+                    item =>
+                        item.id !== id &&
+                        item.name.toLowerCase() === name.trim().toLowerCase()
+                );
+
+                if (duplicate) {
+                    alert('Another dish already uses this name.');
+                    return;
+                }
+
+                const price = prompt(
+                    'Selling price (leave blank if unknown):',
+                    dish.sellingPrice ?? ''
+                );
+
+                if (price === null) return;
+
+                if (
+                    price.trim() !== '' &&
+                    (!Number.isFinite(Number(price)) || Number(price) < 0)
+                ) {
+                    alert('Please enter a valid selling price.');
+                    return;
+                }
+
+                dish.name = name.trim();
+                dish.sellingPrice = price.trim() === ''
+                    ? null
+                    : Number(price);
+
+                saveCookingDishes();
+                renderAllCookingDisplays();
+            }
+
+            // ==========================================
+            // DELETE DISH
+            // ==========================================
+
+            function deleteCookingDish(id) {
+
+                const dish = cookingDishes.find(item => item.id === id);
+                if (!dish) return;
+
+                if (!confirm(`Delete ${dish.name}?`)) return;
+
+                cookingDishes = cookingDishes.filter(
+                    item => item.id !== id
+                );
+
+                if (selectedCookingDishId === id) {
+                    selectedCookingDishId = null;
+                }
+
+                saveCookingDishes();
+                renderAllCookingDisplays();
+                loadCookingDish();
+            }
+
+            // ==========================================
+            // COOKING DISH SELECTOR
+            // ==========================================
+
+            function renderCookingDishSelector() {
+
+                const select = document.getElementById(
+                    'cooking-dish-select'
+                );
+
+                if (!select) return;
+
+                const previousValue = selectedCookingDishId || select.value;
+
+                select.innerHTML = '';
+
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = 'Select a dish...';
+
+                select.appendChild(placeholder);
+
+                cookingDishes.forEach(dish => {
+
+                    const option = document.createElement('option');
+
+                    option.value = dish.id;
+                    option.textContent = dish.name;
+
+                    select.appendChild(option);
+                });
+
+                if (
+                    cookingDishes.some(item => item.id === previousValue)
+                ) {
+                    select.value = previousValue;
+                } else {
+                    selectedCookingDishId = null;
+                    select.value = '';
+                }
+            }
+
+            // ==========================================
+            // LOAD SELECTED DISH
+            // ==========================================
+
+            function loadCookingDish() {
+
+                const select = document.getElementById(
+                    'cooking-dish-select'
+                );
+
+                if (!select) return;
+
+                selectedCookingDishId = select.value || null;
+
+                const dish = cookingDishes.find(
+                    item => item.id === selectedCookingDishId
+                );
+
+                const name = document.getElementById('cooking-dish-name');
+                const price = document.getElementById('cooking-selling-price');
+                const discovered = document.getElementById('cooking-discovered');
+                const rows = document.getElementById('cooking-recipe-rows');
+
+                if (!dish) {
+
+                    if (name) name.value = '';
+                    if (price) price.value = '';
+                    if (discovered) discovered.value = 'false';
+                    if (rows) rows.innerHTML = '';
+
+                    calculateCookingProfit();
+                    checkCookingInventory();
+
+                    return;
+                }
+
+                if (name) name.value = dish.name;
+
+                if (price) {
+                    price.value = dish.sellingPrice ?? '';
+                }
+
+                if (discovered) {
+                    discovered.value = String(!!dish.discovered);
+                }
+
+                if (rows) {
+
+                    rows.innerHTML = '';
+
+                    if (Array.isArray(dish.ingredients)) {
+                        dish.ingredients.forEach(item => {
+                            addCookingIngredientRow(item);
+                        });
+                    }
+
+                    if (!dish.ingredients?.length) {
+                        addCookingIngredientRow();
+                    }
+                }
+
+                calculateCookingProfit();
+                checkCookingInventory();
+            }
+
+            // ==========================================
+            // CLEAR COOKING CALCULATOR
+            // ==========================================
+
+            function clearCookingCalculator() {
+
+                selectedCookingDishId = null;
+
+                const name = document.getElementById('cooking-dish-name');
+                const price = document.getElementById('cooking-selling-price');
+                const discovered = document.getElementById('cooking-discovered');
+                const rows = document.getElementById('cooking-recipe-rows');
+
+                if (name) name.value = '';
+                if (price) price.value = '';
+                if (discovered) discovered.value = 'false';
+                if (rows) rows.innerHTML = '';
+
+                calculateCookingProfit();
+                checkCookingInventory();
+            }
+
+            // ==========================================
+            // ADD INGREDIENT TO RECIPE
+            // ==========================================
+
+            function addCookingIngredientRow(data = {}) {
+
+                const container = document.getElementById(
+                    'cooking-recipe-rows'
+                );
+
+                if (!container) return;
+
+                const row = document.createElement('div');
+                row.className = 'cooking-ingredient-row cooking-form';
+
+                const select = document.createElement('select');
+                select.className = 'recipe-ingredient';
+
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = 'Select ingredient...';
+
+                select.appendChild(placeholder);
+
+                ingredients.forEach(ingredient => {
+
+                    const option = document.createElement('option');
+
+                    option.value = String(ingredient.id);
+
+                    option.textContent =
+                        ingredient.price == null
+                            ? `${ingredient.name} (Price unknown)`
+                            : `${ingredient.name} — ${ingredient.price} 🪙`;
+
+                    select.appendChild(option);
+                });
+
+                if (data.ingredientId != null) {
+                    select.value = String(data.ingredientId);
+                }
+
+                const quantity = document.createElement('input');
+
+                quantity.type = 'number';
+                quantity.className = 'recipe-quantity';
+                quantity.min = '0';
+                quantity.step = '1';
+                quantity.placeholder = 'Quantity';
+                quantity.value = data.quantity ?? 1;
+
+                const remove = document.createElement('button');
+
+                remove.type = 'button';
+                remove.className = 'secondary';
+                remove.textContent = 'Remove';
+
+                remove.onclick = () => {
+                    row.remove();
+                    calculateCookingProfit();
+                    checkCookingInventory();
+                };
+
+                select.onchange = () => {
+                    calculateCookingProfit();
+                    checkCookingInventory();
+                };
+
+                quantity.oninput = () => {
+                    calculateCookingProfit();
+                    checkCookingInventory();
+                };
+
+                row.append(select, quantity, remove);
+
+                container.appendChild(row);
+
+                calculateCookingProfit();
+                checkCookingInventory();
+            }
+
+            // ==========================================
+            // GET RECIPE INGREDIENTS
+            // ==========================================
+
+            function getCookingRecipe() {
+
+                const rows = document.querySelectorAll(
+                    '#cooking-recipe-rows .cooking-ingredient-row'
+                );
+
+                const recipe = [];
+
+                rows.forEach(row => {
+
+                    const ingredientId = row.querySelector(
+                        '.recipe-ingredient'
+                    )?.value;
+
+                    const quantity = Number(
+                        row.querySelector('.recipe-quantity')?.value
+                    );
+
+                    if (
+                        ingredientId &&
+                        Number.isFinite(quantity) &&
+                        quantity > 0
+                    ) {
+                        recipe.push({
+                            ingredientId,
+                            quantity
+                        });
+                    }
+                });
+
+                const combined = {};
+
+                recipe.forEach(item => {
+                    if (!combined[item.ingredientId]) {
+                        combined[item.ingredientId] = 0;
+                    }
+
+                    combined[item.ingredientId] += item.quantity;
+                });
+
+                return Object.entries(combined).map(
+                    ([ingredientId, quantity]) => ({
+                        ingredientId,
+                        quantity
+                    })
+                );
+            }
+
+            // ==========================================
+            // SAVE COOKING DISH
+            // ==========================================
+
+            function saveCookingDish() {
+
+                const nameInput = document.getElementById(
+                    'cooking-dish-name'
+                );
+
+                const priceInput = document.getElementById(
+                    'cooking-selling-price'
+                );
+
+                const discoveredInput = document.getElementById(
+                    'cooking-discovered'
+                );
+
+                const name = nameInput?.value.trim();
+                const priceValue = priceInput?.value ?? '';
+
+                if (!name) {
+                    alert('Please enter a dish name.');
+                    return;
+                }
+
+                const sellingPrice =
+                    priceValue === '' ? null : Number(priceValue);
+
+                if (
+                    sellingPrice !== null &&
+                    (!Number.isFinite(sellingPrice) || sellingPrice < 0)
+                ) {
+                    alert('Please enter a valid selling price.');
+                    return;
+                }
+
+                const recipe = getCookingRecipe();
+
+                if (!recipe.length) {
+                    alert('Please add at least one recipe ingredient.');
+                    return;
+                }
+
+                let dish = cookingDishes.find(
+                    item => item.id === selectedCookingDishId
+                );
+
+                if (!dish) {
+
+                    if (cookingDishes.some(
+                        item => item.name.toLowerCase() === name.toLowerCase()
+                    )) {
+                        alert('Another dish already uses this name.');
+                        return;
+                    }
+
+                    dish = {
+                        id: createId(),
+                        name,
+                        sellingPrice,
+                        discovered: false,
+                        ingredients: [],
+                        notes: '',
+                        referenceProfit: null,
+                        investigating: false
+                    };
+
+                    cookingDishes.push(dish);
+                    selectedCookingDishId = dish.id;
+
+                } else {
+
+                    const duplicate = cookingDishes.some(
+                        item =>
+                            item.id !== dish.id &&
+                            item.name.toLowerCase() === name.toLowerCase()
+                    );
+
+                    if (duplicate) {
+                        alert('Another dish already uses this name.');
+                        return;
+                    }
+                }
+
+                dish.name = name;
+                dish.sellingPrice = sellingPrice;
+
+                dish.discovered =
+                    discoveredInput?.value === 'true';
+
+                dish.ingredients = recipe;
+
+                saveCookingDishes();
+
+                renderAllCookingDisplays();
+
+                const select = document.getElementById(
+                    'cooking-dish-select'
+                );
+
+                if (select) {
+                    select.value = dish.id;
+                }
+
+                alert(`${dish.name} has been saved successfully!`);
+            }
+
+            // ==========================================
+            // COOKING PROFIT CALCULATOR
+            // ==========================================
+
+            function calculateCookingProfit() {
+
+                const recipe = getCookingRecipe();
+
+                const sellingPrice = document.getElementById(
+                    'cooking-selling-price'
+                )?.value ?? '';
+
+                let ingredientValue = 0;
+                let unknownPrices = [];
+
+                recipe.forEach(requirement => {
+
+                    const ingredient = ingredients.find(
+                        item => String(item.id) === String(requirement.ingredientId)
+                    );
+
+                    if (!ingredient) {
+                        unknownPrices.push('Missing ingredient');
+                        return;
+                    }
+
+                    if (
+                        ingredient.price == null ||
+                        !Number.isFinite(Number(ingredient.price))
+                    ) {
+                        unknownPrices.push(ingredient.name);
+                    } else {
+                        ingredientValue +=
+                            Number(ingredient.price) * requirement.quantity;
+                    }
+                });
+
+                const costDisplay = document.getElementById(
+                    'cooking-total-cost'
+                );
+
+                const ingredientDisplay = document.getElementById(
+                    'cooking-ingredient-value'
+                );
+
+                const sellingDisplay = document.getElementById(
+                    'cooking-total-selling'
+                );
+
+                const breakEvenDisplay = document.getElementById(
+                    'cooking-break-even'
+                );
+
+                const profitDisplay = document.getElementById(
+                    'cooking-profit-result'
+                );
+
+                const statusDisplay = document.getElementById(
+                    'cooking-result-status'
+                );
+
+                const costText = unknownPrices.length
+                    ? `${ingredientValue.toLocaleString()} 🪙 + unknown costs`
+                    : `${ingredientValue.toLocaleString()} 🪙`;
+
+                if (costDisplay) costDisplay.textContent = costText;
+
+                if (ingredientDisplay) {
+                    ingredientDisplay.textContent = costText;
+                }
+
+                if (breakEvenDisplay) {
+                    breakEvenDisplay.textContent = unknownPrices.length
+                        ? 'Incomplete price data'
+                        : `${ingredientValue.toLocaleString()} 🪙`;
+                }
+
+                const validSellingPrice =
+                    sellingPrice !== '' &&
+                    Number.isFinite(Number(sellingPrice)) &&
+                    Number(sellingPrice) >= 0;
+
+                if (sellingDisplay) {
+                    sellingDisplay.textContent = validSellingPrice
+                        ? `${Number(sellingPrice).toLocaleString()} 🪙`
+                        : 'Unknown';
+                }
+
+                if (!recipe.length) {
+
+                    if (profitDisplay) {
+                        profitDisplay.textContent = 'Awaiting recipe';
+                        profitDisplay.className = '';
+                    }
+
+                    if (statusDisplay) {
+                        statusDisplay.textContent =
+                            'Add at least one ingredient to calculate profit.';
+                    }
+
+                    return;
+                }
+
+                if (unknownPrices.length) {
+
+                    if (profitDisplay) {
+                        profitDisplay.textContent = 'Incomplete data';
+                        profitDisplay.className = '';
+                    }
+
+                    if (statusDisplay) {
+                        statusDisplay.textContent =
+                            'Missing selling prices for: ' +
+                            [...new Set(unknownPrices)].join(', ');
+                    }
+
+                    return;
+                }
+
+                if (!validSellingPrice) {
+
+                    if (profitDisplay) {
+                        profitDisplay.textContent = 'Awaiting price';
+                        profitDisplay.className = '';
+                    }
+
+                    if (statusDisplay) {
+                        statusDisplay.textContent =
+                            'Enter the finished dish selling price.';
+                    }
+
+                    return;
+                }
+
+                const profit = Number(sellingPrice) - ingredientValue;
+
+                if (profitDisplay) {
+
+                    profitDisplay.textContent =
+                        `${profit > 0 ? '+' : ''}${profit.toLocaleString()} 🪙`;
+
+                    profitDisplay.className =
+                        profit > 0
+                            ? 'success'
+                            : profit < 0
+                                ? 'loss'
+                                : 'neutral';
+                }
+
+                if (statusDisplay) {
+
+                    statusDisplay.textContent =
+                        profit > 0
+                            ? '🎉 PROFIT! Cooking earns more than selling ingredients separately.'
+                            : profit < 0
+                                ? '⚠️ LOSS! Selling ingredients separately earns more.'
+                                : '⚖️ BREAK EVEN! Both options earn the same amount.';
+                }
+            }
+
+            // ==========================================
+            // COOKING INVENTORY CHECK
+            // ==========================================
+
+            function checkCookingInventory() {
+
+                const container = document.getElementById(
+                    'cooking-inventory-result'
+                );
+
+                if (!container) return;
+
+                const recipe = getCookingRecipe();
+
+                container.innerHTML = '';
+
+                if (!recipe.length) {
+                    container.textContent =
+                        'Add recipe ingredients to check your inventory.';
+                    return;
+                }
+
+                let possibleBatches = Infinity;
+                let missingIngredients = [];
+
+                recipe.forEach(requirement => {
+
+                    const ingredient = ingredients.find(
+                        item => String(item.id) === String(requirement.ingredientId)
+                    );
+
+                    const line = document.createElement('p');
+
+                    if (!ingredient) {
+
+                        line.textContent = '✗ Missing database ingredient';
+
+                        missingIngredients.push('Missing ingredient');
+
+                        possibleBatches = 0;
+
+                    } else {
+
+                        const owned = Number(ingredient.quantity || 0);
+
+                        const possible = Math.floor(
+                            owned / requirement.quantity
+                        );
+
+                        possibleBatches = Math.min(
+                            possibleBatches,
+                            possible
+                        );
+
+                        const enough = owned >= requirement.quantity;
+
+                        line.textContent =
+                            `${enough ? '✓' : '✗'} ${ingredient.name}: ` +
+                            `${requirement.quantity} required / ${owned} available`;
+
+                        if (!enough) {
+                            missingIngredients.push(ingredient.name);
+                        }
+                    }
+
+                    line.className =
+                        !ingredient || Number(ingredient.quantity || 0) < requirement.quantity
+                            ? 'cooking-inventory-warning'
+                            : 'cooking-inventory-success';
+
+                    container.appendChild(line);
+                });
+
+                const summary = document.createElement('strong');
+
+                summary.textContent =
+                    missingIngredients.length
+                        ? `⚠ Missing ingredients. You can currently make ${possibleBatches} batch(es).`
+                        : `✓ You have enough ingredients for ${possibleBatches} batch(es).`;
+
+                container.appendChild(summary);
+            }
+
+            // ==========================================
+            // REFRESH COOKING DISPLAYS
+            // ==========================================
+
+            function renderAllCookingDisplays() {
+                renderDishEncyclopedia();
+                renderCookingDishSelector();
+                calculateCookingProfit();
+                checkCookingInventory();
+                if (typeof renderCookableRecipes === 'function') {
+                    renderCookableRecipes();
+                }
+            }
+
+            // ==========================================
+            // WEBSITE NAVIGATION
+            // ==========================================
+
+            function showSection(sectionId, button) {
+                // Hide all main sections
+                document.querySelectorAll('.section').forEach(section => {
+                    section.classList.remove('active');
+                });
+
+                // Show the selected section
+                const selected = document.getElementById(sectionId);
+
+                if (selected) {
+                    selected.classList.add('active');
+                }
+
+                // Update navigation buttons
+                document.querySelectorAll('.nav-btn').forEach(navButton => {
+                    navButton.classList.remove('active');
+                });
+o your Dish Encyclopedia starts as complete as possible
+                if (button) {
+                    button.classList.add('active');
+                }
+            }
+
+            // ==========================================
+            // WEBSITE INITIALIZATION
+            // ==========================================
+
+            document.addEventListener('DOMContentLoaded', () => {
+                initializeDailyTasks();
+                loadIngredients();
+                loadCookingDishes();
+                renderAllIngredients();
+                renderAllCookingDisplays();
+                const priceInput = document.getElementById(
+                    'cooking-selling-price'
+                );
+                if (priceInput) {
+                    priceInput.addEventListener(
+                        'input',
+                        calculateCookingProfit
+                    );
+                }
+                console.log('Petit Planet Companion loaded successfully!');
+            });
+        </script>
+    </body>
 </html>
