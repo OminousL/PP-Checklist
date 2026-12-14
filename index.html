@@ -1897,7 +1897,7 @@
 
                 // CROPS
                 ...[
-                    ['Wheat',12],['Rice',12],['Pepper',12],['Garlic',12],
+                    ['Wheat',12],['Stunted Wheat',12],['Strange Wheat',12],['Plump Wheat',12],['Dreamcrown Wheat',12],['Rice',12],['Pepper',12],['Garlic',12],
                     ['Corn',24],['Tomato',24],['Potato',24],
                     ['Cabbage',24],['Cucumber',24],['Carrot',24],
                     ['Eggplant',24],['Dragonfruit',12],
@@ -2020,6 +2020,42 @@
                     price
                 }))
             ];
+
+            // ==========================================
+            // DEFAULT INGREDIENT IMAGES
+            // ==========================================
+
+            const DEFAULT_INGREDIENT_IMAGES = {
+
+                // CROPS
+                'Wheat': 'https://cdn.petitplanet.wiki/Wheat_Icon.png',
+                'Stunted Wheat': 'https://cdn.petitplanet.wiki/Stunted_Wheat_Icon.png',
+                'Strange Wheat': 'https://cdn.petitplanet.wiki/Strange_Wheat_Icon.png',
+                'Plump Wheat': 'https://cdn.petitplanet.wiki/Plump_Wheat_Icon.png',
+                'Dreamcrown Wheat': 'https://cdn.petitplanet.wiki/Dreamcrown_Wheat_Icon.png',
+                'Rice': 'IMAGE_URL_HERE',
+                'Pepper': 'IMAGE_URL_HERE',
+                'Garlic': 'IMAGE_URL_HERE',
+                'Corn': 'IMAGE_URL_HERE',
+                'Tomato': 'IMAGE_URL_HERE',
+
+                // FRUITS
+                'Mango': 'IMAGE_URL_HERE',
+                'Apple': 'IMAGE_URL_HERE',
+                'Strawberry': 'IMAGE_URL_HERE',
+
+                // MUSHROOMS
+                'Mushroom': 'IMAGE_URL_HERE',
+
+                // FISH
+                'Grass Carp': 'IMAGE_URL_HERE',
+                'Black Tilapia': 'IMAGE_URL_HERE',
+
+                // SEA CREATURES
+                'Black Grab': 'IMAGE_URL_HERE',
+                'Blue Crab': 'IMAGE_URL_HERE'
+
+            };
 
             // ==========================================
             // SAVE INGREDIENTS
@@ -2148,10 +2184,14 @@
             }
 
             function createImagePlaceholder() {
-                const placeholder = document.createElement('div');
+                const placeholder = document.createElement('img');
 
-                placeholder.className = 'item-image-placeholder';
-                placeholder.textContent = '🖼️ No image added';
+                placeholder.className = 'item-image';
+                placeholder.src =
+                    'https://cdn.petitplanet.wiki/Mysterious_Dish_Icon.png';
+
+                placeholder.alt = 'Unknown Petit Planet Item';
+                placeholder.loading = 'lazy';
 
                 return placeholder;
             }
