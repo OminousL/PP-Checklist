@@ -2105,9 +2105,9 @@
                                 discovered: item.discovered !== false,
                                 rarity: item.rarity || '',
                                 notes: item.notes || '',
-                                image: typeof item.image === 'string'
-                                    ? item.image
-                                    : ''
+                                image: item.image ||
+                                    DEFAULT_INGREDIENT_IMAGES[item.name.trim()] ||
+                                    ''
                             }));
 
                         saveIngredients();
