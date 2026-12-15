@@ -860,7 +860,6 @@
                 <button class="nav-btn" onclick="showSection('dishes',this)">🍲 Dish Encyclopedia</button>
                 <button class="nav-btn" onclick="showSection('encyclopedia',this)">📖 Omnidex</button>
                 <button class="nav-btn" onclick="showSection('museum',this)">🏛️ Omni-Gallery Tracker</button>
-                <button class="nav-btn" onclick="showSection('settings',this)">💾 Data & Settings</button>
             </nav>
 
             <!-- ==========================================
@@ -876,11 +875,11 @@
                         <button class="primary" onclick="addDailyTask()">Add Task</button>
                     </div>
                     <div id="daily-list"></div>
+                    <div class="daily-task-actions">
+                        <button class="secondary" onclick="resetDaily()">Reset Progress</button>
+                        <button class="secondary" onclick="editDailyDefaults()">Edit Default Tasks</button>
+                    </div>
                     <div class="card redemption-reminder" id="redemption-reminder"></div>
-                    <button class="secondary" onclick="resetDaily()">Reset Progress</button>
-                    <button class="secondary" onclick="editDailyDefaults()">
-                        Edit Default Tasks
-                    </button>
                     <div class="code-sources">
                         <h3>🔄 Game Data & Redemption Code Sources</h3>
                         <p>Used to check for newly posted codes. The latest verified entry currently shown in this companion is dated December 11, 2026.</p>
@@ -1269,6 +1268,7 @@
                     <div id="museum-progress" class="collection-progress"></div>
                     <div class="flex museum-filters">
                         <input id="museum-search" type="search" placeholder="Search displayed creatures..." oninput="renderMuseumTracker()">
+                        <select id="museum-zone-select" aria-label="Choose a museum zone" onchange="renderMuseumTracker()"><option value="all">All Zones</option></select>
                         <select id="museum-filter" onchange="renderMuseumTracker()"><option value="all">All specimens</option><option value="missing3">Missing 3-star / Radiant</option><option value="radiant">Radiant donated</option><option value="complete">Goal complete</option></select>
                     </div>
                     <div id="museum-list"></div>
@@ -1276,19 +1276,20 @@
             </section>
 
             <!-- ==========================================
-                 Data & Settings
+                 COLLAPSIBLE DATA & SETTINGS FOOTER
             ========================================== -->
-            <section id="settings" class="section">
-                <div class="card">
-                    <h2>💾 Data & Settings</h2>
-                    <p class="subtitle">Keep a backup of your local companion data before major changes or browser cleanup.</p>
-                    <button class="primary" type="button" onclick="exportCompanionBackup()">Export Backup</button>
-                    <label class="backup-import-label" for="backup-import">Import Backup</label>
-                    <input id="backup-import" type="file" accept="application/json" onchange="importCompanionBackup(event)">
-                    <button class="secondary" type="button" onclick="resetCompanionData()">Reset Website Data</button>
-                    <!-- Code Redeem was here -->
-                </div>
-            </section>
+            <footer class="data-management-footer">
+                <details class="settings-details">
+                    <summary>💾 Data &amp; Settings</summary>
+                    <div class="card settings-card">
+                        <p class="subtitle">Keep a backup of your local companion data before major changes or browser cleanup.</p>
+                        <button class="primary" type="button" onclick="exportCompanionBackup()">Export Backup</button>
+                        <label class="backup-import-label" for="backup-import">Import Backup</label>
+                        <input id="backup-import" type="file" accept="application/json" onchange="importCompanionBackup(event)">
+                        <button class="secondary" type="button" onclick="resetCompanionData()">Reset Website Data</button>
+                    </div>
+                </details>
+            </footer>
 
             <!-- ==========================================
                  UNDISCOVERED COLLECTION
@@ -1564,16 +1565,20 @@
             /* ==========================================
                3 AM DAILY RESET
             ========================================== */
-            // A daily cycle runs from 3:00 AM until 2:59 AM
-            // the following calendar day.
+            // Daily and weekly reset times follow America/Los_Angeles, including daylight saving time.
+            function getPacificDateTimeParts(date = new Date()) {
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit',
+                    day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23'
+                }).formatToParts(date);
+                return Object.fromEntries(parts.filter(p => p.type !== 'literal').map(p => [p.type, p.value]));
+            }
+            // A daily cycle runs from 3:00 AM Pacific until 2:59 AM the following day.
             function getDailyCycleDate(date = new Date()) {
-                const adjusted = new Date(date);
-                adjusted.setHours(adjusted.getHours() - 3);
-                const year = adjusted.getFullYear();
-                const month = String(adjusted.getMonth() + 1).padStart(2, '0');
-                const day = String(adjusted.getDate()).padStart(2, '0');
-
-                return `${year}-${month}-${day}`;
+                const p = getPacificDateTimeParts(date);
+                const adjusted = new Date(Date.UTC(Number(p.year), Number(p.month)-1, Number(p.day)));
+                if (Number(p.hour) < 3) adjusted.setUTCDate(adjusted.getUTCDate()-1);
+                return `${adjusted.getUTCFullYear()}-${String(adjusted.getUTCMonth()+1).padStart(2,'0')}-${String(adjusted.getUTCDate()).padStart(2,'0')}`;
             }
             function checkDailyReset() {
                 const currentCycle = getDailyCycleDate();
@@ -2019,11 +2024,22 @@
             // ==========================================
             // INGREDIENT IMAGE HELPER
             // ==========================================
+            function catalogImageSlug(name) {
+                return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[’'`]/g, '').replace(/&/g, 'and').replace(/[^a-zA-Z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '').toLowerCase();
+            }
+            function catalogImageUrl(name, kind) {
+                return `https://img.petitplanetwiki.net/petitplanet/entries/${kind}/${catalogImageSlug(name)}.webp`;
+            }
             function createIngredientImage(item) {
                 const wrapper = document.createElement('div');
-                if (item.image) {
+                const plantCategories = ['crop','flower','fruit','mushroom','vegetable','grain','seed'];
+                const imageKind = plantCategories.includes(String(item.category || '').toLowerCase()) ? 'crop' : 'creature';
+                const imageSource = item.image || catalogImageUrl(item.name, imageKind);
+                if (imageSource) {
                     try {
-                        const url = new URL(item.image);
+                        const url = new URL(imageSource);
                         if (url.protocol === 'https:' || url.protocol === 'http:') {
                             const img = document.createElement('img');
                             img.className = 'item-image';
@@ -2047,12 +2063,9 @@
             function createImagePlaceholder() {
                 const placeholder = document.createElement('div');
                 placeholder.className = 'item-image-placeholder';
-                const img = document.createElement('img');
-                img.className = 'item-image';
-                img.src = 'https://cdn.petitplanet.wiki/Mysterious_Dish_Icon.png';
-                img.alt = 'No image added';
-                img.loading = 'lazy';
-                placeholder.appendChild(img);
+                placeholder.setAttribute('role','img');
+                placeholder.setAttribute('aria-label','Image not added');
+                placeholder.textContent = '🌱';
                 return placeholder;
             }
 
@@ -2131,19 +2144,21 @@
                         item.discovered ? 'Discovered' : 'Undiscovered';
                     const price = document.createElement('p');
                     price.className = 'ingredient-price';
-                    const hasStarPricing = item.starPrices && [1,2,3].some(n => item.starPrices[n] != null);
-                    price.textContent = item.price == null
-                        ? (hasStarPricing ? 'Average star price for calculator: Unknown' : 'Selling price: Unknown')
-                        : `${hasStarPricing ? 'Average star price (calculator)' : 'Selling price'}: ${Number(item.price.toFixed ? item.price.toFixed(2) : item.price)} 🪙`;
-                    const rarity = document.createElement('p');
-                    rarity.textContent = item.rarity ? `Rarity: ${item.rarity}` : '';
-                    if (!item.rarity) rarity.hidden = true;
-                    const starPrices = document.createElement('p');
-                    if (item.starPrices && [1,2,3].some(n => item.starPrices[n] != null)) {
-                        starPrices.textContent = `Star prices: ${[1,2,3].map(n => item.starPrices[n] == null ? `${n}★ —` : `${n}★ ${item.starPrices[n]} 🪙`).join(' · ')}`;
+                    const knownStarPrices = item.starPrices ? [1,2,3].map(n=>item.starPrices[n]).filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number) : [];
+                    const hasStarPricing = knownStarPrices.length > 0;
+                    const averageStarPrice = hasStarPricing ? knownStarPrices.reduce((a,b)=>a+b,0)/knownStarPrices.length : null;
+                    const displayedPrice = hasStarPricing ? averageStarPrice : item.price;
+                    price.textContent = displayedPrice == null ? 'Selling price: Unknown' : `${hasStarPricing ? 'Average star price (calculator)' : 'Selling price'}: ${Number(displayedPrice.toFixed(2))} 🪙`;
+                    const starPrices = document.createElement('div');
+                    starPrices.className = 'ingredient-star-prices';
+                    if (hasStarPricing) {
+                        [1,2,3].forEach(n=>{const line=document.createElement('p');line.textContent=`${n}★: ${item.starPrices[n] == null ? '—' : `${item.starPrices[n]} 🪙`}`;starPrices.appendChild(line);});
                     }
                     const notes = document.createElement('p');
-                    notes.textContent = item.notes || '';
+                    const noteText = (item.notes || '').trim();
+                    const generatedNote = /^(Catalog entry from your supplied list|Museum display creature;|Star prices sourced from Petit Planet Guide)/i.test(noteText);
+                    notes.textContent = generatedNote ? '' : noteText;
+                    if (!notes.textContent) notes.hidden = true;
                     const edit = document.createElement('button');
                     edit.className = 'secondary';
                     edit.textContent = 'Edit';
@@ -2176,7 +2191,6 @@
                         categoryText,
                         status,
                         price,
-                        rarity,
                         starPrices,
                         notes,
                         edit,
@@ -2626,18 +2640,18 @@
                 'Full Sail Shrimp & Fish Soup': ['Saltwater Fish + Shrimp','Cooking Pot','Uncommon','Simple',2,40,'—'],
                 'Grain Porridge': ['Grain ×2','Cooking Pot','Uncommon','Simple',2,40,'Mighty Strike I'],
                 'Grilled Fish & Veggies': ['Freshwater Fish + Vegetable','Oven','Uncommon','Simple',4,45,'—'],
-                'Homestyle Blend': ['Produce / Meat (Type) ×2','Blender','Uncommon','Simple',None,40,'—'],
-                'Homestyle Claypot Medley': ['Produce / Meat (Type) ×2','Cooking Pot','Uncommon','Simple',None,45,'—'],
-                'Homestyle Mixed Grill': ['Produce / Meat (Type) ×2','Oven','Uncommon','Simple',None,45,'—'],
+                'Homestyle Blend': ['Produce / Meat (Type) ×2','Blender','Uncommon','Simple',null,40,'—'],
+                'Homestyle Claypot Medley': ['Produce / Meat (Type) ×2','Cooking Pot','Uncommon','Simple',null,45,'—'],
+                'Homestyle Mixed Grill': ['Produce / Meat (Type) ×2','Oven','Uncommon','Simple',null,45,'—'],
                 'Mount Veggie Mash': ['Strange / Plump Potato + Vegetable','Cooking Pot','Rare','Simple',4,60,'—'],
                 'Mushroom & Fish Broth': ['Mushroom + Fish','Cooking Pot','Uncommon','Simple',2,40,'—'],
                 'Mushroom Soup': ['Mushroom ×2','Cooking Pot','Uncommon','Simple',1,30,'—'],
                 'Pineapple Fish Skewers': ['Fish + Pineapple','Oven','Uncommon','Simple',4,45,'—'],
                 'Pineapple Risotto': ['Strange / Plump Pineapple + Grain','Cooking Pot','Rare','Simple',4,60,'Quick Tilling I'],
                 'Pinecarrot Blaze': ['Pineapple + Carrot','Blender','Uncommon','Simple',4,35,'—'],
-                'Rare Blend': ['Produce / Meat (Type) [Rare] + Produce / Meat (Type)','Blender','Rare','Simple',None,60,'Mighty Strike I'],
-                'Rare Claypot Medley': ['Produce / Meat (Type) [Rare] + Produce / Meat (Type)','Cooking Pot','Rare','Simple',None,70,"Angler's Strength I"],
-                'Rare Mixed Grill': ['Produce / Meat (Type) [Rare] + Produce / Meat (Type)','Oven','Rare','Simple',None,70,"Angler's Strength I"],
+                'Rare Blend': ['Produce / Meat (Type) [Rare] + Produce / Meat (Type)','Blender','Rare','Simple',null,60,'Mighty Strike I'],
+                'Rare Claypot Medley': ['Produce / Meat (Type) [Rare] + Produce / Meat (Type)','Cooking Pot','Rare','Simple',null,70,"Angler's Strength I"],
+                'Rare Mixed Grill': ['Produce / Meat (Type) [Rare] + Produce / Meat (Type)','Oven','Rare','Simple',null,70,"Angler's Strength I"],
                 'Sea Urchin Lobster Bisque': ['Sea Urchin + Lobster','Cooking Pot','Uncommon','Simple',2,40,'—'],
                 'Seafood Clay Pot Rice': ['Seafood [Rare] + Grain','Oven','Rare','Simple',4,70,'Lightfoot I'],
                 'Seafood Combo Noodle Soup': ['Seafood [Rare] + Wheat','Cooking Pot','Rare','Simple',3,70,'Lightfoot I'],
@@ -2655,32 +2669,32 @@
                 'Veggie Soba': ['Wheat + Vegetable','Cooking Pot','Uncommon','Simple',3,40,'—'],
                 'Veggie Stir-Fry': ['Vegetable ×2','Cooking Pot','Uncommon','Simple',3,40,'Power Spread I'],
                 'Wheat Cake': ['Grain + Egg','Oven','Uncommon','Simple',4,35,'—'],
-                'Bamboo Apple Slushie': ['Bamboo Shoot + Fruit [Rare]','Cooking Pot','Rare','Secret',None,60,'Mighty Strike I'],
-                'BBQ Meatshrooms': ['Mushroom + Seafood [Rare]','Cooking Pot','Rare','Secret',None,90,'Mighty Strike II'],
-                'Blueberry Peach Bun': ['Wheat [Rare] + Blue Fruit','Cooking Pot','Rare','Secret',None,80,'Power Spread I'],
-                'Campfire-Grilled Fish': ['Fish [Rare] + Fish','Oven','Rare','Secret',None,90,"Angler's Strength II"],
-                'Carapulcra Stew': ['Meat (Type) [Rare] + Grain','Cooking Pot','Rare','Secret',None,90,'Quick Tilling II'],
-                'Caterpillar Fungus Herbal Remedy': ['Mushroom + Bamboo Shoot + Vegetable [Rare]','Cooking Pot','Rare','Secret',None,80,'Power Spread I'],
-                'Citrus Peach Bun': ['Wheat [Rare] + Yellow Fruit','Cooking Pot','Rare','Secret',None,80,'Power Spread I'],
-                'Cloudlet Cookies': ['Wheat [Rare] + Milk','Oven','Rare','Secret',None,70,'—'],
-                'Crimson Tassel Peach Bun': ['Wheat [Rare] + Red Fruit','Oven','Rare','Secret',None,80,'Power Spread I'],
-                'Di San Xian': ['Potato + Eggplant [Rare] + Pepper','Cooking Pot','Rare','Secret',None,80,'Power Spread I'],
-                'Fruit Fiesta Donut': ['Wheat + Fruit [Rare]','Oven','Rare','Secret',None,80,'—'],
-                'Kabuto Rice Bun': ['Rice [Rare] + Fruit','Cooking Pot','Rare','Secret',None,80,'Mighty Strike I'],
-                'Pandan Peach Bun': ['Wheat [Rare] + Green Fruit','Cooking Pot','Rare','Secret',None,80,'Quick Tilling I'],
-                'Waffle Fruit Tea': ['Wheat + Fruit','Cooking Pot','Uncommon','Secret',None,35,'—'],
+                'Bamboo Apple Slushie': ['Bamboo Shoot + Fruit [Rare]','Cooking Pot','Rare','Secret',null,60,'Mighty Strike I'],
+                'BBQ Meatshrooms': ['Mushroom + Seafood [Rare]','Cooking Pot','Rare','Secret',null,90,'Mighty Strike II'],
+                'Blueberry Peach Bun': ['Wheat [Rare] + Blue Fruit','Cooking Pot','Rare','Secret',null,80,'Power Spread I'],
+                'Campfire-Grilled Fish': ['Fish [Rare] + Fish','Oven','Rare','Secret',null,90,"Angler's Strength II"],
+                'Carapulcra Stew': ['Meat (Type) [Rare] + Grain','Cooking Pot','Rare','Secret',null,90,'Quick Tilling II'],
+                'Caterpillar Fungus Herbal Remedy': ['Mushroom + Bamboo Shoot + Vegetable [Rare]','Cooking Pot','Rare','Secret',null,80,'Power Spread I'],
+                'Citrus Peach Bun': ['Wheat [Rare] + Yellow Fruit','Cooking Pot','Rare','Secret',null,80,'Power Spread I'],
+                'Cloudlet Cookies': ['Wheat [Rare] + Milk','Oven','Rare','Secret',null,70,'—'],
+                'Crimson Tassel Peach Bun': ['Wheat [Rare] + Red Fruit','Oven','Rare','Secret',null,80,'Power Spread I'],
+                'Di San Xian': ['Potato + Eggplant [Rare] + Pepper','Cooking Pot','Rare','Secret',null,80,'Power Spread I'],
+                'Fruit Fiesta Donut': ['Wheat + Fruit [Rare]','Oven','Rare','Secret',null,80,'—'],
+                'Kabuto Rice Bun': ['Rice [Rare] + Fruit','Cooking Pot','Rare','Secret',null,80,'Mighty Strike I'],
+                'Pandan Peach Bun': ['Wheat [Rare] + Green Fruit','Cooking Pot','Rare','Secret',null,80,'Quick Tilling I'],
+                'Waffle Fruit Tea': ['Wheat + Fruit','Cooking Pot','Uncommon','Secret',null,35,'—'],
                 'Berry Bloom Milk': ['Strawberry [Rare] + Flower + Milk','Blender','Rare','Signature',6,60,'Spreading Joy I'],
                 'Chakalaka Clam Chowder': ['Pepper + Vegetable + Shellfish [Rare]','Cooking Pot','Rare','Signature',5,80,'Quick Tilling I'],
                 'Chilled Fruit Noodles': ['Fruit + Wheat [Rare]','Cooking Pot','Rare','Signature',4,60,'Power Spread I'],
                 'Chromabloom Melon Tea': ['Melon + Flower [Rare] + Melon','Cooking Pot','Rare','Signature',6,70,'—'],
-                'Cream Cheese Garlic Bun': ['Garlic [Rare] + Grain + Milk','Oven','Rare','Signature',None,50,'Quick Tilling II'],
+                'Cream Cheese Garlic Bun': ['Garlic [Rare] + Grain + Milk','Oven','Rare','Signature',null,50,'Quick Tilling II'],
                 'Crispy Stuffed Eggplant': ['Eggplant + Meat + Grain','Oven','Uncommon','Signature',6,45,'—'],
                 'Crystal Fish Rice': ['Freshwater Fish [Rare] + Rice + Vegetable','Cooking Pot','Rare','Signature',5,90,"Angler's Strength II"],
                 'Dragon Fruit & Mango Yogurt': ['Dragon Fruit [Rare] + Mango + Milk','Blender','Rare','Signature',7,60,'Power Spread I'],
-                'Dreamy Fish Trio': ['Saltwater Fish [Stellar] + Mushroom + Tomato','Cooking Pot','Stellar','Signature',None,130,"Angler's Strength III"],
-                "Dreamy Garden's Bounty Feast": ['Bamboo Shoot + Vegetable [Stellar] + Flower','Cooking Pot','Stellar','Signature',None,120,'Quick Tilling II'],
-                'Dreamy Miracle Garlic Lobster': ['Lobster [Stellar] + Vegetable + Garlic','Oven','Stellar','Signature',None,140,'Lightfoot III'],
-                'Dreamy Ruby & Emerald Fish Feast': ['Freshwater Fish [Stellar] + Green Vegetable + Red Vegetable','Cooking Pot','Stellar','Signature',None,140,"Angler's Strength III"],
+                'Dreamy Fish Trio': ['Saltwater Fish [Stellar] + Mushroom + Tomato','Cooking Pot','Stellar','Signature',null,130,"Angler's Strength III"],
+                "Dreamy Garden's Bounty Feast": ['Bamboo Shoot + Vegetable [Stellar] + Flower','Cooking Pot','Stellar','Signature',null,120,'Quick Tilling II'],
+                'Dreamy Miracle Garlic Lobster': ['Lobster [Stellar] + Vegetable + Garlic','Oven','Stellar','Signature',null,140,'Lightfoot III'],
+                'Dreamy Ruby & Emerald Fish Feast': ['Freshwater Fish [Stellar] + Green Vegetable + Red Vegetable','Cooking Pot','Stellar','Signature',null,140,"Angler's Strength III"],
                 'Field & Orchard Salad': ['Yellow Fruit + Green Fruit + Red Fruit','Cooking Pot','Uncommon','Signature',7,60,'—'],
                 'Floral Melon Pie': ['Melon [Rare] + Wheat + Flower','Oven','Rare','Signature',6,70,'Power Spread I'],
                 'Fried Fish & Tomato Pizza': ['Tomato + Fish + Wheat','Oven','Uncommon','Signature',5,60,"Angler's Strength I"],
@@ -2710,24 +2724,24 @@
                 'Steamed Rice Cake': ['Grain + Rice + Milk','Oven','Uncommon','Signature',5,50,'—'],
                 'Strawberry Shortcake': ['Milk + Wheat + Strawberry','Oven','Uncommon','Signature',6,50,'—'],
                 'Taffean Fruit Blend': ['Cactus Fruit + Avocado + Mango','Blender','Uncommon','Signature',6,40,'—'],
-                'Tomato & Bamboo Shoot Borscht': ['Tomato [Rare] + Bamboo Shoot + Potato','Cooking Pot','Rare','Signature',None,70,'Quick Tilling I'],
-                'Urchin Shell Steamed Egg': ['Sea Urchin [Rare] + Crab + Egg','Cooking Pot','Rare','Signature',None,70,'Lightfoot I'],
+                'Tomato & Bamboo Shoot Borscht': ['Tomato [Rare] + Bamboo Shoot + Potato','Cooking Pot','Rare','Signature',null,70,'Quick Tilling I'],
+                'Urchin Shell Steamed Egg': ['Sea Urchin [Rare] + Crab + Egg','Cooking Pot','Rare','Signature',null,70,'Lightfoot I'],
                 'Vibrant Veggie Juice': ['Red Fruit + Green Vegetable + Yellow Fruit','Blender','Uncommon','Signature',5,50,'—'],
-                'Dreamy Coast Seafood Feast': ['Shrimp [Stellar] + Fish + Vegetable + Mushroom','Cooking Pot','Stellar','Banquet',None,170,'Lightfoot III'],
-                'Dreamy Fresh-Catch Sushi': ['Fish [Stellar] + Rice ×2 + Vegetable','Cooking Pot','Stellar','Banquet',None,180,"Angler's Strength III"],
-                'Dreamy Golden Fried Rice': ['Meat + Egg + Vegetable + Dreamcrown Rice [Stellar]','Cooking Pot','Stellar','Banquet',None,150,'Quick Tilling III'],
+                'Dreamy Coast Seafood Feast': ['Shrimp [Stellar] + Fish + Vegetable + Mushroom','Cooking Pot','Stellar','Banquet',null,170,'Lightfoot III'],
+                'Dreamy Fresh-Catch Sushi': ['Fish [Stellar] + Rice ×2 + Vegetable','Cooking Pot','Stellar','Banquet',null,180,"Angler's Strength III"],
+                'Dreamy Golden Fried Rice': ['Meat + Egg + Vegetable + Dreamcrown Rice [Stellar]','Cooking Pot','Stellar','Banquet',null,150,'Quick Tilling III'],
                 'Dreamy Grilled Shrimp with Fruit': ['Fruit [Stellar] + Shrimp ×2','Oven','Stellar','Banquet',8,140,'Lightfoot II'],
-                'Dreamy Seabreeze Lobster Stew': ['Lobster [Rare] + Freshwater Fish + Shellfish + Mushroom','Cooking Pot','Rare','Banquet',None,120,"Angler's Strength II"],
-                'Dreamy Shellfish & Seafood Platter': ['Lobster + Mushroom + Crab + Shellfish [Stellar]','Cooking Pot','Stellar','Banquet',None,170,'Lightfoot III'],
-                'Dreamy Stargazy Blueberry Pie': ['Fish + Wheat + Shellfish + Dreamcrown Blueberry [Stellar]','Oven','Stellar','Banquet',None,170,'Mighty Strike III'],
-                'Dreamy Strawberry Shortcake': ['Milk ×2 + Wheat + Dreamcrown Strawberry [Stellar]','Oven','Stellar','Banquet',None,130,'Mighty Strike III'],
-                'Dreamy Tomato Noodle Soup': ['Garlic + Wheat + Milk + Dreamcrown Tomato [Stellar]','Cooking Pot','Stellar','Banquet',None,150,'Quick Tilling III'],
-                'Fruity Rice Cake Trio': ['Rice [Rare] + Green Fruit + Red Fruit + Yellow Fruit','Oven','Rare','Banquet',None,100,'Power Spread II'],
-                "Granny's Veggie Fried Rice": ['Carrot + Tomato + Cabbage + Grain [Rare]','Cooking Pot','Rare','Banquet',None,110,'Quick Tilling II'],
-                'Rainbow Fruit Rice Bowl': ['Yellow Fruit + Green Fruit + Red Fruit + Grain [Rare]','Cooking Pot','Rare','Banquet',None,110,'—'],
-                'Rice Cake Noodles with Veggies & Mushrooms': ['Wheat + Rice + Mushroom + Vegetable','Cooking Pot','Uncommon','Banquet',None,80,'Mighty Strike I'],
-                'Seasonal Veggie BBQ Party': ['Potato [Rare] + Tomato [Rare] + Carrot [Rare] + Cucumber [Rare]','Oven','Rare','Banquet',None,100,'Quick Tilling II'],
-                'Tricolor Veggie Rice Bake': ['Grain [Rare] + Green Vegetable + Red Vegetable + Yellow Vegetable','Oven','Rare','Banquet',None,110,'Power Spread II']
+                'Dreamy Seabreeze Lobster Stew': ['Lobster [Rare] + Freshwater Fish + Shellfish + Mushroom','Cooking Pot','Rare','Banquet',null,120,"Angler's Strength II"],
+                'Dreamy Shellfish & Seafood Platter': ['Lobster + Mushroom + Crab + Shellfish [Stellar]','Cooking Pot','Stellar','Banquet',null,170,'Lightfoot III'],
+                'Dreamy Stargazy Blueberry Pie': ['Fish + Wheat + Shellfish + Dreamcrown Blueberry [Stellar]','Oven','Stellar','Banquet',null,170,'Mighty Strike III'],
+                'Dreamy Strawberry Shortcake': ['Milk ×2 + Wheat + Dreamcrown Strawberry [Stellar]','Oven','Stellar','Banquet',null,130,'Mighty Strike III'],
+                'Dreamy Tomato Noodle Soup': ['Garlic + Wheat + Milk + Dreamcrown Tomato [Stellar]','Cooking Pot','Stellar','Banquet',null,150,'Quick Tilling III'],
+                'Fruity Rice Cake Trio': ['Rice [Rare] + Green Fruit + Red Fruit + Yellow Fruit','Oven','Rare','Banquet',null,100,'Power Spread II'],
+                "Granny's Veggie Fried Rice": ['Carrot + Tomato + Cabbage + Grain [Rare]','Cooking Pot','Rare','Banquet',null,110,'Quick Tilling II'],
+                'Rainbow Fruit Rice Bowl': ['Yellow Fruit + Green Fruit + Red Fruit + Grain [Rare]','Cooking Pot','Rare','Banquet',null,110,'—'],
+                'Rice Cake Noodles with Veggies & Mushrooms': ['Wheat + Rice + Mushroom + Vegetable','Cooking Pot','Uncommon','Banquet',null,80,'Mighty Strike I'],
+                'Seasonal Veggie BBQ Party': ['Potato [Rare] + Tomato [Rare] + Carrot [Rare] + Cucumber [Rare]','Oven','Rare','Banquet',null,100,'Quick Tilling II'],
+                'Tricolor Veggie Rice Bake': ['Grain [Rare] + Green Vegetable + Red Vegetable + Yellow Vegetable','Oven','Rare','Banquet',null,110,'Power Spread II']
             };
             const RECIPE_ALIASES = {
                 'Floral & Fruit Tea':'Blissful Floral & Fruit Tea',
@@ -2801,6 +2815,17 @@
             // ==========================================
             // DISH ENCYCLOPEDIA
             // ==========================================
+            function createDishImage(name) {
+                const frame = document.createElement('div');
+                frame.className = 'dish-image-frame';
+                const img = document.createElement('img');
+                img.src = catalogImageUrl(name, 'recipe');
+                img.alt = name;
+                img.loading = 'lazy';
+                img.onerror = () => { frame.innerHTML = '<span aria-label="Dish artwork unavailable">🍲</span>'; };
+                frame.appendChild(img);
+                return frame;
+            }
             function renderDishEncyclopedia() {
                 const container = document.getElementById(
                     'dish-encyclopedia-list'
@@ -2839,25 +2864,36 @@
                     const heading = document.createElement('h3');
                     heading.textContent = dish.name;
                     const status = document.createElement('p');
-                    status.textContent = dish.discovered
-                        ? '✓ Discovered'
-                        : '🌱 Undiscovered';
+                    status.className = 'ingredient-status dish-status';
+                    status.textContent = dish.discovered ? 'Discovered' : 'Undiscovered';
                     const price = document.createElement('p');
-                    price.textContent = dish.sellingPrice == null
-                        ? 'Selling price: Unknown'
-                        : `Selling price: ${dish.sellingPrice} 🪙`;
+                    price.className = 'dish-price-line';
+                    price.textContent = dish.sellingPrice == null ? '' : `Selling price: ${dish.sellingPrice} 🪙`;
                     const reference = document.createElement('p');
-                    reference.textContent = dish.referenceProfit == null
-                        ? 'Reference profit: Unknown'
-                        : `Reference profit: ${dish.referenceProfit} 🪙`;
-                    const recipeInfo = document.createElement('p');
+                    reference.className = 'dish-price-line';
+                    reference.textContent = dish.referenceProfit == null ? '' : `Profit: ${dish.referenceProfit} 🪙`;
+                    const recipeInfo = document.createElement('div');
+                    recipeInfo.className = 'dish-recipe-details';
                     const recipeMeta = dish.recipeMeta || RECIPE_REFERENCE[RECIPE_ALIASES[dish.name] || dish.name];
                     if (recipeMeta) {
                         const [slots, cookware, quality, group, level, strength, effect] = recipeMeta;
-                        recipeInfo.textContent = `Ingredients: ${slots} · ${cookware} · ${quality} · ${group}${level ? ` · Cooking Lv. ${level}` : ''} · +${strength} Strength${effect && effect !== '—' ? ` · ${effect}` : ''}`;
-                    } else {
-                        recipeInfo.textContent = dish.notes || 'Recipe details not yet verified in the current reference table.';
+                        const appliance=document.createElement('p'); appliance.textContent=`Kitchen Appliance: ${cookware}`; recipeInfo.appendChild(appliance);
+                        const ingredientsHeading=document.createElement('p'); ingredientsHeading.className='dish-ingredients-heading'; ingredientsHeading.textContent='Ingredients:'; recipeInfo.appendChild(ingredientsHeading);
+                        const savedIngredients=Array.isArray(dish.ingredients)?dish.ingredients:[];
+                        const ingredientNames=savedIngredients.map(entry=>{const found=ingredients.find(item=>String(item.id)===String(entry.ingredientId));return found?{name:found.name,quantity:Math.max(1,Math.min(Number(entry.quantity)||1,8))}:null;}).filter(Boolean);
+                        const expandedSlots=ingredientNames.length
+                            ? ingredientNames.flatMap(entry=>Array.from({length:entry.quantity},()=>entry.name))
+                            : String(slots||'').split(/\s*\+\s*/).flatMap(part=>{
+                                const m=part.match(/^(.*?)\s*[×x]\s*(\d+)$/i);
+                                return m ? Array.from({length:Math.min(Number(m[2]),8)},()=>m[1].trim()) : [part.trim()];
+                            }).filter(Boolean);
+                        expandedSlots.forEach(slot=>{const line=document.createElement('p');line.className='dish-ingredient-line';line.textContent=slot;recipeInfo.appendChild(line);});
+                        const strengthLine=document.createElement('p'); strengthLine.textContent=`Strength: +${strength} Strength`; recipeInfo.appendChild(strengthLine);
+                        if (effect && effect !== '—') {const buff=document.createElement('p');buff.textContent=`Buff: ${effect}`;recipeInfo.appendChild(buff);}
                     }
+                    const noteText=(dish.notes||'').trim();
+                    const customNote = noteText && !/^(Reference recipe:|Recipe name from your supplied list|Recipe details not yet verified)/i.test(noteText);
+                    if (customNote) {const note=document.createElement('p');note.className='dish-custom-note';note.textContent=noteText.replace('Sell-only catalog entry; add its verified selling price when available.','Sell-only catalog entry.');recipeInfo.appendChild(note);}
                     const edit = document.createElement('button');
                     edit.type = 'button';
                     edit.className = 'secondary';
@@ -2880,11 +2916,12 @@
                     remove.textContent = 'Delete';
                     remove.onclick = () => deleteCookingDish(dish.id);
                     card.append(
+                        createDishImage(dish.name),
                         heading,
-                        status,
                         price,
                         reference,
                         recipeInfo,
+                        status,
                         edit,
                         toggle,
                         remove
@@ -3710,18 +3747,24 @@
                 const currentCycle = getDailyCycleDate();
                 let resetData = {};
                 try { resetData = JSON.parse(localStorage.getItem(RESET_KEY)||'{}'); } catch(e) {}
-                if (resetData.dailyCycle === currentCycle) return;
-                state.daily.forEach(task=>{ if ((task.group||'daily') !== 'weekend' && (task.group||'daily') !== 'occasional') task.completed=false; });
-                // Weekend tasks reset once per new Monday cycle, not every morning.
-                const cycleDate = new Date(currentCycle + 'T12:00:00');
-                const mondayOffset = (cycleDate.getDay() + 6) % 7;
-                cycleDate.setDate(cycleDate.getDate() - mondayOffset);
-                const weekCycle = `${cycleDate.getFullYear()}-${String(cycleDate.getMonth()+1).padStart(2,'0')}-${String(cycleDate.getDate()).padStart(2,'0')}`;
-                if (resetData.weekCycle !== weekCycle) {
-                    state.daily.forEach(task=>{ if (task.group === 'weekend') task.completed=false; });
-                    resetData.weekCycle = weekCycle;
+
+                if (resetData.dailyCycle !== currentCycle) {
+                    state.daily.forEach(task=>{ if ((task.group||'daily') !== 'weekend' && (task.group||'daily') !== 'occasional') task.completed=false; });
+                    resetData.dailyCycle = currentCycle;
                 }
-                resetData.dailyCycle=currentCycle;
+
+                // The weekend group resets at 3:00 PM Pacific each Monday.
+                const pacific = getPacificDateTimeParts();
+                const pacificToday = new Date(Date.UTC(Number(pacific.year), Number(pacific.month)-1, Number(pacific.day)));
+                const weekday = pacificToday.getUTCDay(); // Sunday=0, Monday=1
+                const monday = new Date(pacificToday);
+                monday.setUTCDate(monday.getUTCDate() - ((weekday + 6) % 7));
+                const mondayKey = `${monday.getUTCFullYear()}-${String(monday.getUTCMonth()+1).padStart(2,'0')}-${String(monday.getUTCDate()).padStart(2,'0')}`;
+                const mondayResetHasPassed = weekday !== 1 || Number(pacific.hour) >= 15;
+                if (mondayResetHasPassed && resetData.weekCycle3pm !== mondayKey) {
+                    state.daily.forEach(task=>{ if (task.group === 'weekend') task.completed=false; });
+                    resetData.weekCycle3pm = mondayKey;
+                }
                 try { localStorage.setItem(RESET_KEY,JSON.stringify(resetData)); } catch(e) {}
                 saveState();
                 renderDailyTasks();
@@ -3734,7 +3777,13 @@
                     const tasks=state.daily.filter(t=>(t.group||'custom')===group);
                     if(!tasks.length) return;
                     const section=document.createElement('section'); section.className='task-group task-group-'+group;
-                    const h=document.createElement('h3'); h.textContent=TASK_LABELS[group]||'✏️ Custom Tasks'; section.appendChild(h);
+                    const groupDone=tasks.filter(t=>t.completed).length;
+                    const h=document.createElement('h3'); h.textContent=`${TASK_LABELS[group]||'✏️ Custom Tasks'} — ${groupDone}/${tasks.length}`; section.appendChild(h);
+                    if (['immediate','high','medium','low'].includes(group)) {
+                        const resetNote=document.createElement('p'); resetNote.className='task-reset-note'; resetNote.textContent='Tasks automatically reset at 3:00 AM PST.'; section.appendChild(resetNote);
+                    } else if (group==='weekend') {
+                        const resetNote=document.createElement('p'); resetNote.className='task-reset-note'; resetNote.textContent='Weekend tasks automatically reset Monday at 3:00 PM PST.'; section.appendChild(resetNote);
+                    }
                     tasks.forEach(task=>{
                         const item=document.createElement('div'); item.className='task-item'+(task.completed?' completed':'');
                         // Custom decorative checkbox: native input remains keyboard-accessible,
@@ -3775,16 +3824,16 @@
                 try { data={...data,...JSON.parse(localStorage.getItem(REDEMPTION_STORAGE_KEY)||'{}')}; } catch(e){}
                 const fmt=value=>{if(!value)return 'Not recorded';const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString();};
                 box.innerHTML='';
-                const h=document.createElement('h3');h.textContent='🎟️ Occasional Reminder — Redemption Codes';
+                const h=document.createElement('h3');h.textContent='🎟️ Redemption Codes';
                 const p=document.createElement('p');p.textContent='Last checked: '+fmt(data.lastChecked);
                 const date=document.createElement('input');date.type='date';date.value=data.lastChecked||'';date.setAttribute('aria-label','Last redemption-code check date');
                 date.addEventListener('change',()=>{data.lastChecked=date.value;localStorage.setItem(REDEMPTION_STORAGE_KEY,JSON.stringify(data));renderRedemptionReminder();});
                 const mark=document.createElement('button');mark.type='button';mark.className='secondary compact-button';mark.textContent='Mark Checked Today';mark.addEventListener('click',()=>{const now=new Date();data.lastChecked=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;localStorage.setItem(REDEMPTION_STORAGE_KEY,JSON.stringify(data));renderRedemptionReminder();});
                 const code=document.createElement('div');code.className='latest-code';
-                code.innerHTML='<strong>Newest verified code listed (Dec 11, 2026)</strong><p><code>PTPLCOZYGIFT</code> — Curio Sea Whistle ×5</p><p>Also posted Dec 11: <code>8BPTGJZNWM8Z</code> — Dough ×50 (reported expiry Dec 17, 2026).</p><p class="small-note">Code posting dates are taken from current code-tracker reports; confirm eligibility and expiry on the redemption page.</p><p><a href="https://planet.hoyoverse.com/en-us/redeem" target="_blank" rel="noopener">Redeem codes on the official HoYoverse site ↗</a></p><p><a href="https://game8.co/games/Petit-Planet/archives/636577" target="_blank" rel="noopener">Check Game8 ↗</a> · <a href="https://gameta.gg/petit-planet/codes/" target="_blank" rel="noopener">Check Gameta ↗</a></p>';
+                code.innerHTML='<strong>Newest verified code listed (Dec 11, 2026)</strong><p><code>PTPLCOZYGIFT</code> — Curio Sea Whistle ×5</p><p>Also posted Dec 11: <code>8BPTGJZNWM8Z</code> — Dough ×50 (reported expiry Dec 17, 2026).</p><div class="redemption-links"><a class="redemption-link-button primary-link" href="https://planet.hoyoverse.com/en-us/redeem" target="_blank" rel="noopener">Redeem on HoYoverse ↗</a><a class="redemption-link-button" href="https://game8.co/games/Petit-Planet/archives/636577" target="_blank" rel="noopener">Game8 Codes ↗</a><a class="redemption-link-button" href="https://gameta.gg/petit-planet/codes/" target="_blank" rel="noopener">Gameta Codes ↗</a></div>';
                 box.append(h,p,date,mark,code);
             }
-            function setMuseumTab(tab,button){activeMuseum=tab;document.querySelectorAll('.museum-switch button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');renderMuseumTracker();}
+            function setMuseumTab(tab,button){activeMuseum=tab;const zone=document.getElementById('museum-zone-select');if(zone)zone.value='all';document.querySelectorAll('.museum-switch button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');renderMuseumTracker();}
             function loadIngredients(){
                 loadIngredientsBase();
                 const catalog=[...USER_SUPPLIED_CREATURE_CATALOG,...USER_SUPPLIED_CROP_CATALOG];
@@ -3824,8 +3873,8 @@
                     'Brown-Marbled Grouper':[20,22,26], 'Round Ribbontail Ray':[190,209,247],
                     'Peacock Flounder':[166,183,216], 'Bluefin Tuna':[220,242,286], 'Sheepshead Wrasse':[192,211,250],
                     'Peppermint Angelfish':[190,209,247], 'Bluecheek Butterflyfish':[156,172,203],
-                    'Black-Saddled Coral Grouper':[168,172,211], 'Smallscale Toothfish':[34,None,None],
-                    'Red Stingray':[36,40,None], 'Leopard Coral Grouper':[33,36,None],
+                    'Black-Saddled Coral Grouper':[168,172,211], 'Smallscale Toothfish':[34,null,null],
+                    'Red Stingray':[36,40,null], 'Leopard Coral Grouper':[33,36,null],
                     'King Salmon':[38,42,49], 'Orangeside Triggerfish':[39,43,51],
                     'Half-And-Half Chromis':[37,41,48], 'Leopard Flounder':[36,40,47],
                     'Peacock Sole':[41,45,53], 'Bluespotted Ribbontail Ray':[38,42,49],
@@ -3888,24 +3937,63 @@
             function museumKey(museum,zone,index,name){return [museum,zone,index,name].join('|');}
             function renderMuseumTracker(){
                 const list=document.getElementById('museum-list');if(!list)return;list.innerHTML='';
-                const search=(document.getElementById('museum-search')?.value||'').toLowerCase().trim();const filter=document.getElementById('museum-filter')?.value||'all';
-                const zones=MUSEUM_DATA[activeMuseum]||{};let total=0,done=0,radiantCount=0;
+                const search=(document.getElementById('museum-search')?.value||'').toLowerCase().trim();
+                const filter=document.getElementById('museum-filter')?.value||'all';
+                const zones=MUSEUM_DATA[activeMuseum]||{};
+                const zoneSelect=document.getElementById('museum-zone-select');
+                if(zoneSelect){
+                    const previous=zoneSelect.value;
+                    const zoneNames=Object.keys(zones);
+                    zoneSelect.innerHTML='<option value="all">All Zones</option>';
+                    zoneNames.forEach(zone=>{const option=document.createElement('option');option.value=zone;option.textContent=zone.endsWith('Zone')?zone:`${zone} Zone`;zoneSelect.appendChild(option);});
+                    zoneSelect.value=zoneNames.includes(previous)?previous:'all';
+                }
+                let total=0,done=0,radiantCount=0;
+                Object.entries(zones).forEach(([zone,names])=>names.forEach((name,index)=>{
+                    total++;const data=museumProgress[museumKey(activeMuseum,zone,index,name)]||{};
+                    if(data.radiant||data.star3)done++;if(data.radiant)radiantCount++;
+                }));
+                const progress=document.getElementById('museum-progress');
+                if(progress)progress.textContent=`${done}/${total} 3-star-or-Radiant donations · ${radiantCount} Radiant donations recorded`;
+                const selectedZone=zoneSelect?.value||'all';
+                const ingredientByName=new Map((ingredients||[]).map(item=>[item.name.toLowerCase(),item]));
                 Object.entries(zones).forEach(([zone,names])=>{
-                    const entries=names.map((name,index)=>({name,zone,index,key:museumKey(activeMuseum,zone,index,name),data:museumProgress[museumKey(activeMuseum,zone,index,name)]||{}}));
-                    total+=entries.length;entries.forEach(e=>{if(e.data.radiant)radiantCount++;if(e.data.radiant||e.data.star3)done++;});
-                });
-                const progress=document.getElementById('museum-progress');if(progress)progress.textContent=`${done}/${total} display entries meet the 3-star-or-Radiant goal · ${radiantCount} Radiant donations recorded`;
-                Object.entries(zones).forEach(([zone,names])=>{
-                    const filtered=names.map((name,index)=>({name,zone,index,key:museumKey(activeMuseum,zone,index,name),data:museumProgress[museumKey(activeMuseum,zone,index,name)]||{}})).filter(e=>e.name.toLowerCase().includes(search)).filter(e=>filter==='all'||(filter==='missing3'&&!e.data.star3&&!e.data.radiant)||(filter==='radiant'&&e.data.radiant)||(filter==='complete'&&(e.data.star3||e.data.radiant)));
+                    if(selectedZone!=='all'&&selectedZone!==zone)return;
+                    const filtered=names.map((name,index)=>({name,zone,index,key:museumKey(activeMuseum,zone,index,name),data:museumProgress[museumKey(activeMuseum,zone,index,name)]||{}}))
+                        .filter(e=>e.name.toLowerCase().includes(search))
+                        .filter(e=>filter==='all'||(filter==='missing3'&&!e.data.star3&&!e.data.radiant)||(filter==='radiant'&&e.data.radiant)||(filter==='complete'&&(e.data.star3||e.data.radiant)));
                     if(!filtered.length)return;
-                    const section=document.createElement('section');section.className='museum-zone';const h=document.createElement('h3');h.textContent=zone;section.appendChild(h);
+                    const section=document.createElement('section');section.className='museum-zone';
+                    const h=document.createElement('h3');h.textContent=zone.endsWith('Zone')?zone:`${zone} Zone`;section.appendChild(h);
+                    const grid=document.createElement('div');grid.className='museum-grid';
                     filtered.forEach(e=>{
-                        const row=document.createElement('div');row.className='museum-entry';const title=document.createElement('strong');title.textContent=`${e.index+1}. ${e.name}`;row.appendChild(title);
+                        const card=document.createElement('article');card.className='museum-specimen-card'+((e.data.star3||e.data.radiant)?' museum-complete':'');
+                        const specimen=ingredientByName.get(e.name.toLowerCase());
+                        const photo=document.createElement('div');photo.className='museum-specimen-image';
+                        if(specimen){photo.appendChild(createIngredientImage(specimen));}
+                        else {photo.textContent=activeMuseum==='Insectorium'?'🦋':'🐟';photo.setAttribute('role','img');photo.setAttribute('aria-label',`Artwork unavailable for ${e.name}`);}
+                        const title=document.createElement('strong');title.className='museum-specimen-name';title.textContent=e.name;
                         const controls=document.createElement('div');controls.className='museum-checks';
-                        [1,2,3].forEach(star=>{const label=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.data['star'+star];cb.addEventListener('change',()=>{const d={...(museumProgress[e.key]||{})};d['star'+star]=cb.checked;if(star===3&&cb.checked)d.radiant=false;museumProgress[e.key]=d;saveMuseumProgress();renderMuseumTracker();});label.append(cb,document.createTextNode(`${star}★`));controls.appendChild(label);});
-                        const radiantLabel=document.createElement('label');const radiant=document.createElement('input');radiant.type='checkbox';radiant.checked=!!e.data.radiant;radiant.addEventListener('change',()=>{const d={...(museumProgress[e.key]||{})};d.radiant=radiant.checked;if(radiant.checked)d.star3=false;museumProgress[e.key]=d;saveMuseumProgress();renderMuseumTracker();});radiantLabel.append(radiant,document.createTextNode('✨ Radiant'));controls.appendChild(radiantLabel);
-                        const status=document.createElement('span');status.className='museum-status';status.textContent=e.data.radiant?'Radiant counts as complete':e.data.star3?'3-star goal complete':'3-star / Radiant needed';row.append(controls,status);section.appendChild(row);
-                    });list.appendChild(section);
+                        [1,2,3].forEach(star=>{
+                            const label=document.createElement('label');label.className='museum-check-label';
+                            const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.data['star'+star];cb.setAttribute('aria-label',`${e.name}: ${star} star`);
+                            const mark=document.createElement('span');mark.className='museum-checkmark';mark.setAttribute('aria-hidden','true');
+                            const text=document.createElement('span');text.textContent=`${star}★`;
+                            label.append(cb,mark,text);
+                            cb.addEventListener('change',()=>{const d={...(museumProgress[e.key]||{})};d['star'+star]=cb.checked;if(star===3&&cb.checked)d.radiant=false;museumProgress[e.key]=d;saveMuseumProgress();renderMuseumTracker();});
+                            controls.appendChild(label);
+                        });
+                        const radiantLabel=document.createElement('label');radiantLabel.className='museum-check-label radiant-check-label';
+                        const radiant=document.createElement('input');radiant.type='checkbox';radiant.checked=!!e.data.radiant;radiant.setAttribute('aria-label',`${e.name}: Radiant donation`);
+                        const radiantMark=document.createElement('span');radiantMark.className='museum-checkmark';radiantMark.setAttribute('aria-hidden','true');
+                        const radiantText=document.createElement('span');radiantText.textContent='✨ Radiant';
+                        radiantLabel.append(radiant,radiantMark,radiantText);
+                        radiant.addEventListener('change',()=>{const d={...(museumProgress[e.key]||{})};d.radiant=radiant.checked;if(radiant.checked)d.star3=false;museumProgress[e.key]=d;saveMuseumProgress();renderMuseumTracker();});
+                        controls.appendChild(radiantLabel);
+                        const status=document.createElement('p');status.className='museum-status';status.textContent=e.data.radiant?'Radiant donation recorded':e.data.star3?'3-star donation recorded':'3-star / Radiant needed';
+                        card.append(photo,title,controls,status);grid.appendChild(card);
+                    });
+                    section.appendChild(grid);list.appendChild(section);
                 });
                 if(!list.children.length)list.textContent='No matching specimens in this view.';
             }
@@ -3921,6 +4009,18 @@
 
             // Make task checkboxes and compact controls consistent without affecting other forms.
             const enhancementStyle=document.createElement('style');enhancementStyle.textContent=`
+                .daily-task-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 20px;padding:12px 0;border-bottom:1px solid rgba(120,120,120,.2)}
+                .redemption-links{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+                .redemption-link-button{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid rgba(217,154,88,.65);border-radius:9px;background:rgba(217,154,88,.12);color:var(--text)!important;text-decoration:none!important;font-weight:700;transition:transform .15s ease,background .15s ease}
+                .redemption-link-button:hover{background:rgba(217,154,88,.22);transform:translateY(-1px)}
+                .redemption-link-button.primary-link{background:var(--accent);color:#24180f!important;border-color:var(--accent)}
+                .dish-image-frame{width:100%;height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:9px;background:rgba(130,130,130,.1);margin-bottom:10px}
+                .dish-image-frame img{width:100%;height:100%;object-fit:contain}
+                .dish-image-frame span{font-size:2.5rem}
+                .cooking-dish-card .dish-status{display:table;margin:12px 0 4px}
+                .cooking-dish-card button{margin-right:6px;margin-top:8px}
+                .item-image-placeholder{display:flex;align-items:center;justify-content:center;font-size:2rem;background:rgba(130,130,130,.1);border-radius:9px}
+                
                 .main-nav{display:flex;flex-wrap:wrap;gap:8px}
                 .task-group{margin:18px 0}.task-group h3{margin:12px 0 8px}
                 .task-item{display:flex;align-items:center;gap:12px;padding:9px 12px}
@@ -3950,8 +4050,54 @@
                 .museum-entry>strong{min-width:220px;flex:1}.museum-checks{display:flex;flex-wrap:wrap;gap:10px}.museum-checks label{display:inline-flex;align-items:center;gap:4px;font-size:.92em;white-space:nowrap}.museum-checks input{accent-color:#6b8e72}
                 .museum-status{font-size:.82em;opacity:.75;min-width:150px}.backup-import-label{display:block;margin-top:14px;font-weight:600}.code-sources{margin-top:24px;padding-top:12px;border-top:1px solid rgba(120,120,120,.2)}
                 .item-image-placeholder{display:flex;align-items:center;justify-content:center}.item-image-placeholder img{max-width:100%;max-height:100%;object-fit:contain}
+                /* Keep the primary navigation on one compact horizontal row. */
+                .main-nav{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start;gap:6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:2px 1px 10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+                .main-nav .nav-btn{flex:0 0 auto;width:auto;min-width:max-content;white-space:nowrap;padding:8px 11px;font-size:.88rem}
+                @media(max-width:600px){nav.main-nav{display:flex!important;grid-template-columns:none!important;flex-wrap:nowrap!important}.main-nav .nav-btn{width:auto;flex:0 0 auto}}
+                /* Settings stay available at the bottom without taking a navigation tab. */
+                .data-management-footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--border)}
+                .settings-details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-weight:700}
+                .settings-details>summary::-webkit-details-marker{display:none}
+                .settings-details>summary:after{content:'＋';margin-left:auto;color:var(--accent);font-size:1.1rem}
+                .settings-details[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+                .settings-details[open]>summary:after{content:'−'}
+                .settings-card{border-top-left-radius:0;border-top-right-radius:0;margin-top:0}
+                .redemption-reminder{display:block;min-height:90px;margin:26px 0 0;padding:18px;border:2px solid rgba(217,154,88,.55);border-radius:14px;background:rgba(217,154,88,.07);box-shadow:0 5px 18px rgba(0,0,0,.06)}
+                .redemption-reminder h3{margin-top:0;padding-bottom:10px;border-bottom:1px solid rgba(217,154,88,.35)}
+                .daily-controls{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--border)}
+                .task-reset-note{font-size:.84rem;opacity:.72;margin:-3px 0 8px 2px}
+                .task-group h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px}
+                .ingredient-star-prices{display:grid;gap:2px;margin:6px 0}
+                .ingredient-star-prices p{margin:0}
+                .dish-status{display:inline-block;margin:4px 0 10px}
+                .dish-recipe-details{margin:10px 0;line-height:1.45}
+                .dish-recipe-details p{margin:4px 0}
+                .dish-ingredients-heading{font-weight:700;margin-top:8px!important}
+                .dish-ingredient-line{padding-left:12px}
+                .dish-price-line{font-weight:600}
+                .item-image-placeholder{display:flex;align-items:center;justify-content:center;width:100%;min-height:112px;border-radius:10px;background:rgba(130,130,130,.12);font-size:2rem}
+                .museum-zone{margin:22px 0}.museum-zone h3{margin:0 0 12px}
+                .museum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+                .museum-specimen-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--card);transition:opacity .18s ease,filter .18s ease}
+                .museum-specimen-card.museum-complete{opacity:.48;filter:saturate(.55)}
+                .museum-specimen-image{height:116px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:9px;background:rgba(130,130,130,.1);font-size:2.2rem}
+                .museum-specimen-image>div{width:100%;height:100%}.museum-specimen-image img{width:100%;height:100%;object-fit:cover}
+                .museum-specimen-name{min-height:2.5em;line-height:1.25}
+                .museum-checks{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+                .museum-check-label{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:.86rem;white-space:nowrap;cursor:pointer}
+                .museum-check-label input{position:absolute;width:18px;height:18px;margin:0;opacity:0;cursor:pointer}
+                .museum-checkmark{width:18px;height:18px;flex:0 0 18px;border:2px solid #d99a58;border-radius:5px;display:inline-block;box-sizing:border-box}
+                .museum-check-label input:checked+.museum-checkmark{background:#e7a15d;border-color:#e7a15d}
+                .museum-check-label input:checked+.museum-checkmark:after{content:'';display:block;width:5px;height:9px;margin:1px 0 0 5px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+                .museum-check-label input:focus-visible+.museum-checkmark{outline:3px solid rgba(231,161,93,.35);outline-offset:2px}
+                .museum-status{font-size:.78rem;opacity:.72;margin:0}
+                .museum-filters #museum-zone-select{min-width:145px}
+                .redemption-reminder a{color:var(--text)!important;text-decoration:underline;text-decoration-color:rgba(217,154,88,.8);text-underline-offset:3px}
+                .code-sources{display:none!important}
+                @media(max-width:520px){.museum-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.museum-specimen-card{padding:9px}.museum-specimen-image{height:94px}}
             `;document.head.appendChild(enhancementStyle);
             loadMuseumProgress();
             document.addEventListener('DOMContentLoaded',()=>{renderMuseumTracker();renderRedemptionReminder();});
         </script>
     </body>
+</html>
