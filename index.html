@@ -850,8 +850,8 @@
     <body>
         <div class="container">
             <header>
-                <h1>🌍 PETIT PLANET</h1>
-                <p class="subtitle">Mango's Personal Petit Planet Companion</p><br>
+                <h1 class="brand-title"><span class="brand-sparkle">✦</span> MANGO’S PETIT PLANET <span class="brand-sparkle">✦</span></h1>
+                <p class="subtitle">A little home for your daily adventures</p>
             </header>
             <nav class="main-nav">
                 <button class="nav-btn active" onclick="showSection('daily',this)">📅 Daily Tasks</button>
@@ -932,6 +932,7 @@
                             <option value="all">All Items</option>
                             <option value="discovered">Discovered</option>
                             <option value="undiscovered">Undiscovered</option>
+                            <option value="can-cook">Can cook</option>
                         </select>
                         <select
                             id="ingredient-sort"
@@ -2148,7 +2149,7 @@
                     const hasStarPricing = knownStarPrices.length > 0;
                     const averageStarPrice = hasStarPricing ? knownStarPrices.reduce((a,b)=>a+b,0)/knownStarPrices.length : null;
                     const displayedPrice = hasStarPricing ? averageStarPrice : item.price;
-                    price.textContent = displayedPrice == null ? 'Selling price: Unknown' : `${hasStarPricing ? 'Average star price (calculator)' : 'Selling price'}: ${Number(displayedPrice.toFixed(2))} 🪙`;
+                    price.textContent = displayedPrice == null ? 'Selling price: Unknown' : `${hasStarPricing ? 'Average star price (calculator)' : 'Selling price'}: ${Math.round(Number(displayedPrice))} 🪙`;
                     const starPrices = document.createElement('div');
                     starPrices.className = 'ingredient-star-prices';
                     if (hasStarPricing) {
@@ -2826,6 +2827,65 @@
                 frame.appendChild(img);
                 return frame;
             }
+            function dishCanCook(dish) {
+                const available = (ingredients || []).map(item => ({
+                    name: String(item.name || '').toLowerCase(),
+                    category: String(item.category || '').toLowerCase(),
+                    quantity: Math.max(0, Number(item.quantity) || 0)
+                }));
+                const meta = dish.recipeMeta || RECIPE_REFERENCE[RECIPE_ALIASES[dish.name] || dish.name];
+                if (!meta) return false;
+                const saved = Array.isArray(dish.ingredients) ? dish.ingredients : [];
+                let requirements = [];
+                if (saved.length) {
+                    requirements = saved.map(entry => {
+                        const item = ingredients.find(x => String(x.id) === String(entry.ingredientId));
+                        return item ? { name: String(item.name || '').toLowerCase(), category: String(item.category || '').toLowerCase(), quantity: Math.max(1, Number(entry.quantity) || 1) } : null;
+                    }).filter(Boolean);
+                } else {
+                    const slots = String(meta[0] || '').split(/\s*\+\s*/).filter(Boolean);
+                    requirements = slots.map(raw => {
+                        const match = raw.trim().match(/^(.*?)\s*[×x]\s*(\d+)$/i);
+                        const text = (match ? match[1] : raw).replace(/\s*\[.*?\]\s*/g, '').toLowerCase().trim();
+                        return { text, quantity: match ? Math.min(8, Number(match[2])) : 1 };
+                    });
+                }
+                if (!requirements.length) return false;
+                const stock = available.map(x => ({...x}));
+                const categoryAliases = {
+                    fruit: ['fruit'], flower: ['flower'], vegetable: ['vegetable','crop'], grain: ['grain'],
+                    mushroom: ['mushroom'], seafood: ['seafood','fish','crab','shellfish','shrimp'],
+                    fish: ['fish','seafood'], meat: ['meat'], milk: ['milk'], crab: ['crab'],
+                    shellfish: ['shellfish','clam','abalone'], shrimp: ['shrimp'], produce: ['fruit','flower','vegetable','crop','grain','mushroom']
+                };
+                function matches(item, req) {
+                    const text = req.text || req.name || '';
+                    if (item.name === text || item.name.includes(text) || text.includes(item.name)) return true;
+                    const keys = Object.keys(categoryAliases).filter(k => text.includes(k));
+                    if (keys.some(k => categoryAliases[k].some(alias => item.category.includes(alias) || item.name.includes(alias)))) return true;
+                    if (text.includes('fruit / flower')) return ['fruit','flower'].some(k => item.category.includes(k));
+                    if (text.includes('saltwater fish') || text.includes('freshwater fish')) return item.category.includes('fish') || item.category.includes('seafood');
+                    if (text.includes('any')) {
+                        const anyKey = Object.keys(categoryAliases).find(k => text.includes(k));
+                        if (anyKey) return categoryAliases[anyKey].some(alias => item.category.includes(alias) || item.name.includes(alias));
+                    }
+                    return false;
+                }
+                for (const req of requirements) {
+                    let needed = req.quantity || 1;
+                    for (const item of stock) {
+                        if (needed <= 0) break;
+                        if (item.quantity > 0 && matches(item, req)) {
+                            const used = Math.min(item.quantity, needed);
+                            item.quantity -= used;
+                            needed -= used;
+                        }
+                    }
+                    if (needed > 0) return false;
+                }
+                return true;
+            }
+
             function renderDishEncyclopedia() {
                 const container = document.getElementById(
                     'dish-encyclopedia-list'
@@ -2844,7 +2904,8 @@
                     const matchesFilter =
                         filter === 'all' ||
                         (filter === 'discovered' && dish.discovered) ||
-                        (filter === 'undiscovered' && !dish.discovered);
+                        (filter === 'undiscovered' && !dish.discovered) ||
+                        (filter === 'can-cook' && dishCanCook(dish));
 
                     return matchesSearch && matchesFilter;
                 });
@@ -2877,7 +2938,7 @@
                     const recipeMeta = dish.recipeMeta || RECIPE_REFERENCE[RECIPE_ALIASES[dish.name] || dish.name];
                     if (recipeMeta) {
                         const [slots, cookware, quality, group, level, strength, effect] = recipeMeta;
-                        const appliance=document.createElement('p'); appliance.textContent=`Kitchen Appliance: ${cookware}`; recipeInfo.appendChild(appliance);
+                        const appliance=document.createElement('p'); appliance.className='dish-detail-line dish-appliance'; appliance.innerHTML=`<span class="dish-detail-label">Appliance:</span> <strong class="dish-detail-value"></strong>`; appliance.querySelector('.dish-detail-value').textContent=cookware; recipeInfo.appendChild(appliance);
                         const ingredientsHeading=document.createElement('p'); ingredientsHeading.className='dish-ingredients-heading'; ingredientsHeading.textContent='Ingredients:'; recipeInfo.appendChild(ingredientsHeading);
                         const savedIngredients=Array.isArray(dish.ingredients)?dish.ingredients:[];
                         const ingredientNames=savedIngredients.map(entry=>{const found=ingredients.find(item=>String(item.id)===String(entry.ingredientId));return found?{name:found.name,quantity:Math.max(1,Math.min(Number(entry.quantity)||1,8))}:null;}).filter(Boolean);
@@ -2888,8 +2949,8 @@
                                 return m ? Array.from({length:Math.min(Number(m[2]),8)},()=>m[1].trim()) : [part.trim()];
                             }).filter(Boolean);
                         expandedSlots.forEach(slot=>{const line=document.createElement('p');line.className='dish-ingredient-line';line.textContent=slot;recipeInfo.appendChild(line);});
-                        const strengthLine=document.createElement('p'); strengthLine.textContent=`Strength: +${strength} Strength`; recipeInfo.appendChild(strengthLine);
-                        if (effect && effect !== '—') {const buff=document.createElement('p');buff.textContent=`Buff: ${effect}`;recipeInfo.appendChild(buff);}
+                        const strengthLine=document.createElement('p'); strengthLine.className='dish-detail-line'; strengthLine.innerHTML='<span class="dish-detail-label">Strength:</span> <strong class="dish-detail-value"></strong>'; strengthLine.querySelector('.dish-detail-value').textContent=`+${strength} Strength`; recipeInfo.appendChild(strengthLine);
+                        if (effect && effect !== '—') {const buff=document.createElement('p');buff.className='dish-detail-line';buff.innerHTML='<span class="dish-detail-label">Buff:</span> <strong class="dish-detail-value"></strong>';buff.querySelector('.dish-detail-value').textContent=effect;recipeInfo.appendChild(buff);}
                     }
                     const noteText=(dish.notes||'').trim();
                     const customNote = noteText && !/^(Reference recipe:|Recipe name from your supplied list|Recipe details not yet verified)/i.test(noteText);
@@ -4095,6 +4156,27 @@
                 .redemption-reminder a{color:var(--text)!important;text-decoration:underline;text-decoration-color:rgba(217,154,88,.8);text-underline-offset:3px}
                 .code-sources{display:none!important}
                 @media(max-width:520px){.museum-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.museum-specimen-card{padding:9px}.museum-specimen-image{height:94px}}
+                /* Nightly polish: cohesive button feedback, centered identity/navigation, readable dish metadata. */
+                button:not(.nav-btn){transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .12s ease;}
+                button:not(.nav-btn):hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.18);}
+                button:not(.nav-btn):active:not(:disabled){filter:brightness(.9);transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(0,0,0,.2);}
+                button:not(.nav-btn):focus-visible{outline:3px solid rgba(255,140,90,.42);outline-offset:3px;}
+                button:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none;}
+                header{margin:0 0 10px!important;padding:8px 0 2px;text-align:center;}
+                header .brand-title{font-size:clamp(1.55rem,4vw,2.25rem);letter-spacing:1.5px;line-height:1.2;margin:0 0 5px;color:var(--accent);text-shadow:0 3px 18px rgba(255,140,90,.16);}
+                .brand-sparkle{color:#f4c987;font-size:.78em;vertical-align:middle;margin:0 5px;}
+                header .subtitle{margin:0;font-size:.92rem;letter-spacing:.25px;}
+                nav.main-nav{justify-content:center!important;margin:10px auto 26px!important;padding-top:4px;}
+                .dish-detail-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:5px 0!important;}
+                .dish-detail-label{font-weight:700;color:var(--dim);min-width:76px;}
+                .dish-detail-value{font-weight:700;color:var(--text);letter-spacing:.1px;}
+                .dish-appliance .dish-detail-value{display:inline-block;padding:2px 9px;border:1px solid rgba(255,140,90,.38);border-radius:7px;background:rgba(255,140,90,.12);color:var(--accent);}
+                .dish-status{margin:10px 0 5px!important;}
+                .museum-specimen-image{padding:7px;}
+                .museum-specimen-image>div{width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+                .museum-specimen-image img,.museum-specimen-image .item-image{width:100%;height:100%;object-fit:contain!important;object-position:center center;}
+                .museum-specimen-image .item-image-placeholder{width:100%;height:100%;}
+                @media(hover:none){button:not(.nav-btn):hover:not(:disabled){filter:none;transform:none;box-shadow:none;}}
             `;document.head.appendChild(enhancementStyle);
             loadMuseumProgress();
             document.addEventListener('DOMContentLoaded',()=>{renderMuseumTracker();renderRedemptionReminder();});
