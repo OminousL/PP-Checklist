@@ -3,8 +3,8 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Petit Planet Companion</title>
-        <link rel="icon" type="image/png" href="https://petitplanetcalc.com/favicon.svg">
+        <title>RUDEMANGO’S PETIT PLANET COMPANION</title>
+        <link rel="icon" type="image/png" href="https://cdn1.epicgames.com/spt-assets/ae150f8b84cc44e392fa96dcbf498a3d/petit-planet-logo-1l4zk.png">
         <style>
             :root {
                 --bg: #121629;
@@ -855,13 +855,13 @@
     <body>
         <div class="container">
             <header>
-                <h1 class="brand-title"><span class="brand-sparkle">✦</span> MANGO’S PETIT PLANET <span class="brand-sparkle">✦</span></h1>
-                <p class="subtitle">A little home for your daily adventures</p>
+                <h1 class="brand-title"><span class="brand-sparkle">✦</span> RUDEMANGO’S PETIT PLANET COMPANION<span class="brand-sparkle">✦</span></h1>
+                <p class="subtitle">A little home for Mango's daily tools.</p>
             </header>
             <nav class="main-nav">
                 <button class="nav-btn active" onclick="showSection('daily',this)">📅 Daily Tasks</button>
                 <button class="nav-btn" onclick="showSection('calculator',this)">💰 Profit Calculator</button>
-                <button class="nav-btn" onclick="showSection('inventory',this)">👜 Inventory</button>
+                <button class="nav-btn" onclick="showSection('inventory',this)">💼 Inventory</button>
                 <button class="nav-btn" onclick="showSection('dishes',this)">🍲 Dish Encyclopedia</button>
                 <button class="nav-btn" onclick="showSection('encyclopedia',this)">📖 Omnidex</button>
                 <button class="nav-btn" onclick="showSection('museum',this)">🏛️ Omni-Gallery Tracker</button>
@@ -871,9 +871,9 @@
                  DAILY TASKS
             ========================================== -->
             <section id="daily" class="section active">
-                <div class="card">
+                <div class="card daily-tasks-card">
                     <h2>📅 Daily Tasks</h2>
-                    <p class="subtitle">Daily tasks automatically reset at 3:00 AM PST.</p>
+                    <!-- <p class="subtitle">Daily tasks automatically reset at 3:00 AM PST.</p> -->
                     <p class="counter" id="daily-counter">0/0 completed</p>
                     <div class="flex" style="margin-top:15px">
                         <input id="daily-input" placeholder="Add a daily task">
@@ -884,12 +884,12 @@
                         <button class="secondary" onclick="resetDaily()">Reset Progress</button>
                         <button class="secondary" onclick="editDailyDefaults()">Edit Default Tasks</button>
                     </div>
-                    <div class="card redemption-reminder" id="redemption-reminder"></div>
-                    <div class="code-sources">
-                        <h3>🔄 Game Data & Redemption Code Sources</h3>
-                        <p>Used to check for newly posted codes. The latest verified entry currently shown in this companion is dated December 11, 2026.</p>
-                        <p><a href="https://game8.co/games/Petit-Planet/archives/636577" target="_blank" rel="noopener">Game8 code guide</a> · <a href="https://gameta.gg/petit-planet/codes/" target="_blank" rel="noopener">Gameta code list</a> · <a href="https://planet.hoyoverse.com/en-us/redeem" target="_blank" rel="noopener">Official HoYoverse redemption page</a></p>
-                    </div>
+                </div>
+                <div class="card section-card weekend-tasks-card">
+                    <div id="weekend-list"></div>
+                </div>
+                <div class="card section-card redemption-section-card">
+                    <div class="redemption-reminder" id="redemption-reminder"></div>
                 </div>
             </section>
 
@@ -985,7 +985,7 @@
                             id="new-ingredient-price"
                             type="number"
                             min="0"
-                            step="any"
+                            step="1"
                             placeholder="Selling price (coins)"
                         >
                         <select id="new-ingredient-status">
@@ -998,9 +998,12 @@
                             <option value="Rare">Rare</option>
                             <option value="Stellar">Stellar</option>
                         </select>
-                        <input id="new-ingredient-star1" type="number" min="0" step="any" placeholder="1-star sell price (optional)">
-                        <input id="new-ingredient-star2" type="number" min="0" step="any" placeholder="2-star sell price (optional)">
-                        <input id="new-ingredient-star3" type="number" min="0" step="any" placeholder="3-star sell price (optional)">
+                        <select id="new-ingredient-star" aria-label="Star quality">
+                            <option value="">Star: None</option>
+                            <option value="1">Star: 1★</option>
+                            <option value="2">Star: 2★</option>
+                            <option value="3">Star: 3★</option>
+                        </select>
                         <input
                             id="new-ingredient-notes"
                             placeholder="Notes (optional)"
@@ -1018,6 +1021,7 @@
             <section id="dishes" class="section">
                 <div class="card">
                     <h2>🍲 Dish Encyclopedia</h2>
+                    <p class="subtitle">Estimated ingredient costs use the average of recorded 1★, 2★, and 3★ prices for matching items. Creature recipes default to Common rarity unless the recipe specifies Rare or Stellar. Missing prices are excluded, so estimates improve as you complete the Omnidex.</p>
                     <!-- <p class="subtitle">
                         Keep track of your discovered recipes,
                         dish selling prices and cooking information.
@@ -1037,6 +1041,7 @@
                             <option value="discovered">Discovered</option>
                             <option value="undiscovered">Undiscovered</option>
                             <option value="can-cook">Can cook</option>
+                            <option value="profitable">Profitable</option>
                         </select>
                     </div>
                     <p class="counter" id="dish-counter">
@@ -1068,7 +1073,7 @@
                             id="new-dish-price"
                             type="number"
                             min="0"
-                            step="any"
+                            step="1"
                             placeholder="Enter selling price"
                         >
                         <label for="new-dish-discovered">
@@ -1102,6 +1107,7 @@
                     </select>
                     <div id="cooking-dish-information"></div>
                 </div>
+                <!-- Dish Information is intentionally inactive for the current calculator workflow.
                 <div class="card">
                     <h3>📝 Dish Information</h3>
                     <label for="cooking-dish-name">Dish Name</label>
@@ -1124,6 +1130,7 @@
                         <option value="true">Discovered</option>
                     </select>
                 </div>
+                -->
                 <div class="card">
                     <h3>🥕 Recipe Ingredients</h3>
                     <p class="small">
@@ -1131,6 +1138,7 @@
                         to make ONE dish.
                     </p>
                     <div id="cooking-recipe-rows"></div>
+                    <!-- Recipe rows are loaded from the selected dish reference.
                     <button class="secondary"
                             type="button"
                             onclick="addCookingIngredientRow()">
@@ -1141,30 +1149,30 @@
                             onclick="saveCookingDish()">
                         Save Recipe
                     </button>
+                    -->
                 </div>
                 <div class="card">
                     <h3>💰 Profit & Loss Breakdown</h3>
                     <div class="result">
+                        <div id="cooking-ingredient-breakdown" class="cooking-ingredient-breakdown"></div>
                         <div class="cooking-result-line">
                             <span>Ingredient Selling Value</span>
-                            <strong id="cooking-ingredient-value">
-                                0 🪙
-                            </strong>
+                            <strong id="cooking-ingredient-value">0 🪙</strong>
                         </div>
                         <div class="cooking-result-line">
-                            <span>Finished Dish Selling Price</span>
+                            <span>Dish Selling Price</span>
                             <strong id="cooking-total-selling">
                                 Unknown
                             </strong>
                         </div>
                         <div class="cooking-result-line">
-                            <span>Profit / Loss From Cooking</span>
+                            <span id="cooking-outcome-label">Profit From Cooking</span>
                             <strong id="cooking-profit-result">
                                 Awaiting data
                             </strong>
                         </div>
                         <div class="cooking-result-line">
-                            <span>Break-Even Dish Price</span>
+                            <span>Break-Even</span>
                             <strong id="cooking-break-even">
                                 Unknown
                             </strong>
@@ -1176,7 +1184,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <h3>👜 Inventory Check</h3>
+                    <h3>💼 Inventory Check</h3>
                     <div id="cooking-inventory-result">
                         Select a dish to check your ingredients.
                     </div>
@@ -1188,10 +1196,8 @@
             ========================================== -->
             <section id="inventory" class="section">
                 <div class="card">
-                    <h2>👜 Inventory</h2>
-                    <p class="subtitle">
-                        Keep track of everything currently in your bag.
-                    </p>
+                    <h2>💼 Inventory</h2>
+                    <!-- <p class="subtitle">Keep track of everything currently in your bag.</p> -->
                     <div class="grid">
                         <div class="item-card">
                             <p>Total Different Items</p>
@@ -1289,7 +1295,7 @@
                 <details class="settings-details">
                     <summary>💾 Data &amp; Settings</summary>
                     <div class="card settings-card">
-                        <p class="subtitle">Keep a backup of your local companion data before major changes or browser cleanup.</p>
+                        <p class="subtitle">Back up your Petit Planet Companion or restore a previous backup.</p><br>
                         <button class="primary" type="button" onclick="exportCompanionBackup()">Export Backup</button>
                         <label class="backup-import-label" for="backup-import">Import Backup</label>
                         <input id="backup-import" type="file" accept="application/json" onchange="importCompanionBackup(event)">
@@ -1996,7 +2002,7 @@
                             }));
                         ingredients.forEach(item => {
                             const starValues = [1,2,3].map(n => item.starPrices?.[n]).filter(v => v !== null && v !== undefined && Number.isFinite(Number(v))).map(Number);
-                            if (starValues.length) item.price = starValues.reduce((a,b)=>a+b,0) / starValues.length;
+                            if (starValues.length) item.price = Math.round(starValues.reduce((a,b)=>a+b,0) / starValues.length);
                         });
                         saveIngredients();
                     } else {
@@ -2211,77 +2217,7 @@
             // ==========================================
             // ADD INGREDIENT
             // ==========================================
-            function addIngredient(event) {
-                event.preventDefault();
-                const name = document.getElementById(
-                    'new-ingredient-name'
-                ).value.trim();
-                const category = document.getElementById(
-                    'new-ingredient-category'
-                ).value;
-                const priceValue = document.getElementById(
-                    'new-ingredient-price'
-                ).value;
-                const rarity = document.getElementById(
-                    'new-ingredient-rarity'
-                ).value.trim();
-                const notes = document.getElementById(
-                    'new-ingredient-notes'
-                ).value.trim();
-                const image = document.getElementById(
-                    'new-ingredient-image'
-                ).value.trim();
-                const discovered = document.getElementById(
-                    'new-ingredient-status'
-                ).value === 'discovered';
-                if (!name) {
-                    alert('Please enter an item name.');
-                    return;
-                }
-                if (ingredients.some(item =>
-                    item.name.toLowerCase() === name.toLowerCase()
-                )) {
-                    alert('This item already exists.');
-                    return;
-                }
-                const price = priceValue === ''
-                    ? null
-                    : Number(priceValue);
-                if (price !== null &&
-                    (!Number.isFinite(price) || price < 0)) {
-                    alert('Please enter a valid selling price.');
-                    return;
-                }
-                ingredients.push({
-                    id: createId(),
-                    name,
-                    image,
-                    category,
-                    price,
-                    discovered,
-                    quantity: 0,
-                    rarity,
-                    notes
-                });
-                saveIngredients();
-                event.target.reset();
-                renderAllIngredients();
-                renderAllCookingDisplays();
-                alert(`${name} was added successfully!`);
-            }
-            function addIngredient(event){
-                event.preventDefault();
-                const get=id=>document.getElementById(id)?.value?.trim()||'';
-                const name=get('new-ingredient-name');const category=get('new-ingredient-category');const image=get('new-ingredient-image');const rarity=get('new-ingredient-rarity');const notes=get('new-ingredient-notes');const status=get('new-ingredient-status')==='discovered';
-                if(!name){alert('Please enter an item name.');return;}
-                if(ingredients.some(i=>i.name.toLowerCase()===name.toLowerCase())){alert('This item already exists.');return;}
-                const prices={};[1,2,3].forEach(n=>{const v=get('new-ingredient-star'+n);prices[n]=v===''?null:Number(v);if(prices[n]!==null&&(!Number.isFinite(prices[n])||prices[n]<0))prices[n]=null;});
-                const priceText=get('new-ingredient-price');let price=priceText===''?null:Number(priceText);
-                const knownPrices=Object.values(prices).filter(v=>v!==null);if(knownPrices.length)price=knownPrices.reduce((a,b)=>a+b,0)/knownPrices.length;
-                if(price!==null&&(!Number.isFinite(price)||price<0)){alert('Please enter a valid selling price.');return;}
-                ingredients.push({id:createId(),name,image,category,price,discovered:status,quantity:0,rarity:['Common','Rare','Stellar'].includes(rarity)?rarity:'',starPrices:prices,notes});
-                saveIngredients();event.target.reset();renderAllIngredients();renderAllCookingDisplays();alert(`${name} was added successfully!`);
-            }
+
 
             // ==========================================
             // EDIT INGREDIENT
@@ -2489,7 +2425,7 @@
                         const option = document.createElement('option');
                         option.value = item.id;
                         option.textContent = item.price == null
-                            ? `${item.name} — Price unknown`
+                            ? `${item.name} — Price unknown${discoveryTag}`
                             : `${item.name} — ${item.price} 🪙`;
 
                         select.appendChild(option);
@@ -2602,7 +2538,7 @@
             // ==========================================
             const starterDishes = [
                 {name:'Steamed Seafood',referenceProfit:53},
-                {name:'Catch of the Day',referenceProfit:36},
+                {name:'Catch of the Day',referenceProfit:null},
                 {name:'Aromatic Fruit Tea',referenceProfit:5},
                 {name:'Floral & Fruit Tea',referenceProfit:4},
                 {name:'Sizzling Mixed Fruit Skewers',referenceProfit:4},
@@ -2751,6 +2687,7 @@
                 'Tricolor Veggie Rice Bake': ['Grain [Rare] + Green Vegetable + Red Vegetable + Yellow Vegetable','Oven','Rare','Banquet',null,110,'Power Spread II']
             };
             const RECIPE_ALIASES = {
+                'Catch of the Day':'Catch of the Day Soup',
                 'Floral & Fruit Tea':'Blissful Floral & Fruit Tea',
                 'Floral Fruit Claypot':'Floral Fruit Claypot Milk',
                 'Country-Side Congee':'Country-Style Congee',
@@ -3774,14 +3711,28 @@
             function loadTaskDefaults() {
                 let saved = null;
                 try { saved = JSON.parse(localStorage.getItem(DEFAULTS_KEY) || 'null'); } catch(e) {}
-                // Keep legacy defaults available for migration, but organize the new defaults by group.
-                taskDefaults = { daily: TASK_BLUEPRINT.map(t => t.text), groups: TASK_GROUPS };
+                const groups = {};
+                Object.entries(TASK_GROUPS).forEach(([group, defaults]) => {
+                    const stored = saved?.groups?.[group];
+                    groups[group] = Array.isArray(stored)
+                        ? stored.filter(value => typeof value === 'string' && value.trim()).map(value => value.trim())
+                        : [...defaults];
+                });
+                groups.customDefaults = Array.isArray(saved?.groups?.customDefaults)
+                    ? saved.groups.customDefaults.filter(value => typeof value === 'string' && value.trim()).map(value => value.trim())
+                    : [];
+                // Migrate legacy custom defaults without reintroducing removed built-in tasks.
                 if (saved && Array.isArray(saved.daily)) {
-                    const known = new Set(TASK_BLUEPRINT.map(t => t.text.toLowerCase()));
-                    const legacyExtras = saved.daily.filter(t => typeof t === 'string' && t.trim() && !known.has(t.trim().toLowerCase()));
-                    taskDefaults.daily.push(...legacyExtras);
-                    taskDefaults.groups = {...TASK_GROUPS, customDefaults: legacyExtras};
+                    const known = new Set(Object.values(groups).flat().map(value => value.toLowerCase()));
+                    const builtIn = new Set(TASK_BLUEPRINT.map(task => task.text.toLowerCase()));
+                    saved.daily.forEach(value => {
+                        if (typeof value === 'string' && value.trim() && !known.has(value.trim().toLowerCase()) && !builtIn.has(value.trim().toLowerCase())) {
+                            groups.customDefaults.push(value.trim());
+                            known.add(value.trim().toLowerCase());
+                        }
+                    });
                 }
+                taskDefaults = { daily: Object.values(groups).flat(), groups };
             }
             function saveTaskDefaults() {
                 try { localStorage.setItem(DEFAULTS_KEY, JSON.stringify({daily:taskDefaults.daily,groups:taskDefaults.groups})); }
@@ -3794,20 +3745,27 @@
             function loadDailyState() {
                 loadTaskDefaults();
                 let parsed = null;
-                try { parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch(e) { console.warn(e); }
+                try { parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch(e) {}
                 const oldTasks = Array.isArray(parsed?.daily) ? parsed.daily : [];
-                const byName = new Map(oldTasks.filter(t=>t && typeof t.text==='string').map(t=>[t.text.trim().toLowerCase(),t]));
-                state.daily = TASK_BLUEPRINT.map(({group,text}) => {
-                    const old = byName.get(text.toLowerCase()) || (text === 'Starsea Voyage - Visit a New Planet at minimum' ? byName.get('starsea voyage - visit a new planet') : null);
-                    return {id:old?.id || createId(),text,group,completed:old?.completed===true,isDefault:true};
+                const byName = new Map(oldTasks.filter(task => task && typeof task.text === 'string')
+                    .map(task => [task.text.trim().toLowerCase(), task]));
+                const next = [];
+                Object.entries(taskDefaults.groups).forEach(([group, taskNames]) => {
+                    taskNames.forEach(text => {
+                        const old = byName.get(text.toLowerCase());
+                        next.push({id:old?.id || createId(), text, group:group === 'customDefaults' ? 'custom' : group,
+                            completed:old?.completed === true, isDefault:true});
+                    });
                 });
-                // Carry forward any custom tasks and any user-added default tasks that were not part of the new template.
-                oldTasks.filter(t=>t && typeof t.text==='string' && !/redemption codes/i.test(t.text) && !TASK_BLUEPRINT.some(x=>x.text.toLowerCase()===t.text.trim().toLowerCase()))
-                    .forEach(t=>state.daily.push({id:t.id||createId(),text:t.text,group:t.group||'custom',completed:t.completed===true,isDefault:t.isDefault===true}));
-                const customDefaults = (taskDefaults.groups.customDefaults || []);
-                customDefaults.forEach(text=>{ if(!state.daily.some(t=>t.text.toLowerCase()===text.toLowerCase())) state.daily.push({id:createId(),text,group:'custom',completed:false,isDefault:true}); });
-                // If this is a fresh install, include all current defaults.
-                if (!parsed) state.daily = TASK_BLUEPRINT.map(({group,text})=>({id:createId(),text,group,completed:false,isDefault:true}));
+                // Keep only personal tasks from the old state; removed defaults stay removed.
+                oldTasks.filter(task => task && typeof task.text === 'string' && task.isDefault !== true &&
+                    !/redemption codes/i.test(task.text)).forEach(task => {
+                    if (!next.some(entry => entry.text.toLowerCase() === task.text.trim().toLowerCase())) {
+                        next.push({id:task.id || createId(), text:task.text, group:task.group || 'custom',
+                            completed:task.completed === true, isDefault:false});
+                    }
+                });
+                state.daily = next;
                 saveState();
             }
             function checkDailyReset() {
@@ -3878,12 +3836,44 @@
                 state.daily.push({id:createId(),text,group:'custom',completed:false,isDefault:false}); input.value='';saveState();renderDailyTasks();
             }
             function resetDaily() {
-                if(!confirm('Reset daily task progress? Weekend tasks and the redemption reminder will be kept.')) return;
-                state.daily.forEach(t=>{if(t.group!=='weekend'&&t.group!=='occasional')t.completed=false;});saveState();renderDailyTasks();
+                if (!confirm('Reset progress for ALL tasks, including weekend and custom tasks? Your task list and redemption reminder will not be deleted.')) return;
+                state.daily.forEach(task => { task.completed = false; });
+                saveState();
+                renderDailyTasks();
             }
             function editDailyDefaults() {
-                const current=TASK_BLUEPRINT.map(t=>`[${t.group}] ${t.text}`).join('\n');
-                alert('The built-in task groups are now structured to protect daily, weekend, and occasional progress. Add personal tasks with the Add Task field; they will appear under Custom Tasks. Existing custom tasks have been preserved.');
+                const groupNames = {
+                    immediate:'⚡ Do Immediately — Time-sensitive',
+                    high:'⭐ High Priority',
+                    medium:'🌿 Medium Priority',
+                    low:'☁️ Low Priority',
+                    weekend:'🗓️ Weekend Tasks',
+                    customDefaults:'✏️ Custom Default Tasks'
+                };
+                const edited = {};
+                for (const [group, label] of Object.entries(groupNames)) {
+                    const current = taskDefaults.groups[group] || [];
+                    const answer = prompt(`${label}\n\nEnter one task per line. Remove a line to remove that default task.`, current.join('\n'));
+                    if (answer === null) return;
+                    edited[group] = answer.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+                }
+                const oldByName = new Map(state.daily.map(task => [task.text.trim().toLowerCase(), task]));
+                const personalTasks = state.daily.filter(task => task.isDefault !== true);
+                taskDefaults.groups = edited;
+                taskDefaults.daily = Object.values(edited).flat();
+                state.daily = [];
+                Object.entries(edited).forEach(([group, names]) => names.forEach(text => {
+                    const old = oldByName.get(text.toLowerCase());
+                    state.daily.push({id:old?.id || createId(), text, group:group === 'customDefaults' ? 'custom' : group,
+                        completed:old?.completed === true, isDefault:true});
+                }));
+                personalTasks.forEach(task => {
+                    if (!state.daily.some(entry => entry.text.toLowerCase() === task.text.toLowerCase())) state.daily.push(task);
+                });
+                saveTaskDefaults();
+                saveState();
+                renderDailyTasks();
+                alert('Your default tasks have been updated, including Weekend Tasks. Existing personal tasks and matching task progress were preserved.');
             }
             function renderRedemptionReminder() {
                 const box=document.getElementById('redemption-reminder'); if(!box)return;
@@ -3954,15 +3944,35 @@
                         item.starPrices = {1:prices[0] ?? null,2:prices[1] ?? null,3:prices[2] ?? null};
                         const known = prices.filter(v => v != null);
                         // Do not replace a price the player has already entered.
-                        if (item.price == null) item.price = known.reduce((a,b)=>a+b,0) / known.length;
+                        if (item.price == null) item.price = Math.round(known.reduce((a,b)=>a+b,0) / known.length);
                         if (!item.notes || item.notes.startsWith('Catalog entry')) item.notes = 'Star prices sourced from Petit Planet Guide · Wiki fish table (15 Dec 2026). Calculator uses the average of known star prices.';
                     }
                     if (verifiedFishImages[item.name] && !item.image) item.image = verifiedFishImages[item.name];
+                });
+                ingredients.forEach(item => {
+                    if (item.price != null && Number.isFinite(Number(item.price))) item.price = Math.round(Number(item.price));
+                    if (item.starPrices && typeof item.starPrices === 'object') {
+                        [1,2,3].forEach(star => {
+                            if (item.starPrices[star] != null && Number.isFinite(Number(item.starPrices[star]))) {
+                                item.starPrices[star] = Math.round(Number(item.starPrices[star]));
+                            }
+                        });
+                    }
+                    if (!item.inventoryByStar || typeof item.inventoryByStar !== 'object') {
+                        item.inventoryByStar = {1:0,2:0,3:0};
+                    }
                 });
                 saveIngredients();
             }
             function loadCookingDishes(){
                 loadCookingDishesBase();
+                // The old Catch of the Day reference profit was based on a one-star-only estimate.
+                // Let the new rarity-and-all-star average calculate it instead.
+                cookingDishes.forEach(dish => {
+                    if (['catch of the day','catch of the day soup'].includes(String(dish.name || '').toLowerCase())) {
+                        dish.referenceProfit = null;
+                    }
+                });
                 const existing = new Map(cookingDishes.map(d => [d.name.trim().toLowerCase(), d]));
                 USER_SUPPLIED_RECIPE_NAMES.forEach(name => {
                     const key = name.trim().toLowerCase();
@@ -4021,7 +4031,7 @@
                     if(data.radiant||data.star3)done++;if(data.radiant)radiantCount++;
                 }));
                 const progress=document.getElementById('museum-progress');
-                if(progress)progress.textContent=`${done}/${total} 3-star-or-Radiant donations · ${radiantCount} Radiant donations recorded`;
+                if(progress){progress.classList.add('museum-progress-summary');progress.setAttribute('role','status');progress.textContent=`${done}/${total} 3-star-or-Radiant donations · ${radiantCount} Radiant donations recorded`;}
                 const selectedZone=zoneSelect?.value||'all';
                 const ingredientByName=new Map((ingredients||[]).map(item=>[item.name.toLowerCase(),item]));
                 Object.entries(zones).forEach(([zone,names])=>{
@@ -4047,7 +4057,7 @@
                             const mark=document.createElement('span');mark.className='museum-checkmark';mark.setAttribute('aria-hidden','true');
                             const text=document.createElement('span');text.textContent=`${star}★`;
                             label.append(cb,mark,text);
-                            cb.addEventListener('change',()=>{const d={...(museumProgress[e.key]||{})};d['star'+star]=cb.checked;if(star===3&&cb.checked)d.radiant=false;museumProgress[e.key]=d;saveMuseumProgress();renderMuseumTracker();});
+                            cb.addEventListener('change',()=>{const d={...(museumProgress[e.key]||{})};d['star'+star]=cb.checked;if(cb.checked){[1,2,3].forEach(other=>{if(other!==star)d['star'+other]=false;});d.radiant=false;}museumProgress[e.key]=d;saveMuseumProgress();renderMuseumTracker();});
                             controls.appendChild(label);
                         });
                         const radiantLabel=document.createElement('label');radiantLabel.className='museum-check-label radiant-check-label';
@@ -4055,7 +4065,7 @@
                         const radiantMark=document.createElement('span');radiantMark.className='museum-checkmark';radiantMark.setAttribute('aria-hidden','true');
                         const radiantText=document.createElement('span');radiantText.textContent='✨ Radiant';
                         radiantLabel.append(radiant,radiantMark,radiantText);
-                        radiant.addEventListener('change',()=>{const d={...(museumProgress[e.key]||{})};d.radiant=radiant.checked;if(radiant.checked)d.star3=false;museumProgress[e.key]=d;saveMuseumProgress();renderMuseumTracker();});
+                        radiant.addEventListener('change',()=>{const d={...(museumProgress[e.key]||{})};d.radiant=radiant.checked;if(radiant.checked){d.star1=false;d.star2=false;d.star3=false;}museumProgress[e.key]=d;saveMuseumProgress();renderMuseumTracker();});
                         controls.appendChild(radiantLabel);
                         const status=document.createElement('p');status.className='museum-status';status.textContent=e.data.radiant?'Radiant donation recorded':e.data.star3?'3-star donation recorded':'3-star / Radiant needed';
                         card.append(photo,title,controls,status);grid.appendChild(card);
@@ -4183,6 +4193,18 @@
                 .museum-specimen-image img,.museum-specimen-image .item-image{width:100%;height:100%;object-fit:contain!important;object-position:center center;}
                 .museum-specimen-image .item-image-placeholder{width:100%;height:100%;}
                 @media(hover:none){button:not(.nav-btn):hover:not(:disabled){filter:none;transform:none;box-shadow:none;}}
+                .weekend-tasks-card{border-color:rgba(120,160,210,.38);background:linear-gradient(145deg,rgba(95,125,175,.08),var(--card));}
+                .weekend-tasks-card:empty{display:none}
+                .weekend-tasks-card #weekend-list:empty{display:none}
+                .redemption-section-card{border:1px solid rgba(217,154,88,.55);background:linear-gradient(145deg,rgba(217,154,88,.08),var(--card));}
+                .redemption-section-card .redemption-reminder{margin:0;padding:2px;border:0;background:transparent;box-shadow:none;min-height:0}
+                .museum-progress-summary{display:flex;align-items:center;justify-content:center;min-height:58px;padding:14px 18px;border:1px solid rgba(255,140,90,.38);border-radius:12px;background:linear-gradient(120deg,rgba(255,140,90,.14),rgba(255,255,255,.035));color:var(--text);font-weight:800;letter-spacing:.2px;text-align:center;cursor:default;user-select:text;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+                .cooking-ingredient-breakdown{padding:6px 0 10px}
+                .cooking-breakdown-line{padding:4px 0;color:var(--dim);font-size:.9rem;border-bottom:1px dashed rgba(120,120,120,.18)}
+                .cooking-breakdown-line:last-child{border-bottom:0}
+                .dish-profit-line{color:var(--accent)}
+                #cooking-recipe-rows .cooking-ingredient-row{margin:10px 0}
+                .weekend-tasks-card .task-group{margin:0}
             `;document.head.appendChild(enhancementStyle);
             // Floating back-to-top control: appears after the visitor scrolls down.
             if(!document.getElementById('backToTopButton')){
@@ -4212,6 +4234,775 @@
             document.head.appendChild(backToTopStyle);
             loadMuseumProgress();
             document.addEventListener('DOMContentLoaded',()=>{renderMuseumTracker();renderRedemptionReminder();});
+
+            /* ==========================================================
+               PERSONAL WORKFLOW UPDATE — RECIPE, INVENTORY & TASK CARDS
+               ========================================================== */
+            const MYSTERIOUS_DISH_IMAGE = 'https://cdn.petitplanet.wiki/Mysterious_Dish_Icon.png';
+
+            function wholeCoins(value) {
+                const n = Number(value);
+                return Number.isFinite(n) ? Math.round(n) : null;
+            }
+
+            function getItemTotalQuantity(item) {
+                const byStar = item && item.inventoryByStar && typeof item.inventoryByStar === 'object'
+                    ? Object.values(item.inventoryByStar).reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0)
+                    : 0;
+                return Math.max(0, Number(item?.quantity) || 0) + byStar;
+            }
+
+            function getItemStarPrice(item, star) {
+                const value = item?.starPrices?.[star];
+                return value == null || value === '' ? null : wholeCoins(value);
+            }
+
+            function renderDailyTasks() {
+                const dailyList = document.getElementById('daily-list');
+                const weekendList = document.getElementById('weekend-list');
+                const counter = document.getElementById('daily-counter');
+                if (!dailyList) return;
+                dailyList.innerHTML = '';
+                if (weekendList) weekendList.innerHTML = '';
+
+                const renderGroup = (group, target) => {
+                    const tasks = state.daily.filter(task => (task.group || 'custom') === group);
+                    if (!tasks.length || !target) return;
+                    const section = document.createElement('section');
+                    section.className = 'task-group task-group-' + group;
+                    const done = tasks.filter(task => task.completed).length;
+                    const heading = document.createElement('h3');
+                    heading.textContent = `${TASK_LABELS[group] || '✏️ Custom Tasks'} — ${done}/${tasks.length}`;
+                    section.appendChild(heading);
+
+                    if (['immediate','high','medium','low'].includes(group)) {
+                        const note = document.createElement('p');
+                        note.className = 'task-reset-note';
+                        note.textContent = 'Tasks automatically reset at 3:00 AM PST.';
+                        section.appendChild(note);
+                    } else if (group === 'weekend') {
+                        const note = document.createElement('p');
+                        note.className = 'task-reset-note';
+                        note.textContent = 'Weekend tasks automatically reset Monday at 3:00 PM PST.';
+                        section.appendChild(note);
+                    }
+
+                    tasks.forEach(task => {
+                        const item = document.createElement('div');
+                        item.className = 'task-item' + (task.completed ? ' completed' : '');
+                        const checkboxLabel = document.createElement('label');
+                        checkboxLabel.className = 'task-checkbox';
+                        const checkbox = document.createElement('input');
+                        checkbox.type = 'checkbox';
+                        checkbox.checked = !!task.completed;
+                        checkbox.setAttribute('aria-label', 'Complete ' + task.text);
+                        const mark = document.createElement('span');
+                        mark.className = 'task-checkmark';
+                        mark.setAttribute('aria-hidden', 'true');
+                        checkboxLabel.append(checkbox, mark);
+                        checkbox.addEventListener('change', () => {
+                            task.completed = checkbox.checked;
+                            saveState();
+                            renderDailyTasks();
+                        });
+                        const label = document.createElement('span');
+                        label.className = 'task-label';
+                        label.textContent = task.text;
+                        label.addEventListener('click', () => {
+                            task.completed = !task.completed;
+                            saveState();
+                            renderDailyTasks();
+                        });
+                        const remove = document.createElement('button');
+                        remove.type = 'button';
+                        remove.className = 'danger task-remove';
+                        remove.textContent = '×';
+                        remove.title = 'Delete task';
+                        remove.setAttribute('aria-label', 'Delete task: ' + task.text);
+                        remove.addEventListener('click', () => {
+                            if (confirm(`Delete "${task.text}"?`)) {
+                                state.daily = state.daily.filter(entry => entry.id !== task.id);
+                                saveState();
+                                renderDailyTasks();
+                            }
+                        });
+                        item.append(checkboxLabel, label, remove);
+                        section.appendChild(item);
+                    });
+                    target.appendChild(section);
+                };
+
+                ['immediate','high','medium','low','custom'].forEach(group => renderGroup(group, dailyList));
+                renderGroup('weekend', weekendList);
+
+                const dailyTasks = state.daily.filter(task => task.group !== 'weekend');
+                const completedDaily = dailyTasks.filter(task => task.completed).length;
+                const weekendTasks = state.daily.filter(task => task.group === 'weekend');
+                const completedWeekend = weekendTasks.filter(task => task.completed).length;
+                if (counter) {
+                    counter.textContent = `${completedDaily}/${dailyTasks.length} daily tasks completed · ${completedWeekend}/${weekendTasks.length} weekend tasks`;
+                }
+                renderRedemptionReminder();
+            }
+
+            // Match each reference ingredient slot to the relevant Omnidex entries.
+            function recipeSlotMatchesIngredient(slotText, ingredient) {
+                const raw = String(slotText || '').replace(/\s*\[.*?\]\s*/g, '').toLowerCase().trim();
+                const name = String(ingredient?.name || '').toLowerCase();
+                const category = String(ingredient?.category || '').toLowerCase();
+                if (!raw) return true;
+                if (name === raw || name.includes(raw) || raw.includes(name)) return true;
+                const alternatives = raw.split(/\s*\/\s*/).map(value => value.trim()).filter(Boolean);
+                if (alternatives.length > 1 && alternatives.some(value => name.includes(value))) return true;
+
+                const isFruit = category === 'fruit' || /fruit/.test(name);
+                const isFlower = category === 'flower' || /flower/.test(name);
+                const isFish = category === 'fish';
+                const isSeafood = category === 'seafood' || isFish;
+                const isMushroom = category === 'mushroom';
+                const isGrain = /^(wheat|rice|grain|oat|barley)/.test(name);
+                const isVegetable = category === 'crop' && !isGrain &&
+                    !['pepper','garlic','dragonfruit','cactus','bamboo shoot'].includes(name) &&
+                    !['fruit','flower','mushroom'].includes(category);
+                const isCrab = /crab/.test(name);
+                const isShrimp = /shrimp|prawn/.test(name);
+                const isLobster = /lobster/.test(name);
+                const isShellfish = category === 'seafood' && !isFish;
+
+                if (raw.includes('produce') && raw.includes('meat')) {
+                    return isFruit || isFlower || isVegetable || isGrain || isMushroom || /meat/.test(name);
+                }
+                if (/fruit\s*\/\s*flower/.test(raw)) return isFruit || isFlower;
+                if (raw.includes('fruit')) return isFruit;
+                if (raw.includes('flower')) return isFlower;
+                if (raw.includes('mushroom')) return isMushroom;
+                if (raw.includes('vegetable')) return isVegetable;
+                if (raw.includes('grain')) return isGrain;
+                if (raw.includes('fish')) return isFish || (raw.includes('seafood') && isSeafood);
+                if (raw.includes('seafood')) return isSeafood;
+                if (raw.includes('shellfish')) return isShellfish || /clam|oyster|urchin|abalone|scallop/.test(name);
+                if (raw.includes('crab')) return isCrab;
+                if (raw.includes('shrimp') && raw.includes('lobster')) return isShrimp || isLobster;
+                if (raw.includes('shrimp')) return isShrimp;
+                if (raw.includes('lobster')) return isLobster;
+                if (raw.includes('milk')) return /milk/.test(name);
+                if (raw.includes('meat')) return /meat/.test(name);
+                if (raw.includes('egg')) return /egg/.test(name);
+                if (raw.includes('produce')) return isFruit || isFlower || isVegetable || isGrain || isMushroom;
+                return name === raw;
+            }
+
+            function parseRecipeSlots(meta) {
+                const raw = String(meta?.[0] || '');
+                if (!raw) return [];
+                return raw.split(/\s*\+\s*/).map(part => {
+                    const match = part.trim().match(/^(.*?)\s*[×x]\s*(\d+)$/i);
+                    return {
+                        text: (match ? match[1] : part).trim(),
+                        quantity: match ? Math.max(1, Math.min(8, Number(match[2]))) : 1
+                    };
+                }).filter(slot => slot.text);
+            }
+
+            function addCookingIngredientRow(data = {}, slotText = '') {
+                const container = document.getElementById('cooking-recipe-rows');
+                if (!container) return;
+                const row = document.createElement('div');
+                row.className = 'cooking-ingredient-row cooking-form';
+                row.dataset.slotText = slotText || data.slotText || '';
+
+                const select = document.createElement('select');
+                select.className = 'recipe-ingredient';
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = row.dataset.slotText
+                    ? `Choose ${row.dataset.slotText.replace(/\s*\[.*?\]/g,'')}…`
+                    : 'Select ingredient…';
+                select.appendChild(placeholder);
+
+                const available = ingredients.filter(item =>
+                    !row.dataset.slotText || recipeSlotMatchesIngredient(row.dataset.slotText, item)
+                ).sort((a,b) => a.name.localeCompare(b.name));
+                if (!available.length) {
+                    const none = document.createElement('option');
+                    none.value = '';
+                    none.disabled = true;
+                    none.textContent = 'No matching ingredients in Omnidex';
+                    select.appendChild(none);
+                } else {
+                    available.forEach(ingredient => {
+                        const option = document.createElement('option');
+                        option.value = String(ingredient.id);
+                        const unit = wholeCoins(ingredient.price);
+                        option.textContent = unit == null
+                            ? `${ingredient.name} — price unknown`
+                            : `${ingredient.name} — ${unit} 🪙`;
+                        select.appendChild(option);
+                    });
+                }
+                if (data.ingredientId != null) select.value = String(data.ingredientId);
+
+                const quantity = document.createElement('input');
+                quantity.type = 'number';
+                quantity.className = 'recipe-quantity';
+                quantity.min = '1';
+                quantity.step = '1';
+                quantity.placeholder = 'Quantity';
+                quantity.value = Math.max(1, Number(data.quantity) || 1);
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'secondary';
+                remove.textContent = 'Remove slot';
+                remove.addEventListener('click', () => {
+                    row.remove();
+                    calculateCookingProfit();
+                    checkCookingInventory();
+                });
+                select.addEventListener('change', () => {
+                    calculateCookingProfit();
+                    checkCookingInventory();
+                });
+                quantity.addEventListener('input', () => {
+                    calculateCookingProfit();
+                    checkCookingInventory();
+                });
+                row.append(select, quantity, remove);
+                container.appendChild(row);
+                calculateCookingProfit();
+                checkCookingInventory();
+            }
+
+            function loadCookingDish() {
+                const select = document.getElementById('cooking-dish-select');
+                if (!select) return;
+                selectedCookingDishId = select.value || null;
+                const dish = cookingDishes.find(item => item.id === selectedCookingDishId);
+                const price = document.getElementById('cooking-selling-price');
+                const rows = document.getElementById('cooking-recipe-rows');
+                if (!dish) {
+                    if (price) price.value = '';
+                    if (rows) rows.innerHTML = '';
+                    calculateCookingProfit();
+                    checkCookingInventory();
+                    return;
+                }
+                if (price) price.value = getDishSellingPrice(dish) == null ? '' : getDishSellingPrice(dish);
+                if (rows) {
+                    rows.innerHTML = '';
+                    const meta = dish.recipeMeta || RECIPE_REFERENCE[RECIPE_ALIASES[dish.name] || dish.name];
+                    const slots = parseRecipeSlots(meta);
+                    if (Array.isArray(dish.ingredients) && dish.ingredients.length) {
+                        dish.ingredients.forEach((entry,index) => {
+                            const selected = ingredients.find(item => String(item.id) === String(entry.ingredientId));
+                            addCookingIngredientRow(entry, slots[index]?.text || selected?.name || '');
+                        });
+                    } else {
+                        slots.forEach(slot => addCookingIngredientRow({quantity:slot.quantity}, slot.text));
+                    }
+                }
+                calculateCookingProfit();
+                checkCookingInventory();
+            }
+
+            function refreshCookingIngredientSelectors() {
+                document.querySelectorAll('#cooking-recipe-rows .cooking-ingredient-row').forEach(row => {
+                    const select = row.querySelector('.recipe-ingredient');
+                    if (!select) return;
+                    const previous = select.value;
+                    const slotText = row.dataset.slotText || '';
+                    select.innerHTML = '';
+                    const placeholder = document.createElement('option');
+                    placeholder.value = '';
+                    placeholder.textContent = slotText ? `Choose ${slotText}…` : 'Select ingredient…';
+                    select.appendChild(placeholder);
+                    ingredients.filter(item => !slotText || recipeSlotMatchesIngredient(slotText, item))
+                        .sort((a,b)=>a.name.localeCompare(b.name)).forEach(item => {
+                            const option = document.createElement('option');
+                            option.value = String(item.id);
+                            const price = wholeCoins(item.price);
+                            option.textContent = price == null ? `${item.name} — price unknown` : `${item.name} — ${price} 🪙`;
+                            select.appendChild(option);
+                        });
+                    if (ingredients.some(item => String(item.id) === previous && (!slotText || recipeSlotMatchesIngredient(slotText,item)))) {
+                        select.value = previous;
+                    }
+                });
+                calculateCookingProfit();
+                checkCookingInventory();
+            }
+
+            function calculateCookingProfit() {
+                const recipe = getCookingRecipe();
+                const sellingRaw = document.getElementById('cooking-selling-price')?.value ?? '';
+                const sellingPrice = sellingRaw === '' ? null : wholeCoins(sellingRaw);
+                let ingredientValue = 0;
+                const unknown = [];
+                const breakdown = document.getElementById('cooking-ingredient-breakdown');
+                if (breakdown) breakdown.innerHTML = '';
+                recipe.forEach(requirement => {
+                    const ingredient = ingredients.find(item => String(item.id) === String(requirement.ingredientId));
+                    if (!ingredient) { unknown.push('Missing ingredient'); return; }
+                    const unitPrice = wholeCoins(ingredient.price);
+                    if (unitPrice == null) { unknown.push(ingredient.name); return; }
+                    const subtotal = unitPrice * requirement.quantity;
+                    ingredientValue += subtotal;
+                    if (breakdown) {
+                        const line = document.createElement('div');
+                        line.className = 'cooking-breakdown-line';
+                        line.textContent = `${ingredient.name} ×${requirement.quantity}: ${unitPrice} × ${requirement.quantity} = ${subtotal} 🪙`;
+                        breakdown.appendChild(line);
+                    }
+                });
+
+                const ingredientDisplay = document.getElementById('cooking-ingredient-value');
+                const sellingDisplay = document.getElementById('cooking-total-selling');
+                const breakEvenDisplay = document.getElementById('cooking-break-even');
+                const profitDisplay = document.getElementById('cooking-profit-result');
+                const statusDisplay = document.getElementById('cooking-result-status');
+                const outcomeLabel = document.getElementById('cooking-outcome-label');
+                if (ingredientDisplay) ingredientDisplay.textContent = unknown.length
+                    ? `${ingredientValue} 🪙 + unknown`
+                    : `${ingredientValue} 🪙`;
+                if (sellingDisplay) sellingDisplay.textContent = sellingPrice == null ? 'Unknown' : `${sellingPrice} 🪙`;
+                if (breakEvenDisplay) breakEvenDisplay.textContent = unknown.length ? 'Incomplete data' : `${ingredientValue} 🪙`;
+
+                if (!recipe.length || unknown.length || sellingPrice == null) {
+                    if (profitDisplay) { profitDisplay.textContent = !recipe.length ? 'Awaiting recipe' : unknown.length ? 'Incomplete data' : 'Awaiting price'; profitDisplay.className = ''; }
+                    if (outcomeLabel) outcomeLabel.textContent = 'Profit From Cooking / Loss From Cooking';
+                    if (statusDisplay) statusDisplay.textContent = !recipe.length
+                        ? 'Choose a dish and its recipe ingredients.'
+                        : unknown.length ? `Add selling prices in Omnidex for: ${[...new Set(unknown)].join(', ')}.`
+                        : 'Add the dish selling price in the Dish Encyclopedia to calculate the result.';
+                    return;
+                }
+
+                const profit = sellingPrice - ingredientValue;
+                if (outcomeLabel) outcomeLabel.textContent = profit > 0 ? 'Profit From Cooking' : profit < 0 ? 'Loss From Cooking' : 'Break-Even';
+                if (profitDisplay) {
+                    profitDisplay.textContent = `${profit > 0 ? '+' : ''}${profit} 🪙`;
+                    profitDisplay.className = profit > 0 ? 'success' : profit < 0 ? 'loss' : 'neutral';
+                }
+                if (statusDisplay) {
+                    statusDisplay.textContent = profit === 0
+                        ? 'Although the dish breaks even, cooking can still be worthwhile: Recipe Proficiency adds +10% at Proficient, +15% at Mastered, and +20% at Perfect. Cooking also gives you a chance to produce a gold-tier feast worth 200 Dough regardless of ingredient cost, and helps advance your Cooking Level.'
+                        : profit > 0
+                            ? '🎉 Cooking earns more than selling these ingredients separately, before any proficiency or gold-feast bonuses.'
+                            : 'The ingredient selling value is higher than the dish selling price. Selling the ingredients separately earns more coins before cooking bonuses.';
+                }
+            }
+
+            function checkCookingInventory() {
+                const container = document.getElementById('cooking-inventory-result');
+                if (!container) return;
+                const recipe = getCookingRecipe();
+                container.innerHTML = '';
+                if (!recipe.length) {
+                    container.textContent = 'Choose a dish to check the ingredients it requires.';
+                    return;
+                }
+                let possibleBatches = Infinity;
+                const missing = [];
+                recipe.forEach(requirement => {
+                    const item = ingredients.find(entry => String(entry.id) === String(requirement.ingredientId));
+                    const line = document.createElement('p');
+                    if (!item) {
+                        line.textContent = '✗ Ingredient not found';
+                        missing.push('Missing ingredient');
+                        possibleBatches = 0;
+                    } else {
+                        const owned = getItemTotalQuantity(item);
+                        const possible = Math.floor(owned / requirement.quantity);
+                        possibleBatches = Math.min(possibleBatches, possible);
+                        line.textContent = `${owned >= requirement.quantity ? '✓' : '✗'} ${item.name}: ${requirement.quantity} required / ${owned} available`;
+                        if (owned < requirement.quantity) missing.push(item.name);
+                    }
+                    line.className = !item || getItemTotalQuantity(item) < requirement.quantity
+                        ? 'cooking-inventory-warning' : 'cooking-inventory-success';
+                    container.appendChild(line);
+                });
+                const summary = document.createElement('strong');
+                summary.textContent = missing.length
+                    ? `⚠ Missing ingredients. You can currently make ${Math.max(0,possibleBatches)} batch(es).`
+                    : `✓ You have enough ingredients for ${possibleBatches} batch(es).`;
+                container.appendChild(summary);
+            }
+
+            function dishCanCook(dish) {
+                const recipe = Array.isArray(dish.ingredients) ? dish.ingredients : [];
+                if (!recipe.length) {
+                    const meta = dish.recipeMeta || RECIPE_REFERENCE[RECIPE_ALIASES[dish.name] || dish.name];
+                    const slots = parseRecipeSlots(meta);
+                    if (!slots.length) return false;
+                    const stock = ingredients.map(item => ({item, quantity:getItemTotalQuantity(item)}));
+                    for (const slot of slots) {
+                        let needed = slot.quantity;
+                        for (const entry of stock) {
+                            if (needed <= 0) break;
+                            if (entry.quantity > 0 && recipeSlotMatchesIngredient(slot.text, entry.item)) {
+                                const used = Math.min(entry.quantity, needed);
+                                entry.quantity -= used;
+                                needed -= used;
+                            }
+                        }
+                        if (needed > 0) return false;
+                    }
+                    return true;
+                }
+                const stock = ingredients.map(item => ({item, quantity:getItemTotalQuantity(item)}));
+                for (const req of recipe) {
+                    const item = ingredients.find(entry => String(entry.id) === String(req.ingredientId));
+                    if (!item) return false;
+                    const stockItem = stock.find(entry => entry.item.id === item.id);
+                    if (!stockItem || stockItem.quantity < req.quantity) return false;
+                    stockItem.quantity -= req.quantity;
+                }
+                return true;
+            }
+
+            function getDishSellingPrice(dish) {
+                const key = String(dish.name || '').toLowerCase();
+                if (key === 'catch of the day' || key === 'catch of the day soup') {
+                    return dish.sellingPrice == null ? 28 : wholeCoins(dish.sellingPrice);
+                }
+                return dish.sellingPrice == null ? null : wholeCoins(dish.sellingPrice);
+            }
+
+            function getDishIngredientCostEstimate(dish) {
+                const meta = dish.recipeMeta || RECIPE_REFERENCE[RECIPE_ALIASES[dish.name] || dish.name];
+                const slots = meta ? parseRecipeSlots(meta) : [];
+                let total = 0;
+
+                if (slots.length) {
+                    for (const slot of slots) {
+                        const explicitRarity = slot.text.match(/\[(Common|Rare|Stellar)\]/i)?.[1];
+                        const candidates = ingredients.filter(item => recipeSlotMatchesIngredient(slot.text, item));
+                        const hasCreatureCandidates = candidates.some(item => ['fish','seafood'].includes(String(item.category || '').toLowerCase()));
+                        const requiredRarity = explicitRarity
+                            ? explicitRarity[0].toUpperCase() + explicitRarity.slice(1).toLowerCase()
+                            : (hasCreatureCandidates ? 'Common' : null);
+                        const eligible = candidates.filter(item => !requiredRarity || item.rarity === requiredRarity);
+                        const prices = [];
+                        eligible.forEach(item => {
+                            const starValues = [1,2,3].map(star => getItemStarPrice(item, star)).filter(value => value != null);
+                            if (starValues.length) prices.push(...starValues);
+                            else if (item.price != null && Number.isFinite(Number(item.price))) prices.push(wholeCoins(item.price));
+                        });
+                        if (!prices.length) return null;
+                        const average = prices.reduce((sum, value) => sum + value, 0) / prices.length;
+                        total += average * slot.quantity;
+                    }
+                    return wholeCoins(total);
+                }
+
+                // For a custom dish without reference slots, use its saved ingredient choices.
+                if (Array.isArray(dish.ingredients) && dish.ingredients.length) {
+                    for (const req of dish.ingredients) {
+                        const item = ingredients.find(entry => String(entry.id) === String(req.ingredientId));
+                        if (!item) return null;
+                        const starValues = [1,2,3].map(star => getItemStarPrice(item, star)).filter(value => value != null);
+                        const unitCost = starValues.length
+                            ? starValues.reduce((sum, value) => sum + value, 0) / starValues.length
+                            : (item.price == null ? null : Number(item.price));
+                        if (unitCost == null || !Number.isFinite(unitCost)) return null;
+                        total += unitCost * Math.max(1, Number(req.quantity) || 1);
+                    }
+                    return wholeCoins(total);
+                }
+                return null;
+            }
+
+            function getDishProfitEstimate(dish) {
+                const sellingPrice = getDishSellingPrice(dish);
+                if (sellingPrice == null) return null;
+                const ingredientCost = getDishIngredientCostEstimate(dish);
+                if (ingredientCost == null) return null;
+                return wholeCoins(sellingPrice - ingredientCost);
+            }
+            function createDishImage(name) {
+                const frame = document.createElement('div');
+                frame.className = 'dish-image-frame';
+                const img = document.createElement('img');
+                img.src = catalogImageUrl(name, 'recipe');
+                img.alt = name;
+                img.loading = 'lazy';
+                img.onerror = () => {
+                    if (img.dataset.fallbackUsed === 'yes') {
+                        frame.innerHTML = '<span aria-label="Mysterious Dish artwork unavailable">🍲</span>';
+                        return;
+                    }
+                    img.dataset.fallbackUsed = 'yes';
+                    img.src = MYSTERIOUS_DISH_IMAGE;
+                    img.alt = 'Mysterious Dish';
+                };
+                frame.appendChild(img);
+                return frame;
+            }
+
+            function renderDishEncyclopedia() {
+                const container = document.getElementById('dish-encyclopedia-list');
+                if (!container) return;
+                const search = (document.getElementById('dish-search')?.value || '').trim().toLowerCase();
+                const filter = document.getElementById('dish-filter')?.value || 'all';
+                const filtered = cookingDishes.filter(dish => {
+                    if (!String(dish.name || '').toLowerCase().includes(search)) return false;
+                    const profit = getDishProfitEstimate(dish);
+                    if (filter === 'discovered') return !!dish.discovered;
+                    if (filter === 'undiscovered') return !dish.discovered;
+                    if (filter === 'can-cook') return dishCanCook(dish);
+                    if (filter === 'profitable') return profit != null && profit >= 0;
+                    return true;
+                });
+                container.innerHTML = '';
+                const counter = document.getElementById('dish-counter');
+                if (counter) counter.textContent = `${filtered.length} / ${cookingDishes.length} Dishes`;
+                if (!filtered.length) { container.textContent = 'No dishes found.'; return; }
+
+                filtered.forEach(dish => {
+                    const card = document.createElement('article');
+                    card.className = 'cooking-dish-card';
+                    const heading = document.createElement('h3');
+                    heading.textContent = dish.name;
+                    const price = document.createElement('p');
+                    price.className = 'dish-price-line';
+                    const dishSalePrice = getDishSellingPrice(dish);
+                    price.textContent = dishSalePrice == null ? '' : `Sells for: ${dishSalePrice} 🪙`;
+                    const profitValue = getDishProfitEstimate(dish);
+                    const profit = document.createElement('p');
+                    profit.className = 'dish-price-line dish-profit-line';
+                    if (profitValue != null) {
+                        profit.textContent = `Estimated profit: ${profitValue > 0 ? '+' : ''}${profitValue} 🪙`;
+                    } else if (dish.referenceProfit != null) {
+                        profit.textContent = `Reference profit (not recalculated): ${wholeCoins(dish.referenceProfit)} 🪙`;
+                    } else if (dishSalePrice != null) {
+                        profit.textContent = 'Estimated profit: add ingredient prices to calculate';
+                    } else {
+                        profit.textContent = '';
+                    }
+
+                    const recipeInfo = document.createElement('div');
+                    recipeInfo.className = 'dish-recipe-details';
+                    const meta = dish.recipeMeta || RECIPE_REFERENCE[RECIPE_ALIASES[dish.name] || dish.name];
+                    if (meta) {
+                        const appliance = document.createElement('p');
+                        appliance.className = 'dish-detail-line dish-appliance';
+                        appliance.innerHTML = '<span class="dish-detail-label">Appliance:</span> <strong class="dish-detail-value"></strong>';
+                        appliance.querySelector('.dish-detail-value').textContent = meta[1] || '—';
+                        recipeInfo.appendChild(appliance);
+
+                        const headingIngredients = document.createElement('p');
+                        headingIngredients.className = 'dish-ingredients-heading';
+                        headingIngredients.textContent = 'Ingredients:';
+                        recipeInfo.appendChild(headingIngredients);
+
+                        const saved = Array.isArray(dish.ingredients) ? dish.ingredients : [];
+                        const chosen = saved.map(req => {
+                            const item = ingredients.find(entry => String(entry.id) === String(req.ingredientId));
+                            return item ? {name:item.name, quantity:Math.max(1,Number(req.quantity)||1)} : null;
+                        }).filter(Boolean);
+                        const ingredientSlots = chosen.length ? chosen.flatMap(entry => Array.from({length:entry.quantity},()=>entry.name)) :
+                            parseRecipeSlots(meta).flatMap(slot => Array.from({length:slot.quantity},()=>slot.text.replace(/\s*\[.*?\]/g,'')));
+                        ingredientSlots.forEach(text => {
+                            const line = document.createElement('p');
+                            line.className = 'dish-ingredient-line';
+                            line.textContent = text;
+                            recipeInfo.appendChild(line);
+                        });
+                        if (meta[5] != null) {
+                            const strength = document.createElement('p');
+                            strength.className = 'dish-detail-line';
+                            strength.innerHTML = '<span class="dish-detail-label">Strength:</span> <strong class="dish-detail-value"></strong>';
+                            strength.querySelector('.dish-detail-value').textContent = `+${meta[5]} Strength`;
+                            recipeInfo.appendChild(strength);
+                        }
+                        if (meta[6] && meta[6] !== '—') {
+                            const buff = document.createElement('p');
+                            buff.className = 'dish-detail-line';
+                            buff.innerHTML = '<span class="dish-detail-label">Buff:</span> <strong class="dish-detail-value"></strong>';
+                            buff.querySelector('.dish-detail-value').textContent = meta[6];
+                            recipeInfo.appendChild(buff);
+                        }
+                    }
+
+                    const status = document.createElement('span');
+                    status.className = 'ingredient-status dish-status';
+                    status.textContent = dish.discovered ? 'Discovered' : 'Undiscovered';
+                    const edit = document.createElement('button');
+                    edit.type = 'button';
+                    edit.className = 'secondary';
+                    edit.textContent = 'Edit';
+                    edit.addEventListener('click', () => editCookingDish(dish.id));
+                    const toggle = document.createElement('button');
+                    toggle.type = 'button';
+                    toggle.className = 'secondary';
+                    toggle.textContent = dish.discovered ? 'Mark Undiscovered' : 'Mark Discovered';
+                    toggle.addEventListener('click', () => {
+                        dish.discovered = !dish.discovered;
+                        saveCookingDishes();
+                        renderAllCookingDisplays();
+                    });
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'danger';
+                    remove.textContent = 'Delete';
+                    remove.addEventListener('click', () => deleteCookingDish(dish.id));
+                    card.append(createDishImage(dish.name), heading, price, profit, recipeInfo, status, edit, toggle, remove);
+                    container.appendChild(card);
+                });
+            }
+
+            function renderInventorySelector() {
+                const select = document.getElementById('inventory-ingredient');
+                if (!select) return;
+                const previous = select.value;
+                select.innerHTML = '';
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = 'Select an item...';
+                select.appendChild(placeholder);
+                ingredients.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(item => {
+                    const starPrices = item.starPrices || {};
+                    const hasStars = ['fish','seafood'].includes(String(item.category || '').toLowerCase()) ||
+                        [1,2,3].some(star => starPrices[star] != null) || !!item.starTier;
+                    const discoveryTag = item.discovered ? '' : ' · Undiscovered';
+                    if (hasStars) {
+                        [1,2,3].forEach(star => {
+                            const option = document.createElement('option');
+                            option.value = `${item.id}::${star}`;
+                            const price = getItemStarPrice(item, star);
+                            option.textContent = price == null
+                                ? `${item.name} — ${star}★ (price unknown)${discoveryTag}`
+                                : `${item.name} — ${star}★ · ${price} 🪙${discoveryTag}`;
+                            select.appendChild(option);
+                        });
+                        if (Number(item.quantity) > 0) {
+                            const option = document.createElement('option');
+                            option.value = `${item.id}::base`;
+                            option.textContent = `${item.name} — Unspecified star${discoveryTag}`;
+                            select.appendChild(option);
+                        }
+                    } else {
+                        const option = document.createElement('option');
+                        option.value = `${item.id}::base`;
+                        option.textContent = item.price == null
+                            ? `${item.name} — Price unknown`
+                            : `${item.name} — ${wholeCoins(item.price)} 🪙${discoveryTag}`;
+                        select.appendChild(option);
+                    }
+                });
+                if ([...select.options].some(option => option.value === previous)) select.value = previous;
+            }
+
+            function addInventory() {
+                const select = document.getElementById('inventory-ingredient');
+                const quantityInput = document.getElementById('inventory-quantity');
+                const raw = select?.value || '';
+                const quantity = Number(quantityInput?.value);
+                if (!raw) { alert('Please select an item.'); return; }
+                if (!Number.isSafeInteger(quantity) || quantity < 1) { alert('Please enter a valid whole quantity.'); return; }
+                const [id, star = 'base'] = raw.split('::');
+                const item = ingredients.find(entry => String(entry.id) === String(id));
+                if (!item) { alert('Item not found.'); return; }
+                if (star === 'base') {
+                    item.quantity = Math.max(0,Number(item.quantity)||0) + quantity;
+                } else {
+                    item.inventoryByStar = item.inventoryByStar || {1:0,2:0,3:0};
+                    item.inventoryByStar[star] = Math.max(0,Number(item.inventoryByStar[star])||0) + quantity;
+                }
+                saveIngredients();
+                quantityInput.value = 1;
+                renderAllIngredients();
+                renderAllCookingDisplays();
+                alert(`Added ${quantity} ${item.name}${star === 'base' ? '' : ` (${star}★)`} to inventory!`);
+            }
+
+            function renderInventory() {
+                const grid = document.getElementById('inventory-list');
+                if (!grid) return;
+                const search = (document.getElementById('inventory-search')?.value || '').toLowerCase().trim();
+                const category = document.getElementById('inventory-filter')?.value || 'all';
+                const owned = ingredients.filter(item => getItemTotalQuantity(item) > 0 &&
+                    item.name.toLowerCase().includes(search) && (category === 'all' || item.category === category))
+                    .sort((a,b)=>a.name.localeCompare(b.name));
+                grid.innerHTML = '';
+                const totalQuantity = owned.reduce((sum,item)=>sum+getItemTotalQuantity(item),0);
+                const totalValue = owned.reduce((sum,item)=>{
+                    const byStar = item.inventoryByStar || {};
+                    let value = Number(item.quantity||0) * (wholeCoins(item.price) ?? 0);
+                    [1,2,3].forEach(star=>{value += Math.max(0,Number(byStar[star])||0) * (getItemStarPrice(item,star) ?? wholeCoins(item.price) ?? 0);});
+                    return sum+value;
+                },0);
+                const countEl = document.getElementById('inventory-counter');
+                const quantityEl = document.getElementById('inventory-total-quantity');
+                const valueEl = document.getElementById('inventory-total-value');
+                if (countEl) countEl.textContent = owned.length;
+                if (quantityEl) quantityEl.textContent = totalQuantity;
+                if (valueEl) valueEl.textContent = `${Math.round(totalValue).toLocaleString()} 🪙`;
+                if (!owned.length) { grid.textContent = 'No inventory items found.'; return; }
+
+                owned.forEach(item => {
+                    const card = document.createElement('article');
+                    card.className = 'ingredient-card';
+                    card.append(createIngredientImage(item));
+                    const title = document.createElement('h3');
+                    title.textContent = item.name;
+                    card.appendChild(title);
+                    const byStar = item.inventoryByStar || {};
+                    if (Number(item.quantity) > 0) {
+                        const line = document.createElement('p');
+                        line.textContent = `Unspecified star: ${Number(item.quantity)} owned`;
+                        card.appendChild(line);
+                    }
+                    [1,2,3].forEach(star => {
+                        const quantity = Math.max(0,Number(byStar[star])||0);
+                        if (!quantity) return;
+                        const line = document.createElement('p');
+                        const price = getItemStarPrice(item,star);
+                        line.textContent = `${star}★: ${quantity} owned · ${price == null ? 'price unknown' : `${price} 🪙 each`}`;
+                        card.appendChild(line);
+                    });
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'secondary';
+                    remove.textContent = 'Clear item quantity';
+                    remove.addEventListener('click',()=>{
+                        if(!confirm(`Clear all ${item.name} inventory quantities?`))return;
+                        item.quantity=0;item.inventoryByStar={1:0,2:0,3:0};
+                        saveIngredients();renderAllIngredients();renderAllCookingDisplays();
+                    });
+                    card.appendChild(remove);
+                    grid.appendChild(card);
+                });
+            }
+
+            function addIngredient(event) {
+                if (event) event.preventDefault();
+                const value = id => document.getElementById(id)?.value?.trim() || '';
+                const name = value('new-ingredient-name');
+                const category = value('new-ingredient-category') || 'other';
+                const image = value('new-ingredient-image');
+                const rarity = value('new-ingredient-rarity');
+                const notes = value('new-ingredient-notes');
+                const discovered = value('new-ingredient-status') === 'discovered';
+                const star = value('new-ingredient-star');
+                const priceRaw = value('new-ingredient-price');
+                const price = priceRaw === '' ? null : wholeCoins(priceRaw);
+                if (!name) { alert('Please enter an item name.'); return; }
+                if (ingredients.some(item=>item.name.toLowerCase()===name.toLowerCase())) { alert('This item already exists.'); return; }
+                if (price != null && price < 0) { alert('Please enter a valid whole-number selling price.'); return; }
+                const starPrices = {1:null,2:null,3:null};
+                if (star && price != null) starPrices[star] = price;
+                ingredients.push({
+                    id:createId(),name,image,category,price,discovered,quantity:0,inventoryByStar:{1:0,2:0,3:0},
+                    rarity:['Common','Rare','Stellar'].includes(rarity)?rarity:'',
+                    starTier:star || '',starPrices,notes
+                });
+                saveIngredients();
+                event?.target?.reset();
+                renderAllIngredients();
+                renderAllCookingDisplays();
+                alert(`${name} was added successfully!`);
+            }
         </script>
     </body>
 </html>
