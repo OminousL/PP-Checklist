@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>RUDEMANGO’S PETIT PLANET COMPANION</title>
+        <title>PP Companion</title>
         <link rel="icon" type="image/png" href="https://cdn1.epicgames.com/spt-assets/ae150f8b84cc44e392fa96dcbf498a3d/petit-planet-logo-1l4zk.png">
         <style>
             :root {
@@ -876,21 +876,25 @@
                  DAILY TASKS
             ========================================== -->
             <section id="daily" class="section active">
+                <div class="card section-card redemption-section-card">
+                    <div class="redemption-reminder" id="redemption-reminder"></div>
+                </div>
                 <div class="card daily-tasks-card">
                     <h2>📅 Daily Tasks</h2>
                     <!-- <p class="subtitle">Daily tasks automatically reset at 3:00 AM PST.</p> -->
                     <p class="counter" id="daily-counter">0/0 completed</p>
-                    <input id="daily-search" type="search" placeholder="Search all tasks (daily, weekend, and custom sections)..." aria-label="Search all tasks" oninput="renderDailyTasks()">
+                    <input id="daily-search" type="search" placeholder="Search all tasks" aria-label="Search all tasks" oninput="renderDailyTasks()">
+                    <hr>
                     <div id="daily-list"></div>
                 </div>
-                <div class="card section-card weekend-tasks-card">
+                <div class="card section-card weekend-tasks-card" style="margin-top:12px">
                     <div id="weekend-list"></div>
                 </div>
                 <div class="card section-card add-task-card">
                     <h2>➕ Add Task</h2>
-                    <div class="flex" style="margin-top:12px">
-                        <input id="daily-input" placeholder="Enter a task..." aria-label="New task">
-                        <select id="daily-task-group" aria-label="Choose task section">
+                    <div class="flex" style="padding-top:8px; border-bottom: 1px solid rgba(120, 120, 120, .2);">
+                        <input id="daily-input" placeholder="Enter a task..." aria-label="New task" style="margin: 5px 0 20px;">
+                        <select id="daily-task-group" aria-label="Choose task section" style="margin: 5px 0 20px;">
                             <option value="immediate">⚡ Immediately</option>
                             <option value="high">⭐ High Priority</option>
                             <option value="medium">🌿 Medium Priority</option>
@@ -898,15 +902,13 @@
                             <option value="weekend">🗓️ Weekend</option>
                             <option value="__new__">＋ Create a new section...</option>
                         </select>
-                        <button class="primary" onclick="addDailyTask()">Add Task</button>
+                        <button class="primary" onclick="addDailyTask()" style="margin: 5px 0 20px;">Add Task</button>
                     </div>
-                    <div class="daily-task-actions">
+                    <hr>
+                    <div class="daily-task-actions" style="border: none; margin: 8px 0 0;">
                         <button class="secondary" onclick="resetDaily()">Reset Progress</button>
                         <button class="secondary" onclick="editDailyDefaults()">Edit Default Tasks</button>
                     </div>
-                </div>
-                <div class="card section-card redemption-section-card">
-                    <div class="redemption-reminder" id="redemption-reminder"></div>
                 </div>
             </section>
 
