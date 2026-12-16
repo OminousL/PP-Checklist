@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>PETIT PLANET COMPANION</title>
+        <title>RUDEMANGO’S PETIT PLANET COMPANION</title>
         <link rel="icon" type="image/png" href="https://cdn1.epicgames.com/spt-assets/ae150f8b84cc44e392fa96dcbf498a3d/petit-planet-logo-1l4zk.png">
         <style>
             :root {
@@ -1138,17 +1138,14 @@
                         to make ONE dish.
                     </p>
                     <div id="cooking-recipe-rows"></div>
-                    <!-- Recipe rows are loaded from the selected dish reference.
+                    <!-- Recipe rows are loaded from the selected dish reference. -->
                     <button class="secondary"
                             type="button"
-                            onclick="addCookingIngredientRow()">
+                            onclick="addCookingIngredientRow({}, '')">
                         + Add Ingredient
                     </button>
-                    <button class="primary"
-                            type="button"
-                            onclick="saveCookingDish()">
-                        Save Recipe
-                    </button>
+                    <!-- Recipe saving remains inactive while recipes are loaded from the reference catalog.
+                    <button class="primary" type="button" onclick="saveCookingDish()">Save Recipe</button>
                     -->
                 </div>
                 <div class="card">
@@ -1273,12 +1270,11 @@
             <section id="museum" class="section">
                 <div class="card">
                     <h2>🏛️ Omni-Gallery Tracker</h2>
-                    <!-- <p class="subtitle">Track each displayed specimen in the exact museum order you supplied. A Radiant donation counts as completing the 3-star goal, but remains separately recorded.</p> -->
+                    <p id="museum-progress" class="counter museum-progress-summary"></p>
                     <div class="museum-switch" role="tablist" aria-label="Museum collection">
                         <button type="button" class="secondary active" id="museum-insectorium-tab" onclick="setMuseumTab('Insectorium',this)">🦋 Insectorium</button>
                         <button type="button" class="secondary" id="museum-aquarium-tab" onclick="setMuseumTab('Aquarium',this)">🐟 Aquarium</button>
                     </div>
-                    <div id="museum-progress" class="collection-progress"></div>
                     <div class="flex museum-filters">
                         <input id="museum-search" type="search" placeholder="Search displayed creatures..." oninput="renderMuseumTracker()">
                         <select id="museum-zone-select" aria-label="Choose a museum zone" onchange="renderMuseumTracker()"><option value="all">All Zones</option></select>
@@ -3627,16 +3623,13 @@
                     "Collect Shooting Star (1)", 
                     "Collect Shooting Star (2)", 
                     "Collect Shooting Star (3)", 
-                    "Starsea Voyage - Visit 1 New Planet", 
                     "Answer Mors Trivia Question", 
                     "Chat with Yunguo", 
                     "Give Yunguo a gift", 
                     "Send Msafiri on an Expedition", 
                     "Chat with Msafiri", 
                     "Give Msafiri a gift", 
-                    "Play Lucky Lodes with Rebella (1)", 
-                    "Play Lucky Lodes with Rebella (2)", 
-                    "Play Lucky Lodes with Rebella (3)", 
+                    "Play Lucky Lodes with Rebella", 
                     "Chat with Rebella", 
                     "Give Rebella a gift", 
                     "Chat with Heyu", 
@@ -3646,14 +3639,12 @@
                     "Give Dorjelang a gift", 
                     "Complete Memo Tasks / Neighbor Requests", 
                     "Cooking - Max Daily Limit", 
+                    "Starsea Voyage - Visit 1 New Planet", 
                     "Catch Golden Fish - River", 
                     "Catch Golden Fish - Sea", 
                     "Find and Break All Rocks",
                     "Collect Tree Inspo Card (1)", 
                     "Collect Tree Inspo Card (2)", 
-                    "Collect Tree Inspo Card (3)", 
-                    "Water Plants - Max 10 Pairs (Crossbreeding)", 
-                    "Manage Farm and Crops", 
                     "Buy Hexia Inspo Gift Box I",
                     "Buy Hexia Inspo Gift Box II",
                     "Buy Hexia Inspo Gift Box III",
@@ -3664,6 +3655,8 @@
                     "Galactic Bazaar - Daily Quest (1)", 
                     "Galactic Bazaar - Daily Quest (2)", 
                     "Galactic Bazaar - Earn 80 Daily Jellies", 
+                    "Water Plants - Max 10 Pairs (Crossbreeding)", 
+                    "Manage Farm and Crops", 
                     "Sell Crops at Greenmarket"
                 ], 
                 "medium": [
@@ -3688,7 +3681,7 @@
                     "Post on MiniCorner"
                 ], 
                 "weekend": [
-                    "Starsea Voyage - Use Saved Star Anchors", 
+                    "Starsea Voyage - Use Saved Star Anchors (Max 10)", 
                     "Invite Neighbor for Saturday Meal", 
                     "Invite Neighbor for Sunday Meal", 
                     "Read Star Notes"
@@ -4034,7 +4027,7 @@
                     if(data.radiant||data.star3)done++;if(data.radiant)radiantCount++;
                 }));
                 const progress=document.getElementById('museum-progress');
-                if(progress){progress.classList.add('museum-progress-summary');progress.setAttribute('role','status');progress.textContent=`${done}/${total} 3-star-or-Radiant donations · ${radiantCount} Radiant donations recorded`;}
+                if(progress){progress.classList.add('counter','museum-progress-summary');progress.setAttribute('role','status');progress.textContent=`${done}/${total} 3-star-or-Radiant donations · ${radiantCount} Radiant donations recorded`;}
                 const selectedZone=zoneSelect?.value||'all';
                 const ingredientByName=new Map((ingredients||[]).map(item=>[item.name.toLowerCase(),item]));
                 Object.entries(zones).forEach(([zone,names])=>{
@@ -4201,7 +4194,7 @@
                 .weekend-tasks-card #weekend-list:empty{display:none}
                 .redemption-section-card{border:1px solid rgba(217,154,88,.55);background:linear-gradient(145deg,rgba(217,154,88,.08),var(--card));}
                 .redemption-section-card .redemption-reminder{margin:0;padding:2px;border:0;background:transparent;box-shadow:none;min-height:0}
-                .museum-progress-summary{display:flex;align-items:center;justify-content:center;min-height:58px;padding:14px 18px;border:1px solid rgba(255,140,90,.38);border-radius:12px;background:linear-gradient(120deg,rgba(255,140,90,.14),rgba(255,255,255,.035));color:var(--text);font-weight:800;letter-spacing:.2px;text-align:center;cursor:default;user-select:text;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+                .museum-progress-summary{display:block;margin:4px 0 14px;padding:0;border:0;border-radius:0;background:transparent;color:var(--dim);font-weight:600;letter-spacing:0;text-align:left;cursor:default;user-select:text;box-shadow:none;min-height:0}
                 .cooking-ingredient-breakdown{padding:6px 0 10px}
                 .cooking-breakdown-line{padding:4px 0;color:var(--dim);font-size:.9rem;border-bottom:1px dashed rgba(120,120,120,.18)}
                 .cooking-breakdown-line:last-child{border-bottom:0}
@@ -4221,11 +4214,13 @@
                 document.body.appendChild(backToTop);
                 const updateBackToTop=()=>backToTop.classList.toggle('is-visible',window.scrollY>320);
                 window.addEventListener('scroll',updateBackToTop,{passive:true});
-                backToTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+                backToTop.addEventListener('click',()=>{const target=document.scrollingElement||document.documentElement;target.scrollTo({top:0,behavior:'smooth'});});
                 updateBackToTop();
             }
             const backToTopStyle=document.createElement('style');
             backToTopStyle.textContent=`
+                html{scroll-behavior:smooth!important;scroll-padding-top:0!important;}
+                body{scroll-behavior:smooth!important;}
                 .back-to-top-button{position:fixed!important;right:clamp(12px,2.2vw,26px)!important;bottom:clamp(16px,3vh,28px)!important;z-index:9999!important;width:42px!important;height:42px!important;min-width:42px!important;padding:0!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:50%!important;background:var(--accent,#e99a69)!important;color:#fff!important;font-size:25px!important;font-weight:800!important;line-height:1!important;box-shadow:0 4px 16px rgba(0,0,0,.2)!important;display:grid!important;place-items:center!important;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease,background .2s ease,box-shadow .2s ease!important;cursor:pointer!important;}
                 .back-to-top-button.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);}
                 .back-to-top-button:hover{filter:brightness(1.1);transform:translateY(-2px)!important;box-shadow:0 7px 20px rgba(0,0,0,.25)!important;}
@@ -4495,13 +4490,16 @@
                     rows.innerHTML = '';
                     const meta = dish.recipeMeta || RECIPE_REFERENCE[RECIPE_ALIASES[dish.name] || dish.name];
                     const slots = parseRecipeSlots(meta);
-                    if (Array.isArray(dish.ingredients) && dish.ingredients.length) {
-                        dish.ingredients.forEach((entry,index) => {
-                            const selected = ingredients.find(item => String(item.id) === String(entry.ingredientId));
-                            addCookingIngredientRow(entry, slots[index]?.text || selected?.name || '');
-                        });
-                    } else {
-                        slots.forEach(slot => addCookingIngredientRow({quantity:slot.quantity}, slot.text));
+                    const savedIngredients = Array.isArray(dish.ingredients) ? dish.ingredients : [];
+                    // Always create every reference slot, even if an older saved recipe
+                    // contains only one selected ingredient. Additional saved entries
+                    // are retained as unrestricted rows for custom ingredient choices.
+                    const rowCount = Math.max(slots.length, savedIngredients.length);
+                    for (let index = 0; index < rowCount; index++) {
+                        const entry = savedIngredients[index] || {quantity:slots[index]?.quantity || 1};
+                        const selected = ingredients.find(item => String(item.id) === String(entry.ingredientId));
+                        const slotText = slots[index]?.text || selected?.name || '';
+                        addCookingIngredientRow(entry, slotText);
                     }
                 }
                 calculateCookingProfit();
@@ -4749,7 +4747,7 @@
                 const filter = document.getElementById('dish-filter')?.value || 'all';
                 const filtered = cookingDishes.filter(dish => {
                     if (!String(dish.name || '').toLowerCase().includes(search)) return false;
-                    const profit = getDishProfitEstimate(dish);
+                    const profit = getDishProfitEstimate(dish) ?? (dish.referenceProfit == null ? null : wholeCoins(dish.referenceProfit));
                     if (filter === 'discovered') return !!dish.discovered;
                     if (filter === 'undiscovered') return !dish.discovered;
                     if (filter === 'can-cook') return dishCanCook(dish);
@@ -4766,65 +4764,67 @@
                     card.className = 'cooking-dish-card';
                     const heading = document.createElement('h3');
                     heading.textContent = dish.name;
+
+                    const meta = dish.recipeMeta || RECIPE_REFERENCE[RECIPE_ALIASES[dish.name] || dish.name];
+                    const dishSalePrice = getDishSellingPrice(dish);
                     const price = document.createElement('p');
                     price.className = 'dish-price-line';
-                    const dishSalePrice = getDishSellingPrice(dish);
-                    price.textContent = dishSalePrice == null ? '' : `Sells for: ${dishSalePrice} 🪙`;
-                    const profitValue = getDishProfitEstimate(dish);
+                    price.textContent = `Sells for: ${dishSalePrice == null ? '—' : `${dishSalePrice} 🪙`}`;
+
+                    const calculatedProfit = getDishProfitEstimate(dish);
+                    const profitValue = calculatedProfit ?? (dish.referenceProfit == null ? null : wholeCoins(dish.referenceProfit));
                     const profit = document.createElement('p');
                     profit.className = 'dish-price-line dish-profit-line';
-                    if (profitValue != null) {
-                        profit.textContent = `Estimated profit: ${profitValue > 0 ? '+' : ''}${profitValue} 🪙`;
-                    } else if (dish.referenceProfit != null) {
-                        profit.textContent = `Reference profit (not recalculated): ${wholeCoins(dish.referenceProfit)} 🪙`;
-                    } else if (dishSalePrice != null) {
-                        profit.textContent = 'Estimated profit: add ingredient prices to calculate';
-                    } else {
-                        profit.textContent = '';
-                    }
+                    profit.textContent = `Profit: ${profitValue == null ? '—' : `${profitValue > 0 ? '+' : ''}${profitValue} 🪙`}`;
 
                     const recipeInfo = document.createElement('div');
                     recipeInfo.className = 'dish-recipe-details';
-                    const meta = dish.recipeMeta || RECIPE_REFERENCE[RECIPE_ALIASES[dish.name] || dish.name];
-                    if (meta) {
-                        const appliance = document.createElement('p');
-                        appliance.className = 'dish-detail-line dish-appliance';
-                        appliance.innerHTML = '<span class="dish-detail-label">Appliance:</span> <strong class="dish-detail-value"></strong>';
-                        appliance.querySelector('.dish-detail-value').textContent = meta[1] || '—';
-                        recipeInfo.appendChild(appliance);
 
-                        const headingIngredients = document.createElement('p');
-                        headingIngredients.className = 'dish-ingredients-heading';
-                        headingIngredients.textContent = 'Ingredients:';
-                        recipeInfo.appendChild(headingIngredients);
+                    const appliance = document.createElement('p');
+                    appliance.className = 'dish-detail-line dish-appliance';
+                    appliance.innerHTML = '<span class="dish-detail-label">Appliance:</span> <strong class="dish-detail-value"></strong>';
+                    appliance.querySelector('.dish-detail-value').textContent = meta?.[1] || '—';
+                    recipeInfo.appendChild(appliance);
 
-                        const saved = Array.isArray(dish.ingredients) ? dish.ingredients : [];
-                        const chosen = saved.map(req => {
-                            const item = ingredients.find(entry => String(entry.id) === String(req.ingredientId));
-                            return item ? {name:item.name, quantity:Math.max(1,Number(req.quantity)||1)} : null;
-                        }).filter(Boolean);
-                        const ingredientSlots = chosen.length ? chosen.flatMap(entry => Array.from({length:entry.quantity},()=>entry.name)) :
-                            parseRecipeSlots(meta).flatMap(slot => Array.from({length:slot.quantity},()=>slot.text.replace(/\s*\[.*?\]/g,'')));
+                    const ingredientsHeading = document.createElement('p');
+                    ingredientsHeading.className = 'dish-ingredients-heading';
+                    ingredientsHeading.textContent = 'Ingredients:';
+                    recipeInfo.appendChild(ingredientsHeading);
+
+                    const saved = Array.isArray(dish.ingredients) ? dish.ingredients : [];
+                    const chosen = saved.map(req => {
+                        const item = ingredients.find(entry => String(entry.id) === String(req.ingredientId));
+                        return item ? {name:item.name, quantity:Math.max(1,Number(req.quantity)||1)} : null;
+                    }).filter(Boolean);
+                    const ingredientSlots = chosen.length
+                        ? chosen.flatMap(entry => Array.from({length:entry.quantity},()=>entry.name))
+                        : (meta ? parseRecipeSlots(meta).flatMap(slot => Array.from({length:slot.quantity},()=>slot.text.replace(/\s*\[.*?\]/g,''))) : []);
+                    if (ingredientSlots.length) {
                         ingredientSlots.forEach(text => {
                             const line = document.createElement('p');
                             line.className = 'dish-ingredient-line';
                             line.textContent = text;
                             recipeInfo.appendChild(line);
                         });
-                        if (meta[5] != null) {
-                            const strength = document.createElement('p');
-                            strength.className = 'dish-detail-line';
-                            strength.innerHTML = '<span class="dish-detail-label">Strength:</span> <strong class="dish-detail-value"></strong>';
-                            strength.querySelector('.dish-detail-value').textContent = `+${meta[5]} Strength`;
-                            recipeInfo.appendChild(strength);
-                        }
-                        if (meta[6] && meta[6] !== '—') {
-                            const buff = document.createElement('p');
-                            buff.className = 'dish-detail-line';
-                            buff.innerHTML = '<span class="dish-detail-label">Buff:</span> <strong class="dish-detail-value"></strong>';
-                            buff.querySelector('.dish-detail-value').textContent = meta[6];
-                            recipeInfo.appendChild(buff);
-                        }
+                    } else {
+                        const line = document.createElement('p');
+                        line.className = 'dish-ingredient-line';
+                        line.textContent = '—';
+                        recipeInfo.appendChild(line);
+                    }
+
+                    const strength = document.createElement('p');
+                    strength.className = 'dish-detail-line';
+                    strength.innerHTML = '<span class="dish-detail-label">Strength:</span> <strong class="dish-detail-value"></strong>';
+                    strength.querySelector('.dish-detail-value').textContent = meta?.[5] != null ? `+${meta[5]} Strength` : '—';
+                    recipeInfo.appendChild(strength);
+
+                    if (meta?.[6] && meta[6] !== '—') {
+                        const buff = document.createElement('p');
+                        buff.className = 'dish-detail-line';
+                        buff.innerHTML = '<span class="dish-detail-label">Buff:</span> <strong class="dish-detail-value"></strong>';
+                        buff.querySelector('.dish-detail-value').textContent = meta[6];
+                        recipeInfo.appendChild(buff);
                     }
 
                     const status = document.createElement('span');
