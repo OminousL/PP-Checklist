@@ -851,7 +851,12 @@
                 transform: rotate(45deg);
             }
         </style>
-    </head>
+    
+        <style id="fertilizer-countdown-style">
+            .fertilizer-countdown{display:inline-block;margin-left:4px;color:var(--accent,#c77b43);font-size:.92em;font-weight:600;font-variant-numeric:tabular-nums}
+        </style>
+
+</head>
     <body>
         <div class="container">
             <header>
@@ -875,18 +880,30 @@
                     <h2>📅 Daily Tasks</h2>
                     <!-- <p class="subtitle">Daily tasks automatically reset at 3:00 AM PST.</p> -->
                     <p class="counter" id="daily-counter">0/0 completed</p>
-                    <div class="flex" style="margin-top:15px">
-                        <input id="daily-input" placeholder="Add a daily task">
+                    <input id="daily-search" type="search" placeholder="Search all tasks (daily, weekend, and custom sections)..." aria-label="Search all tasks" oninput="renderDailyTasks()">
+                    <div id="daily-list"></div>
+                </div>
+                <div class="card section-card weekend-tasks-card">
+                    <div id="weekend-list"></div>
+                </div>
+                <div class="card section-card add-task-card">
+                    <h2>➕ Add Task</h2>
+                    <div class="flex" style="margin-top:12px">
+                        <input id="daily-input" placeholder="Enter a task..." aria-label="New task">
+                        <select id="daily-task-group" aria-label="Choose task section">
+                            <option value="immediate">⚡ Immediately</option>
+                            <option value="high">⭐ High Priority</option>
+                            <option value="medium">🌿 Medium Priority</option>
+                            <option value="low">☁️ Low Priority</option>
+                            <option value="weekend">🗓️ Weekend</option>
+                            <option value="__new__">＋ Create a new section...</option>
+                        </select>
                         <button class="primary" onclick="addDailyTask()">Add Task</button>
                     </div>
-                    <div id="daily-list"></div>
                     <div class="daily-task-actions">
                         <button class="secondary" onclick="resetDaily()">Reset Progress</button>
                         <button class="secondary" onclick="editDailyDefaults()">Edit Default Tasks</button>
                     </div>
-                </div>
-                <div class="card section-card weekend-tasks-card">
-                    <div id="weekend-list"></div>
                 </div>
                 <div class="card section-card redemption-section-card">
                     <div class="redemption-reminder" id="redemption-reminder"></div>
@@ -3826,11 +3843,31 @@
                 renderRedemptionReminder();
             }
             function addDailyTask() {
-                const input=document.getElementById('daily-input'); const text=input?.value.trim();
-                if(!text){alert('Please enter a task.');return;}
-                if(state.daily.some(t=>t.text.toLowerCase()===text.toLowerCase())){alert('This task already exists.');return;}
-                state.daily.push({id:createId(),text,group:'custom',completed:false,isDefault:false}); input.value='';saveState();renderDailyTasks();
+                const input = document.getElementById('daily-input');
+                const groupSelect = document.getElementById('daily-task-group');
+                const text = input?.value.trim();
+                if (!text) { alert('Please enter a task.'); return; }
+                if (state.daily.some(task => task.text.toLowerCase() === text.toLowerCase())) {
+                    alert('This task already exists.');
+                    return;
+                }
+                let group = groupSelect?.value || 'immediate';
+                if (group === '__new__') {
+                    const sectionName = prompt('What would you like to name the new task section?');
+                    if (sectionName === null) return;
+                    const cleanName = sectionName.trim();
+                    if (!cleanName) { alert('Please enter a name for the new section.'); return; }
+                    const builtInNames = Object.entries(TASK_LABELS).map(([key,value]) => [key, value.toLowerCase()]);
+                    const matchedBuiltIn = builtInNames.find(([key,value]) => key === cleanName.toLowerCase() || value.includes(cleanName.toLowerCase()));
+                    group = matchedBuiltIn ? matchedBuiltIn[0] : 'section:' + cleanName;
+                }
+                state.daily.push({ id: createId(), text, group, completed: false, isDefault: false });
+                input.value = '';
+                if (groupSelect) groupSelect.value = 'immediate';
+                saveState();
+                renderDailyTasks();
             }
+
             function resetDaily() {
                 if (!confirm('Reset progress for ALL tasks, including weekend and custom tasks? Your task list and redemption reminder will not be deleted.')) return;
                 state.daily.forEach(task => { task.completed = false; });
@@ -4201,6 +4238,12 @@
                 .dish-profit-line{color:var(--accent)}
                 #cooking-recipe-rows .cooking-ingredient-row{margin:10px 0}
                 .weekend-tasks-card .task-group{margin:0}
+                #daily-search{width:100%;margin:10px 0 16px;box-sizing:border-box}
+                .add-task-card .daily-task-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+                .add-task-card .flex{display:flex;flex-wrap:wrap;gap:10px}
+                .add-task-card #daily-input{flex:2 1 220px}
+                .add-task-card #daily-task-group{flex:1 1 190px;min-width:170px}
+                .task-search-empty{padding:12px 4px;color:var(--dim);font-style:italic}
             `;document.head.appendChild(enhancementStyle);
             // Floating back-to-top control: appears after the visitor scrolls down.
             if(!document.getElementById('backToTopButton')){
@@ -4255,22 +4298,51 @@
                 return value == null || value === '' ? null : wholeCoins(value);
             }
 
+            const FERTILIZER_COOLDOWN_MS = 9 * 60 * 60 * 1000;
+            function formatFertilizerCountdown(completedAt) {
+                const remaining = Math.max(0, FERTILIZER_COOLDOWN_MS - (Date.now() - Number(completedAt)));
+                const hours = Math.floor(remaining / 3600000);
+                const minutes = Math.floor((remaining % 3600000) / 60000);
+                const seconds = Math.floor((remaining % 60000) / 1000);
+                return `${hours}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s until ready`;
+            }
+            function updateFertilizerCountdowns() {
+                document.querySelectorAll('.fertilizer-countdown[data-completed-at]').forEach(node => {
+                    const completedAt = Number(node.dataset.completedAt);
+                    const remaining = Math.max(0, FERTILIZER_COOLDOWN_MS - (Date.now() - completedAt));
+                    node.textContent = remaining > 0 ? ' · ' + formatFertilizerCountdown(completedAt) : ' · Ready to fertilize again';
+                });
+            }
+            if (!window.__fertilizerCountdownInterval) {
+                window.__fertilizerCountdownInterval = window.setInterval(updateFertilizerCountdowns, 1000);
+            }
+
             function renderDailyTasks() {
                 const dailyList = document.getElementById('daily-list');
                 const weekendList = document.getElementById('weekend-list');
                 const counter = document.getElementById('daily-counter');
+                const search = (document.getElementById('daily-search')?.value || '').trim().toLocaleLowerCase();
                 if (!dailyList) return;
                 dailyList.innerHTML = '';
                 if (weekendList) weekendList.innerHTML = '';
 
+                const matchesSearch = task => !search || String(task.text || '').toLocaleLowerCase().includes(search);
+                const groupsInOrder = ['immediate','high','medium','low','weekend'];
+                const extraGroups = [...new Set(state.daily.map(task => task.group || 'custom'))]
+                    .filter(group => !groupsInOrder.includes(group) && group !== 'custom')
+                    .sort((a,b) => String(a).localeCompare(String(b)));
+                if (state.daily.some(task => (task.group || 'custom') === 'custom')) extraGroups.push('custom');
+
                 const renderGroup = (group, target) => {
-                    const tasks = state.daily.filter(task => (task.group || 'custom') === group);
+                    const allTasks = state.daily.filter(task => (task.group || 'custom') === group);
+                    const tasks = allTasks.filter(matchesSearch);
                     if (!tasks.length || !target) return;
                     const section = document.createElement('section');
-                    section.className = 'task-group task-group-' + group;
-                    const done = tasks.filter(task => task.completed).length;
+                    section.className = 'task-group task-group-' + String(group).replace(/[^a-z0-9_-]/gi, '-');
+                    const done = allTasks.filter(task => task.completed).length;
                     const heading = document.createElement('h3');
-                    heading.textContent = `${TASK_LABELS[group] || '✏️ Custom Tasks'} — ${done}/${tasks.length}`;
+                    const label = TASK_LABELS[group] || (group === 'custom' ? '✏️ Custom Tasks' : '📌 ' + String(group).replace(/^section:/, ''));
+                    heading.textContent = `${label} — ${done}/${allTasks.length}`;
                     section.appendChild(heading);
 
                     if (['immediate','high','medium','low'].includes(group)) {
@@ -4298,19 +4370,31 @@
                         mark.className = 'task-checkmark';
                         mark.setAttribute('aria-hidden', 'true');
                         checkboxLabel.append(checkbox, mark);
-                        checkbox.addEventListener('change', () => {
-                            task.completed = checkbox.checked;
+                        const isFertilizerTask = /^Fertilizer - (Morning|Evening)$/i.test(String(task.text || '').trim());
+                        const setTaskCompleted = completed => {
+                            task.completed = !!completed;
+                            if (isFertilizerTask) {
+                                // Each fertilizer task gets its own nine-hour cooldown from the moment it is checked.
+                                task.completedAt = task.completed ? Date.now() : null;
+                            }
                             saveState();
                             renderDailyTasks();
-                        });
-                        const label = document.createElement('span');
-                        label.className = 'task-label';
-                        label.textContent = task.text;
-                        label.addEventListener('click', () => {
-                            task.completed = !task.completed;
-                            saveState();
-                            renderDailyTasks();
-                        });
+                        };
+                        checkbox.addEventListener('change', () => setTaskCompleted(checkbox.checked));
+                        const labelText = document.createElement('span');
+                        labelText.className = 'task-label';
+                        const taskName = document.createElement('span');
+                        taskName.className = 'task-name';
+                        taskName.textContent = task.text;
+                        labelText.appendChild(taskName);
+                        if (isFertilizerTask && task.completed && Number.isFinite(Number(task.completedAt))) {
+                            const countdown = document.createElement('span');
+                            countdown.className = 'fertilizer-countdown';
+                            countdown.dataset.completedAt = String(task.completedAt);
+                            countdown.textContent = ' · ' + formatFertilizerCountdown(task.completedAt);
+                            labelText.appendChild(countdown);
+                        }
+                        labelText.addEventListener('click', () => setTaskCompleted(!task.completed));
                         const remove = document.createElement('button');
                         remove.type = 'button';
                         remove.className = 'danger task-remove';
@@ -4324,13 +4408,14 @@
                                 renderDailyTasks();
                             }
                         });
-                        item.append(checkboxLabel, label, remove);
+                        item.append(checkboxLabel, labelText, remove);
                         section.appendChild(item);
                     });
                     target.appendChild(section);
                 };
 
-                ['immediate','high','medium','low','custom'].forEach(group => renderGroup(group, dailyList));
+                groupsInOrder.filter(group => group !== 'weekend').forEach(group => renderGroup(group, dailyList));
+                extraGroups.forEach(group => renderGroup(group, dailyList));
                 renderGroup('weekend', weekendList);
 
                 const dailyTasks = state.daily.filter(task => task.group !== 'weekend');
@@ -4339,6 +4424,12 @@
                 const completedWeekend = weekendTasks.filter(task => task.completed).length;
                 if (counter) {
                     counter.textContent = `${completedDaily}/${dailyTasks.length} daily tasks completed · ${completedWeekend}/${weekendTasks.length} weekend tasks`;
+                }
+                if (search && !dailyList.children.length && !(weekendList && weekendList.children.length)) {
+                    const empty = document.createElement('p');
+                    empty.className = 'task-search-empty';
+                    empty.textContent = `No tasks match “${document.getElementById('daily-search').value.trim()}”.`;
+                    dailyList.appendChild(empty);
                 }
                 renderRedemptionReminder();
             }
