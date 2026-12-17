@@ -884,10 +884,10 @@
                     <!-- <p class="subtitle">Daily tasks automatically reset at 3:00 AM PST.</p> -->
                     <p class="counter" id="daily-counter">0/0 completed</p>
                     <input id="daily-search" type="search" placeholder="Search all tasks" aria-label="Search all tasks" oninput="renderDailyTasks()">
-                    <hr>
+                    <hr style="border: 1px solid var(--border); border-radius: 5px;">
                     <div id="daily-list"></div>
                 </div>
-                <div class="card section-card weekend-tasks-card" style="margin-top:12px">
+                <div class="card section-card weekend-tasks-card" style="margin-top:12px; padding-top: 8px;">
                     <div id="weekend-list"></div>
                 </div>
                 <div class="card section-card add-task-card">
@@ -904,208 +904,11 @@
                         </select>
                         <button class="primary" onclick="addDailyTask()" style="margin: 5px 0 20px;">Add Task</button>
                     </div>
-                    <hr>
+                    <hr style="border: 1px solid var(--border); border-radius: 5px;">
                     <div class="daily-task-actions" style="border: none; margin: 8px 0 0;">
                         <button class="secondary" onclick="resetDaily()">Reset Progress</button>
                         <button class="secondary" onclick="editDailyDefaults()">Edit Default Tasks</button>
                     </div>
-                </div>
-            </section>
-
-            <!-- ==========================================
-                 INGREDIENT ENCYCLOPEDIA
-            ========================================== -->
-            <section id="encyclopedia" class="section">
-                <div class="card">
-                    <h2>📖 Omnidex</h2>
-                    <p class="subtitle">
-                        Database of Petit Planet ingredients, creatures, and selling prices.
-                    </p>
-                    <div class="flex">
-                        <input
-                            id="ingredient-search"
-                            type="search"
-                            placeholder="Search ingredients or creatures..."
-                            oninput="renderAllIngredients()"
-                        >
-                        <select
-                            id="ingredient-filter"
-                            onchange="renderAllIngredients()"
-                        >
-                            <option value="all">All Categories</option>
-                            <option value="crop">Crops</option>
-                            <option value="fruit">Fruit</option>
-                            <option value="flower">Flowers</option>
-                            <option value="mushroom">Mushrooms</option>
-                            <option value="fish">Fish</option>
-                            <option value="seafood">Sea Creatures</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
-                    <div class="flex ingredient-filter-row">
-                        <select id="ingredient-star-filter" onchange="renderAllIngredients()">
-                            <option value="all">All Star Prices</option>
-                            <option value="1">Has 1-star price</option>
-                            <option value="2">Has 2-star price</option>
-                            <option value="3">Has 3-star price</option>
-                        </select>
-                        <select
-                            id="ingredient-status-filter"
-                            onchange="renderAllIngredients()"
-                        >
-                            <option value="all">All Items</option>
-                            <option value="discovered">Discovered</option>
-                            <option value="undiscovered">Undiscovered</option>
-                            <option value="can-cook">Can cook</option>
-                        </select>
-                        <select
-                            id="ingredient-sort"
-                            onchange="renderAllIngredients()"
-                        >
-                            <option value="name">Sort: Name</option>
-                            <option value="price-low">Price: Low to High</option>
-                            <option value="price-high">Price: High to Low</option>
-                            <option value="rarity">Sort: Rarity</option>
-                        </select>
-                    </div>
-                    <div class="flex">
-                        <span class="counter" id="encyclopedia-counter">
-                            0 Items
-                        </span>
-                    </div>
-                    <div id="ingredient-grid" class="ingredient-grid"></div>
-                </div>
-                <div class="card">
-                    <h3>➕ Add New Ingredient or Creature</h3>
-                    <form
-                        class="ingredient-form"
-                        onsubmit="addIngredient(event)"
-                    >
-                        <input
-                            id="new-ingredient-name"
-                            placeholder="Ingredient or creature name"
-                            required
-                        >
-                        <input
-                            type="url"
-                            id="new-ingredient-image"
-                            placeholder="Image URL (optional)"
-                        >
-                        <select id="new-ingredient-category">
-                            <option value="crop">Crop</option>
-                            <option value="fruit">Fruit</option>
-                            <option value="flower">Flower</option>
-                            <option value="mushroom">Mushroom</option>
-                            <option value="fish">Fish</option>
-                            <option value="seafood">Sea Creature</option>
-                            <option value="other">Other</option>
-                        </select>
-                        <input
-                            id="new-ingredient-price"
-                            type="number"
-                            min="0"
-                            step="1"
-                            placeholder="Selling price (coins)"
-                        >
-                        <select id="new-ingredient-status">
-                            <option value="discovered">Discovered</option>
-                            <option value="undiscovered">Undiscovered</option>
-                        </select>
-                        <select id="new-ingredient-rarity">
-                            <option value="">Rarity: None</option>
-                            <option value="Common">Common</option>
-                            <option value="Rare">Rare</option>
-                            <option value="Stellar">Stellar</option>
-                        </select>
-                        <select id="new-ingredient-star" aria-label="Star quality">
-                            <option value="">Star: None</option>
-                            <option value="1">Star: 1★</option>
-                            <option value="2">Star: 2★</option>
-                            <option value="3">Star: 3★</option>
-                        </select>
-                        <input
-                            id="new-ingredient-notes"
-                            placeholder="Notes (optional)"
-                        >
-                        <button class="primary" type="submit">
-                            + Save to Encyclopedia
-                        </button>
-                    </form>
-                </div>
-            </section>
-
-            <!-- ==========================================
-                 DISH ENCYCLOPEDIA
-            ========================================== -->
-            <section id="dishes" class="section">
-                <div class="card">
-                    <h2>🍲 Dish Encyclopedia</h2>
-                    <p class="subtitle">Estimated ingredient costs use the average of recorded 1★, 2★, and 3★ prices for matching items. Creature recipes default to Common rarity unless the recipe specifies Rare or Stellar. Missing prices are excluded, so estimates improve as you complete the Omnidex.</p>
-                    <!-- <p class="subtitle">
-                        Keep track of your discovered recipes,
-                        dish selling prices and cooking information.
-                    </p> -->
-                    <div class="flex">
-                        <input
-                            id="dish-search"
-                            type="search"
-                            placeholder="Search dishes..."
-                            oninput="renderDishEncyclopedia()"
-                        >
-                        <select
-                            id="dish-filter"
-                            onchange="renderDishEncyclopedia()"
-                        >
-                            <option value="all">All Dishes</option>
-                            <option value="discovered">Discovered</option>
-                            <option value="undiscovered">Undiscovered</option>
-                            <option value="can-cook">Can cook</option>
-                            <option value="profitable">Profitable</option>
-                        </select>
-                    </div>
-                    <p class="counter" id="dish-counter">
-                        0 Dishes
-                    </p>
-                    <div
-                        id="dish-encyclopedia-list"
-                        class="ingredient-grid"
-                    ></div>
-                </div>
-                <div class="card">
-                    <h3>➕ Add a New Dish</h3>
-                    <form
-                        id="new-dish-form"
-                        onsubmit="addCookingDish(event)"
-                    >
-                        <label for="new-dish-name">
-                            Dish Name
-                        </label>
-                        <input
-                            id="new-dish-name"
-                            placeholder="Enter dish name"
-                            required
-                        >
-                        <label for="new-dish-price">
-                            Selling Price (🪙)
-                        </label>
-                        <input
-                            id="new-dish-price"
-                            type="number"
-                            min="0"
-                            step="1"
-                            placeholder="Enter selling price"
-                        >
-                        <label for="new-dish-discovered">
-                            Recipe Discovery
-                        </label>
-                        <select id="new-dish-discovered">
-                            <option value="false">Not discovered</option>
-                            <option value="true">Discovered</option>
-                        </select>
-                        <button class="primary" type="submit">
-                            + Add Dish
-                        </button>
-                    </form>
                 </div>
             </section>
 
@@ -1116,9 +919,9 @@
                 <div class="card">
                     <h2>💰 Cooking Profit Calculator</h2>
                     <p class="subtitle">
-                        Find out whether cooking a dish is more profitable
-                        than selling its ingredients separately.
+                        Find out whether cooking a dish is more profitable than selling its ingredients separately.
                     </p>
+                    <hr style="border: 1px solid var(--border); border-radius: 5px; margin: 15px 0;">
                     <label for="cooking-dish-select">Choose a Dish</label>
                     <select id="cooking-dish-select"
                             onchange="loadCookingDish()">
@@ -1153,8 +956,7 @@
                 <div class="card">
                     <h3>🥕 Recipe Ingredients</h3>
                     <p class="small">
-                        Add every ingredient and the quantity required
-                        to make ONE dish.
+                        Select the ingredients and quantities used to make the selected dish.
                     </p>
                     <div id="cooking-recipe-rows"></div>
                     <!-- Recipe rows are loaded from the selected dish reference. -->
@@ -1170,8 +972,8 @@
                 <div class="card">
                     <h3>💰 Profit & Loss Breakdown</h3>
                     <div class="result">
-                        <div id="cooking-ingredient-breakdown" class="cooking-ingredient-breakdown"></div>
-                        <div class="cooking-result-line">
+                        <div id="cooking-ingredient-breakdown" class="cooking-ingredient-breakdown" style="padding: 0;"></div>
+                        <div class="cooking-result-line" style="padding-top: 0;">
                             <span>Ingredient Selling Value</span>
                             <strong id="cooking-ingredient-value">0 🪙</strong>
                         </div>
@@ -1284,6 +1086,201 @@
             </section>
 
             <!-- ==========================================
+                 DISH ENCYCLOPEDIA
+            ========================================== -->
+            <section id="dishes" class="section">
+                <div class="card">
+                    <h2>🍲 Dish Encyclopedia</h2>
+                    <p class="subtitle">Estimated ingredient costs use the average of recorded 1★, 2★, and 3★ prices for matching items. Creature recipes default to Common rarity unless the recipe specifies Rare or Stellar.</p>
+                    <hr style="border: 1px solid var(--border); border-radius: 5px; margin: 6px 0 15px;">
+                    <div class="flex">
+                        <input
+                            id="dish-search"
+                            type="search"
+                            placeholder="Search dishes..."
+                            oninput="renderDishEncyclopedia()"
+                        >
+                        <select
+                            id="dish-filter"
+                            onchange="renderDishEncyclopedia()"
+                        >
+                            <option value="all">All Dishes</option>
+                            <option value="discovered">Discovered</option>
+                            <option value="undiscovered">Undiscovered</option>
+                            <option value="can-cook">Can cook</option>
+                            <option value="profitable">Profitable</option>
+                        </select>
+                    </div>
+                    <p class="counter" id="dish-counter">
+                        0 Dishes
+                    </p>
+                    <div
+                        id="dish-encyclopedia-list"
+                        class="ingredient-grid"
+                    ></div>
+                </div>
+                <div class="card">
+                    <h3>➕ Add a New Dish</h3>
+                    <form
+                        id="new-dish-form"
+                        onsubmit="addCookingDish(event)"
+                    >
+                        <label for="new-dish-name">
+                            Dish Name
+                        </label>
+                        <input
+                            id="new-dish-name"
+                            placeholder="Enter dish name"
+                            required
+                        >
+                        <label for="new-dish-price">
+                            Selling Price (🪙)
+                        </label>
+                        <input
+                            id="new-dish-price"
+                            type="number"
+                            min="0"
+                            step="1"
+                            placeholder="Enter selling price"
+                        >
+                        <label for="new-dish-discovered">
+                            Recipe Discovery
+                        </label>
+                        <select id="new-dish-discovered">
+                            <option value="false">Not discovered</option>
+                            <option value="true">Discovered</option>
+                        </select>
+                        <button class="primary" type="submit">
+                            + Add Dish
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 OMNIDEX
+            ========================================== -->
+            <section id="encyclopedia" class="section">
+                <div class="card">
+                    <h2>📖 Omnidex</h2>
+                    <p class="subtitle">
+                        Database of Petit Planet ingredients, creatures, and selling prices.
+                    </p>
+                    <div class="flex">
+                        <input
+                            id="ingredient-search"
+                            type="search"
+                            placeholder="Search ingredients or creatures..."
+                            oninput="renderAllIngredients()"
+                        >
+                        <select
+                            id="ingredient-filter"
+                            onchange="renderAllIngredients()"
+                        >
+                            <option value="all">All Categories</option>
+                            <option value="crop">Crops</option>
+                            <option value="fruit">Fruit</option>
+                            <option value="flower">Flowers</option>
+                            <option value="mushroom">Mushrooms</option>
+                            <option value="fish">Fish</option>
+                            <option value="seafood">Sea Creatures</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="flex ingredient-filter-row">
+                        <select id="ingredient-star-filter" onchange="renderAllIngredients()">
+                            <option value="all">All Star Prices</option>
+                            <option value="1">Has 1-star price</option>
+                            <option value="2">Has 2-star price</option>
+                            <option value="3">Has 3-star price</option>
+                        </select>
+                        <select
+                            id="ingredient-status-filter"
+                            onchange="renderAllIngredients()"
+                        >
+                            <option value="all">All Items</option>
+                            <option value="discovered">Discovered</option>
+                            <option value="undiscovered">Undiscovered</option>
+                            <option value="can-cook">Can cook</option>
+                        </select>
+                        <select
+                            id="ingredient-sort"
+                            onchange="renderAllIngredients()"
+                        >
+                            <option value="name">Sort: Name</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="rarity">Sort: Rarity</option>
+                        </select>
+                    </div>
+                    <hr style="border: 1px solid var(--border); border-radius: 5px; margin: 6px 0 15px;">
+                    <div class="flex">
+                        <span class="counter" id="encyclopedia-counter">
+                            0 Items
+                        </span>
+                    </div>
+                    <div id="ingredient-grid" class="ingredient-grid"></div>
+                </div>
+                <div class="card">
+                    <h3>➕ Add New Ingredient or Creature</h3>
+                    <form
+                        class="ingredient-form"
+                        onsubmit="addIngredient(event)"
+                    >
+                        <input
+                            id="new-ingredient-name"
+                            placeholder="Ingredient or creature name"
+                            required
+                        >
+                        <input
+                            type="url"
+                            id="new-ingredient-image"
+                            placeholder="Image URL (optional)"
+                        >
+                        <select id="new-ingredient-category">
+                            <option value="crop">Crop</option>
+                            <option value="fruit">Fruit</option>
+                            <option value="flower">Flower</option>
+                            <option value="mushroom">Mushroom</option>
+                            <option value="fish">Fish</option>
+                            <option value="seafood">Sea Creature</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <input
+                            id="new-ingredient-price"
+                            type="number"
+                            min="0"
+                            step="1"
+                            placeholder="Selling price (coins)"
+                        >
+                        <select id="new-ingredient-status">
+                            <option value="discovered">Discovered</option>
+                            <option value="undiscovered">Undiscovered</option>
+                        </select>
+                        <select id="new-ingredient-rarity">
+                            <option value="">Rarity: None</option>
+                            <option value="Common">Common</option>
+                            <option value="Rare">Rare</option>
+                            <option value="Stellar">Stellar</option>
+                        </select>
+                        <select id="new-ingredient-star" aria-label="Star quality">
+                            <option value="">Star: None</option>
+                            <option value="1">Star: 1★</option>
+                            <option value="2">Star: 2★</option>
+                            <option value="3">Star: 3★</option>
+                        </select>
+                        <input
+                            id="new-ingredient-notes"
+                            placeholder="Notes (optional)"
+                        >
+                        <button class="primary" type="submit">
+                            + Save to Encyclopedia
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ==========================================
                  Omni-Gallery
             ========================================== -->
             <section id="museum" class="section">
@@ -1299,6 +1296,7 @@
                         <select id="museum-zone-select" aria-label="Choose a museum zone" onchange="renderMuseumTracker()"><option value="all">All Zones</option></select>
                         <select id="museum-filter" onchange="renderMuseumTracker()"><option value="all">All specimens</option><option value="missing3">Missing 3-star / Radiant</option><option value="radiant">Radiant donated</option><option value="complete">Goal complete</option></select>
                     </div>
+                    <hr style="border: 1px solid var(--border); border-radius: 5px; margin: 15px 0;">
                     <div id="museum-list"></div>
                 </div>
             </section>
@@ -1306,7 +1304,7 @@
             <!-- ==========================================
                  COLLAPSIBLE DATA & SETTINGS FOOTER
             ========================================== -->
-            <footer class="data-management-footer">
+            <footer class="data-management-footer" style="margin-top: 15px;">
                 <details class="settings-details">
                     <summary>💾 Data &amp; Settings</summary>
                     <div class="card settings-card">
@@ -2237,81 +2235,61 @@
             // ==========================================
             // EDIT INGREDIENT
             // ==========================================
+            function openCompanionEditor(title, fields, onSave) {
+                document.getElementById('companion-editor-overlay')?.remove();
+                const overlay = document.createElement('div');
+                overlay.id = 'companion-editor-overlay';
+                overlay.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:18px;';
+                const panel = document.createElement('form');
+                panel.style.cssText = 'width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--card-bg,#252525);color:var(--text,#fff);border:1px solid var(--border,rgba(255,255,255,.2));border-radius:16px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.4);';
+                const heading = document.createElement('h2'); heading.textContent = title; heading.style.marginTop = '0'; panel.appendChild(heading);
+                const controls = {};
+                fields.forEach(field => {
+                    const wrap = document.createElement('label');
+                    wrap.style.cssText = 'display:block;margin:13px 0;font-weight:600;';
+                    const caption = document.createElement('span'); caption.textContent = field.label; caption.style.display='block'; caption.style.marginBottom='6px'; wrap.appendChild(caption);
+                    let control;
+                    if (field.type === 'select') {
+                        control = document.createElement('select');
+                        field.options.forEach(option => { const opt=document.createElement('option'); opt.value=option.value; opt.textContent=option.label; control.appendChild(opt); });
+                    } else if (field.type === 'textarea') { control=document.createElement('textarea'); control.rows=3; control.value=field.value ?? ''; }
+                    else { control=document.createElement('input'); control.type=field.type || 'text'; control.value=field.value ?? ''; if(field.type==='number'){control.step=field.step||'1';control.min=field.min??'0';} }
+                    control.name=field.name; control.style.cssText='box-sizing:border-box;width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border,rgba(255,255,255,.25));background:var(--input-bg,rgba(0,0,0,.18));color:inherit;font:inherit;';
+                    controls[field.name]=control; wrap.appendChild(control); panel.appendChild(wrap);
+                });
+                const actions=document.createElement('div'); actions.style.cssText='display:flex;gap:10px;justify-content:flex-end;margin-top:20px;';
+                const cancel=document.createElement('button'); cancel.type='button'; cancel.className='secondary'; cancel.textContent='Cancel'; cancel.addEventListener('click',()=>overlay.remove());
+                const save=document.createElement('button'); save.type='submit'; save.className='primary'; save.textContent='Save changes'; actions.append(cancel,save); panel.appendChild(actions);
+                panel.addEventListener('submit',event=>{event.preventDefault();const values={};Object.entries(controls).forEach(([key,node])=>values[key]=node.value);if(onSave(values) !== false) overlay.remove();});
+                overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});
+                panel.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();overlay.remove();}});
+                overlay.appendChild(panel); document.body.appendChild(overlay); (controls[fields[0]?.name]||panel).focus();
+            }
+
             function editIngredient(id) {
                 const item = ingredients.find(i => i.id === id);
                 if (!item) return;
-                const name = prompt('Item name:', item.name);
-                if (name === null) return;
-                if (!name.trim()) {
-                    alert('Item name cannot be empty.');
-                    return;
-                }
-                if (ingredients.some(i =>
-                    i.id !== id &&
-                    i.name.toLowerCase() === name.trim().toLowerCase()
-                )) {
-                    alert('Another item already uses this name.');
-                    return;
-                }
-                const price = prompt(
-                    'Selling price (blank if unknown):',
-                    item.price ?? ''
-                );
-                if (price === null) return;
-                if (price.trim() !== '' &&
-                    (!Number.isFinite(Number(price)) || Number(price) < 0)) {
-                    alert('Invalid selling price.');
-                    return;
-                }
-                const category = prompt(
-                    'Category: crop, fruit, flower, mushroom, fish, seafood, other',
-                    item.category
-                );
-                if (category === null) return;
-                const allowed = [
-                    'crop','fruit','flower','mushroom',
-                    'fish','seafood','other'
-                ];
-                const cleanCategory = category.trim().toLowerCase();
-                if (!allowed.includes(cleanCategory)) {
-                    alert('Invalid category.');
-                    return;
-                }
-                const rarity = prompt('Rarity: None, Common, Rare, or Stellar', item.rarity || '');
-                if (rarity === null) return;
-                const starPrices = {...(item.starPrices || {})};
-                for (const star of [1,2,3]) { const v = prompt(`${star}-star selling price (blank if unknown):`, starPrices[star] ?? ''); if (v === null) return; starPrices[star] = v.trim()==='' ? null : Number(v); if (starPrices[star] !== null && (!Number.isFinite(starPrices[star]) || starPrices[star] < 0)) { alert('Invalid star price.'); return; } }
-                const notes = prompt('Notes:', item.notes || '');
-                if (notes === null) return;
-                const image = prompt(
-                    'Image URL (leave blank to remove image):',
-                    item.image || ''
-                );
-                if (image === null) return;
-                if (image.trim() !== '') {
-                    try {
-                        const url = new URL(image.trim());
-                        if (!['https:', 'http:'].includes(url.protocol)) {
-                            alert('Please enter a valid HTTP or HTTPS image URL.');
-                            return;
-                        }
-                    } catch(error) {
-                        alert('Please enter a valid image URL.');
-                        return;
-                    }
-                }
-                item.name = name.trim();
-                item.image = image.trim();
-                item.price = price.trim() === '' ? null : Number(price);
-                item.category = cleanCategory;
-                item.rarity = ['Common','Rare','Stellar'].includes(rarity.trim()) ? rarity.trim() : '';
-                item.starPrices = starPrices;
-                const knownStarPrices = [1,2,3].map(n=>starPrices[n]).filter(v=>v!=null && Number.isFinite(Number(v))).map(Number);
-                if (knownStarPrices.length) item.price = knownStarPrices.reduce((a,b)=>a+b,0)/knownStarPrices.length;
-                item.notes = notes.trim();
-                saveIngredients();
-                renderAllIngredients();
-                renderAllCookingDisplays();
+                openCompanionEditor('Edit Omnidex item', [
+                    {name:'name',label:'Item name',value:item.name},
+                    {name:'price',label:'Overall selling price (optional)',type:'number',step:'any',value:item.price ?? ''},
+                    {name:'category',label:'Category',type:'select',value:item.category||'other',options:['crop','fruit','flower','mushroom','fish','seafood','other'].map(v=>({value:v,label:v[0].toUpperCase()+v.slice(1)}))},
+                    {name:'rarity',label:'Rarity',type:'select',value:item.rarity||'',options:[{value:'',label:'None'},{value:'Common',label:'Common'},{value:'Rare',label:'Rare'},{value:'Stellar',label:'Stellar'}]},
+                    {name:'star1',label:'1-star selling price (optional)',type:'number',step:'any',value:item.starPrices?.[1] ?? ''},
+                    {name:'star2',label:'2-star selling price (optional)',type:'number',step:'any',value:item.starPrices?.[2] ?? ''},
+                    {name:'star3',label:'3-star selling price (optional)',type:'number',step:'any',value:item.starPrices?.[3] ?? ''},
+                    {name:'notes',label:'Notes',type:'textarea',value:item.notes||''},
+                    {name:'image',label:'Image URL (optional)',type:'url',value:item.image||''}
+                ], values => {
+                    const name=values.name.trim();
+                    if(!name){alert('Item name cannot be empty.');return false;}
+                    if(ingredients.some(i=>i.id!==id&&String(i.name).toLowerCase()===name.toLowerCase())){alert('Another item already uses this name.');return false;}
+                    for(const key of ['price','star1','star2','star3']) if(values[key].trim()!==''&&(!Number.isFinite(Number(values[key]))||Number(values[key])<0)){alert('Prices must be non-negative numbers or blank.');return false;}
+                    if(values.image.trim()){try{const u=new URL(values.image.trim());if(!['http:','https:'].includes(u.protocol))throw new Error();}catch(e){alert('Please enter a valid HTTP or HTTPS image URL.');return false;}}
+                    item.name=name; item.price=values.price.trim()===''?null:Number(values.price); item.category=values.category; item.rarity=values.rarity;
+                    item.starPrices={1:values.star1.trim()===''?null:Number(values.star1),2:values.star2.trim()===''?null:Number(values.star2),3:values.star3.trim()===''?null:Number(values.star3)};
+                    item.notes=values.notes.trim(); item.image=values.image.trim();
+                    saveIngredients(); renderAllIngredients(); renderAllCookingDisplays();
+                });
             }
 
             // ==========================================
@@ -3004,39 +2982,21 @@
             function editCookingDish(id) {
                 const dish = cookingDishes.find(item => item.id === id);
                 if (!dish) return;
-                const name = prompt('Dish name:', dish.name);
-                if (name === null) return;
-                if (!name.trim()) {
-                    alert('Dish name cannot be empty.');
-                    return;
-                }
-                const duplicate = cookingDishes.some(
-                    item =>
-                        item.id !== id &&
-                        item.name.toLowerCase() === name.trim().toLowerCase()
-                );
-                if (duplicate) {
-                    alert('Another dish already uses this name.');
-                    return;
-                }
-                const price = prompt(
-                    'Selling price (leave blank if unknown):',
-                    dish.sellingPrice ?? ''
-                );
-                if (price === null) return;
-                if (
-                    price.trim() !== '' &&
-                    (!Number.isFinite(Number(price)) || Number(price) < 0)
-                ) {
-                    alert('Please enter a valid selling price.');
-                    return;
-                }
-                dish.name = name.trim();
-                dish.sellingPrice = price.trim() === ''
-                    ? null
-                    : Number(price);
-                saveCookingDishes();
-                renderAllCookingDisplays();
+                openCompanionEditor('Edit dish', [
+                    {name:'name',label:'Dish name',value:dish.name},
+                    {name:'sellingPrice',label:'Observed selling price (leave blank if unknown)',type:'number',step:'any',value:dish.sellingPrice ?? ''},
+                    {name:'proficiency',label:'Cooking proficiency',type:'select',value:dish.proficiency||'Beginner',options:[{value:'Beginner',label:'Beginner (+0%)'},{value:'Proficient',label:'Proficient (+10%)'},{value:'Mastered',label:'Mastered (+15%)'},{value:'Perfect',label:'Perfect (+20%)'}]},
+                    {name:'image',label:'Custom dish image URL (optional)',type:'url',value:dish.image||''},
+                    {name:'notes',label:'Notes',type:'textarea',value:dish.notes||''}
+                ], values => {
+                    const name=values.name.trim();
+                    if(!name){alert('Dish name cannot be empty.');return false;}
+                    if(cookingDishes.some(item=>item.id!==id&&item.name.toLowerCase()===name.toLowerCase())){alert('Another dish already uses this name.');return false;}
+                    if(values.sellingPrice.trim()!==''&&(!Number.isFinite(Number(values.sellingPrice))||Number(values.sellingPrice)<0)){alert('Please enter a valid selling price.');return false;}
+                    if(values.image.trim()){try{const u=new URL(values.image.trim());if(!['http:','https:'].includes(u.protocol))throw new Error();}catch(e){alert('Please enter a valid HTTP or HTTPS image URL.');return false;}}
+                    dish.name=name; dish.sellingPrice=values.sellingPrice.trim()===''?null:Number(values.sellingPrice); dish.proficiency=values.proficiency; dish.image=values.image.trim(); dish.notes=values.notes.trim();
+                    saveCookingDishes(); renderAllCookingDisplays();
+                });
             }
 
             // ==========================================
@@ -3231,23 +3191,18 @@
                     ) {
                         recipe.push({
                             ingredientId,
-                            quantity
+                            quantity,
+                            starQuality: Number(row.querySelector('.recipe-star-quality')?.value || 0)
                         });
                     }
                 });
                 const combined = {};
                 recipe.forEach(item => {
-                    if (!combined[item.ingredientId]) {
-                        combined[item.ingredientId] = 0;
-                    }
-                    combined[item.ingredientId] += item.quantity;
+                    const key = `${item.ingredientId}::${item.starQuality}`;
+                    if (!combined[key]) combined[key] = {ingredientId:item.ingredientId, starQuality:item.starQuality, quantity:0};
+                    combined[key].quantity += item.quantity;
                 });
-                return Object.entries(combined).map(
-                    ([ingredientId, quantity]) => ({
-                        ingredientId,
-                        quantity
-                    })
-                );
+                return Object.values(combined);
             }
 
             // ==========================================
@@ -3623,6 +3578,7 @@
             const TASK_GROUPS = {
                 "immediate": [
                     "Fertilizer - Morning", 
+                    "Fertilizer - Afternoon",
                     "Daily Login Rewards", 
                     "Claim First Daily Footprint", 
                     "Fertilizer - Evening"
@@ -4147,7 +4103,9 @@
                 .task-checkbox input:checked + .task-checkmark:after{content:'';display:block;width:6px;height:11px;margin:2px 0 0 6px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
                 .task-checkbox input:focus-visible + .task-checkmark{outline:3px solid rgba(231,161,93,.35);outline-offset:3px}
                 .task-label{flex:1;min-width:0;cursor:pointer}
-                .task-item.completed .task-label{text-decoration:line-through;opacity:.65}
+                .task-item.completed .task-label{text-decoration:none!important;opacity:1!important}
+                .task-item.completed .task-name{text-decoration:line-through!important;opacity:.5!important}
+                .task-item.completed .fertilizer-countdown{text-decoration:none!important;opacity:1!important;color:var(--accent,#c77b43)!important}
                 .task-item .task-remove{background:transparent;border:0;color:inherit;font-size:1.2rem;line-height:1;width:30px;min-width:30px;padding:3px;flex:0 0 30px}
                 #daily-input{flex:1 1 auto;min-width:180px}
                 #daily .flex>button.primary,.flex>button.primary{flex:0 0 auto;width:auto;min-width:0;padding-left:16px;padding-right:16px}
@@ -4263,15 +4221,15 @@
                 document.body.appendChild(backToTop);
                 const updateBackToTop=()=>backToTop.classList.toggle('is-visible',window.scrollY>320);
                 window.addEventListener('scroll',updateBackToTop,{passive:true});
-                backToTop.addEventListener('click',()=>{const target=document.scrollingElement||document.documentElement;target.scrollTo({top:0,behavior:'smooth'});});
+                backToTop.addEventListener('click',()=>{const start=window.scrollY;const duration=1250;const began=performance.now();const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const step=now=>{const progress=Math.min(1,(now-began)/duration);window.scrollTo(0,start*(1-ease(progress)));if(progress<1)requestAnimationFrame(step);};requestAnimationFrame(step);});
                 updateBackToTop();
             }
             const backToTopStyle=document.createElement('style');
             backToTopStyle.textContent=`
-                html{scroll-behavior:smooth!important;scroll-padding-top:0!important;}
-                body{scroll-behavior:smooth!important;}
-                .back-to-top-button{position:fixed!important;right:clamp(12px,2.2vw,26px)!important;bottom:clamp(16px,3vh,28px)!important;z-index:9999!important;width:42px!important;height:42px!important;min-width:42px!important;padding:0!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:50%!important;background:var(--accent,#e99a69)!important;color:#fff!important;font-size:25px!important;font-weight:800!important;line-height:1!important;box-shadow:0 4px 16px rgba(0,0,0,.2)!important;display:grid!important;place-items:center!important;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease,background .2s ease,box-shadow .2s ease!important;cursor:pointer!important;}
-                .back-to-top-button.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);}
+                html{scroll-behavior:auto!important;scroll-padding-top:0!important;}
+                body{scroll-behavior:auto!important;}
+                .back-to-top-button{position:fixed!important;right:clamp(12px,2.2vw,26px)!important;bottom:clamp(16px,3vh,28px)!important;z-index:9999!important;width:42px!important;height:42px!important;min-width:42px!important;padding:0!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:50%!important;background:var(--accent,#e99a69)!important;color:#fff!important;font-size:25px!important;font-weight:800!important;line-height:1!important;box-shadow:0 4px 16px rgba(0,0,0,.2)!important;display:grid!important;place-items:center!important;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);transition:opacity .8s ease,transform .8s ease,background .2s ease,box-shadow .2s ease,visibility 0s linear .8s!important;cursor:pointer!important;}
+                .back-to-top-button.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition-delay:0s!important;}
                 .back-to-top-button:hover{filter:brightness(1.1);transform:translateY(-2px)!important;box-shadow:0 7px 20px rgba(0,0,0,.25)!important;}
                 .back-to-top-button:active{filter:brightness(.9);transform:translateY(1px)!important;}
                 .back-to-top-button:focus-visible{outline:3px solid var(--accent,#e99a69);outline-offset:3px;}
@@ -4376,7 +4334,7 @@
                         mark.className = 'task-checkmark';
                         mark.setAttribute('aria-hidden', 'true');
                         checkboxLabel.append(checkbox, mark);
-                        const isFertilizerTask = /^Fertilizer - (Morning|Evening)$/i.test(String(task.text || '').trim());
+                        const isFertilizerTask = /^Fertilizer - (Morning|Afternoon|Evening)$/i.test(String(task.text || '').trim());
                         const setTaskCompleted = completed => {
                             task.completed = !!completed;
                             if (isFertilizerTask) {
@@ -4537,6 +4495,12 @@
                 }
                 if (data.ingredientId != null) select.value = String(data.ingredientId);
 
+                const starQuality = document.createElement('select');
+                starQuality.className = 'recipe-star-quality';
+                starQuality.style.cssText = 'min-width:92px;padding:8px;border-radius:7px;';
+                [{value:'0',label:'Any star'},{value:'1',label:'1★'},{value:'2',label:'2★'},{value:'3',label:'3★'}].forEach(entry=>{const option=document.createElement('option');option.value=entry.value;option.textContent=entry.label;starQuality.appendChild(option);});
+                starQuality.value = String(data.starQuality || data.star || 0);
+
                 const quantity = document.createElement('input');
                 quantity.type = 'number';
                 quantity.className = 'recipe-quantity';
@@ -4562,7 +4526,8 @@
                     calculateCookingProfit();
                     checkCookingInventory();
                 });
-                row.append(select, quantity, remove);
+                starQuality.addEventListener('change', () => calculateCookingProfit());
+                row.append(select, starQuality, quantity, remove);
                 container.appendChild(row);
                 calculateCookingProfit();
                 checkCookingInventory();
@@ -4641,8 +4606,10 @@
                 recipe.forEach(requirement => {
                     const ingredient = ingredients.find(item => String(item.id) === String(requirement.ingredientId));
                     if (!ingredient) { unknown.push('Missing ingredient'); return; }
-                    const unitPrice = wholeCoins(ingredient.price);
-                    if (unitPrice == null) { unknown.push(ingredient.name); return; }
+                    const unitPrice = requirement.starQuality
+                        ? getItemStarPrice(ingredient, requirement.starQuality)
+                        : wholeCoins(ingredient.price);
+                    if (unitPrice == null) { unknown.push(`${ingredient.name}${requirement.starQuality ? ` (${requirement.starQuality}★)` : ''}`); return; }
                     const subtotal = unitPrice * requirement.quantity;
                     ingredientValue += subtotal;
                     if (breakdown) {
@@ -4759,10 +4726,6 @@
             }
 
             function getDishSellingPrice(dish) {
-                const key = String(dish.name || '').toLowerCase();
-                if (key === 'catch of the day' || key === 'catch of the day soup') {
-                    return dish.sellingPrice == null ? 28 : wholeCoins(dish.sellingPrice);
-                }
                 return dish.sellingPrice == null ? null : wholeCoins(dish.sellingPrice);
             }
 
@@ -4770,6 +4733,19 @@
                 const meta = dish.recipeMeta || RECIPE_REFERENCE[RECIPE_ALIASES[dish.name] || dish.name];
                 const slots = meta ? parseRecipeSlots(meta) : [];
                 let total = 0;
+
+                // User-selected Omnidex ingredients are the source of truth when present.
+                if (Array.isArray(dish.ingredients) && dish.ingredients.length) {
+                    for (const req of dish.ingredients) {
+                        const item = ingredients.find(entry => String(entry.id) === String(req.ingredientId));
+                        if (!item) return null;
+                        const star = Number(req.starQuality || req.star || 0);
+                        const unitValue = star ? getItemStarPrice(item, star) : (item.price == null ? null : wholeCoins(item.price));
+                        if (unitValue == null || !Number.isFinite(Number(unitValue))) return null;
+                        total += Number(unitValue) * Math.max(1, Number(req.quantity) || 1);
+                    }
+                    return wholeCoins(total);
+                }
 
                 if (slots.length) {
                     for (const slot of slots) {
@@ -4817,11 +4793,11 @@
                 if (ingredientCost == null) return null;
                 return wholeCoins(sellingPrice - ingredientCost);
             }
-            function createDishImage(name) {
+            function createDishImage(name, customImage = '') {
                 const frame = document.createElement('div');
                 frame.className = 'dish-image-frame';
                 const img = document.createElement('img');
-                img.src = catalogImageUrl(name, 'recipe');
+                img.src = customImage || catalogImageUrl(name, 'recipe');
                 img.alt = name;
                 img.loading = 'lazy';
                 img.onerror = () => {
@@ -4873,6 +4849,10 @@
                     const profit = document.createElement('p');
                     profit.className = 'dish-price-line dish-profit-line';
                     profit.textContent = `Profit: ${profitValue == null ? '—' : `${profitValue > 0 ? '+' : ''}${profitValue} 🪙`}`;
+                    const proficiency = document.createElement('p');
+                    proficiency.className = 'dish-price-line dish-proficiency-line';
+                    const proficiencyBonus = ({Beginner:0,Proficient:10,Mastered:15,Perfect:20})[dish.proficiency || 'Beginner'] ?? 0;
+                    proficiency.textContent = `Proficiency: ${dish.proficiency || 'Beginner'} (+${proficiencyBonus}%)`;
 
                     const recipeInfo = document.createElement('div');
                     recipeInfo.className = 'dish-recipe-details';
@@ -4891,10 +4871,10 @@
                     const saved = Array.isArray(dish.ingredients) ? dish.ingredients : [];
                     const chosen = saved.map(req => {
                         const item = ingredients.find(entry => String(entry.id) === String(req.ingredientId));
-                        return item ? {name:item.name, quantity:Math.max(1,Number(req.quantity)||1)} : null;
+                        return item ? {name:item.name, quantity:Math.max(1,Number(req.quantity)||1), starQuality:Number(req.starQuality||req.star||0)} : null;
                     }).filter(Boolean);
                     const ingredientSlots = chosen.length
-                        ? chosen.flatMap(entry => Array.from({length:entry.quantity},()=>entry.name))
+                        ? chosen.flatMap(entry => Array.from({length:entry.quantity},()=>entry.name + (entry.starQuality ? ` (${entry.starQuality}★)` : '')))
                         : (meta ? parseRecipeSlots(meta).flatMap(slot => Array.from({length:slot.quantity},()=>slot.text.replace(/\s*\[.*?\]/g,''))) : []);
                     if (ingredientSlots.length) {
                         ingredientSlots.forEach(text => {
@@ -4946,7 +4926,7 @@
                     remove.className = 'danger';
                     remove.textContent = 'Delete';
                     remove.addEventListener('click', () => deleteCookingDish(dish.id));
-                    card.append(createDishImage(dish.name), heading, price, profit, recipeInfo, status, edit, toggle, remove);
+                    card.append(createDishImage(dish.name, dish.image || ''), heading, price, profit, proficiency, recipeInfo, status, edit, toggle, remove);
                     container.appendChild(card);
                 });
             }
