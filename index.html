@@ -2919,7 +2919,7 @@
                 openCompanionEditor('Edit dish', [
                     {name:'name',label:'Dish name',value:dish.name},
                     {name:'sellingPrice',label:'Observed selling price (leave blank if unknown)',type:'number',step:'any',value:dish.sellingPrice ?? ''},
-                    {name:'proficiency',label:'Cooking proficiency',type:'select',value:dish.proficiency||'Beginner',options:[{value:'Beginner',label:'Beginner (+0%)'},{value:'Proficient',label:'Proficient (+10%)'},{value:'Mastered',label:'Mastered (+15%)'},{value:'Perfect',label:'Perfect (+20%)'}]},
+                    {name:'proficiency',label:'Cooking proficiency',type:'select',value:dish.proficiency||'Beginner',options:[{value:'Beginner',label:'Beginner (+0%)'},{value:'Familiar',label:'Familiar (+10%)'},{value:'Proficient',label:'Proficient (+15%)'},{value:'Perfected',label:'Perfected (+20%)'}]},
                     {name:'image',label:'Custom dish image URL (optional)',type:'url',value:dish.image||''},
                     {name:'notes',label:'Notes',type:'textarea',value:dish.notes||''}
                 ], values => {
@@ -4586,7 +4586,7 @@
                 }
                 if (statusDisplay) {
                     statusDisplay.textContent = profit === 0
-                        ? 'Although the dish breaks even, cooking can still be worthwhile: Recipe Proficiency adds +10% at Proficient, +15% at Mastered, and +20% at Perfect. Cooking also gives you a chance to produce a gold-tier feast worth 200 Dough regardless of ingredient cost, and helps advance your Cooking Level.'
+                        ? 'Although the dish breaks even, cooking can still be worthwhile: Recipe Proficiency adds +10% at Familiar, +15% at Proficient, and +20% at Perfected. Cooking also gives you a chance to produce a gold-tier feast worth 200 Dough regardless of ingredient cost, and helps advance your Cooking Level.'
                         : profit > 0
                             ? '🎉 Cooking earns more than selling these ingredients separately, before any proficiency or gold-feast bonuses.'
                             : 'The ingredient selling value is higher than the dish selling price. Selling the ingredients separately earns more coins before cooking bonuses.';
@@ -4790,7 +4790,7 @@
                     proficiency.appendChild(document.createTextNode('Proficiency: '));
                     const proficiencySelect = document.createElement('select');
                     proficiencySelect.setAttribute('aria-label', `Proficiency for ${dish.name}`);
-                    [{value:'Beginner',label:'Beginner (+0%)'},{value:'Proficient',label:'Proficient (+10%)'},{value:'Mastered',label:'Mastered (+15%)'},{value:'Perfect',label:'Perfect (+20%)'}].forEach(optionData=>{const option=document.createElement('option');option.value=optionData.value;option.textContent=optionData.label;proficiencySelect.appendChild(option);});
+                    [{value:'Beginner',label:'Beginner (+0%)'},{value:'Familiar',label:'Familiar (+10%)'},{value:'Proficient',label:'Proficient (+15%)'},{value:'Perfected',label:'Perfected (+20%)'}].forEach(optionData=>{const option=document.createElement('option');option.value=optionData.value;option.textContent=optionData.label;proficiencySelect.appendChild(option);});
                     proficiencySelect.value=dish.proficiency||'Beginner';
                     proficiencySelect.addEventListener('change',()=>{dish.proficiency=proficiencySelect.value;saveCookingDishes();renderDishEncyclopedia();});
                     proficiency.appendChild(proficiencySelect);
@@ -5188,7 +5188,7 @@
                     {name:'name',label:'Dish name',value:''},
                     {name:'sellingPrice',label:'Observed selling price override (optional; blank calculates automatically)',type:'number',step:'any',value:''},
                     {name:'discovered',label:'Recipe discovery',type:'select',value:'false',options:[{value:'false',label:'Not discovered'},{value:'true',label:'Discovered'}]},
-                    {name:'proficiency',label:'Current dish proficiency',type:'select',value:'Beginner',options:[{value:'Beginner',label:'Beginner (+0%)'},{value:'Proficient',label:'Proficient (+10%)'},{value:'Mastered',label:'Mastered (+15%)'},{value:'Perfect',label:'Perfect (+20%)'}]},
+                    {name:'proficiency',label:'Current dish proficiency',type:'select',value:'Beginner',options:[{value:'Beginner',label:'Beginner (+0%)'},{value:'Familiar',label:'Familiar (+10%)'},{value:'Proficient',label:'Proficient (+15%)'},{value:'Perfected',label:'Perfected (+20%)'}]},
                     {name:'image',label:'Dish image URL (optional)',type:'url',value:''},
                     {name:'tier',label:'Dish tier / base price',type:'select',value:'Uncommon',options:[{value:'Uncommon',label:'Uncommon · 10 🪙 base'},{value:'Rare',label:'Rare · 20 🪙 base'},{value:'Stellar',label:'Stellar · 50 🪙 base'},{value:'Miracle Feast',label:'Miracle Feast · 200 🪙 base'}]},
                     {name:'appliance',label:'Appliance',type:'select',value:'Cooking Pot',options:['Cooking Pot','Oven','Blender','Other'].map(x=>({value:x,label:x}))},
@@ -5217,7 +5217,7 @@
                     {name:'name',label:'Dish name',value:dish.name},
                     {name:'sellingPrice',label:'Observed selling price override (optional; blank calculates automatically)',type:'number',step:'any',value:dish.sellingPrice??''},
                     {name:'discovered',label:'Recipe discovery',type:'select',value:dish.discovered?'true':'false',options:[{value:'false',label:'Not discovered'},{value:'true',label:'Discovered'}]},
-                    {name:'proficiency',label:'Current dish proficiency',type:'select',value:dish.proficiency||'Beginner',options:[{value:'Beginner',label:'Beginner (+0%)'},{value:'Proficient',label:'Proficient (+10%)'},{value:'Mastered',label:'Mastered (+15%)'},{value:'Perfect',label:'Perfect (+20%)'}]},
+                    {name:'proficiency',label:'Current dish proficiency',type:'select',value:dish.proficiency||'Beginner',options:[{value:'Beginner',label:'Beginner (+0%)'},{value:'Familiar',label:'Familiar (+10%)'},{value:'Proficient',label:'Proficient (+15%)'},{value:'Perfected',label:'Perfected (+20%)'}]},
                     {name:'image',label:'Dish image URL (optional)',type:'url',value:dish.image||''},
                     {name:'tier',label:'Dish tier / base price',type:'select',value:meta[2]||'Uncommon',options:[{value:'Uncommon',label:'Uncommon · 10 🪙 base'},{value:'Rare',label:'Rare · 20 🪙 base'},{value:'Stellar',label:'Stellar · 50 🪙 base'},{value:'Miracle Feast',label:'Miracle Feast · 200 🪙 base'}]},
                     {name:'appliance',label:'Appliance',type:'select',value:meta[1]||'Cooking Pot',options:['Cooking Pot','Oven','Blender','Other'].map(x=>({value:x,label:x}))},
@@ -5305,7 +5305,7 @@
                 const tier=String(meta[2]||'Uncommon').toLowerCase();
                 const group=String(meta[3]||'').toLowerCase();
                 const floor=(group.includes('miracle feast')||tier.includes('miracle feast'))?200:(tier==='stellar'?50:tier==='rare'?20:10);
-                const bonus=({Beginner:0,Proficient:.10,Mastered:.15,Perfect:.20})[dish.proficiency||'Beginner']??0;
+                const bonus=({Beginner:0,Familiar:.10,Proficient:.15,Perfected:.20})[dish.proficiency||'Beginner']??0;
                 return wholeCoins((floor+ingredientValue)*(1+bonus));
             }
 </script>
