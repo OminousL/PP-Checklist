@@ -856,6 +856,35 @@
             .fertilizer-countdown{display:inline-block;margin-left:4px;color:var(--accent,#c77b43);font-size:.92em;font-weight:600;font-variant-numeric:tabular-nums}
         </style>
 
+<style id="compact-cooking-inventory-styles">
+        .inventory-summary-grid{gap:10px;margin:10px 0 12px}
+        .inventory-summary-grid .item-card{padding:10px 12px;min-height:0}
+        .inventory-summary-grid .item-card p{margin:0 0 3px;font-size:.84rem}
+        .inventory-summary-grid .item-card h2{margin:0;line-height:1.15}
+        .inventory-tools-row,.inventory-add-row,.dish-add-compact{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+        .inventory-tools-row{margin:8px 0 12px}
+        .inventory-tools-row input{flex:1 1 220px;min-width:0;margin:0}
+        .inventory-tools-row select{flex:0 1 190px;min-width:145px;margin:0}
+        .inventory-add-compact{padding:11px 12px;margin:0 0 14px;border:1px solid var(--border);border-radius:12px;background:var(--card-bg,rgba(127,127,127,.06))}
+        .inventory-add-compact h3{font-size:1rem;margin:0 0 8px}
+        .inventory-add-row input[list]{flex:1 1 230px;min-width:170px;margin:0}
+        .inventory-add-row select{flex:0 1 145px;min-width:120px;margin:0}
+        .inventory-add-row input[type=number]{width:82px;flex:0 0 82px;margin:0}
+        .inventory-add-row button{margin:0;white-space:nowrap}
+        .inventory-hint{margin:7px 0 0;opacity:.78}
+        .dish-search-row{align-items:center;gap:9px}
+        .dish-search-row input{flex:1 1 220px;min-width:0}
+        .dish-search-row select{flex:0 1 190px;min-width:145px}
+        .dish-add-compact{justify-content:space-between;padding:9px 12px;margin:8px 0 10px;border:1px solid var(--border);border-radius:12px}
+        .dish-add-compact p{margin:2px 0 0}
+        .dish-add-compact button{margin:0}
+        .inventory-item-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+        .inventory-item-actions button{margin:0;flex:1 1 auto}
+        .dish-proficiency-line select{display:inline-block;width:auto;max-width:100%;margin:4px 0 0;padding:5px 8px;font-size:.9rem}
+        .item-image,.dish-image-frame img{object-fit:contain;background:transparent;width:100%;height:128px;display:block;border-radius:10px}
+        .companion-editor-overlay{z-index:10000}
+        @media(max-width:620px){.inventory-tools-row select,.dish-search-row select{flex:1 1 100%;width:100%}.inventory-add-row input[list]{flex:1 1 100%}.inventory-add-row select{flex:1 1 120px}.dish-add-compact{align-items:flex-start}.inventory-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.inventory-summary-grid .item-card{padding:8px 6px}.inventory-summary-grid .item-card p{font-size:.72rem}.inventory-summary-grid .item-card h2{font-size:1.15rem}}
+</style>
 </head>
     <body>
         <div class="container">
@@ -1013,76 +1042,34 @@
                  INVENTORY
             ========================================== -->
             <section id="inventory" class="section">
-                <div class="card">
-                    <h2>💼 Inventory</h2>
-                    <!-- <p class="subtitle">Keep track of everything currently in your bag.</p> -->
-                    <div class="grid">
-                        <div class="item-card">
-                            <p>Total Different Items</p>
-                            <h2 id="inventory-counter">0</h2>
-                        </div>
-                        <div class="item-card">
-                            <p>Total Item Quantity</p>
-                            <h2 id="inventory-total-quantity">0</h2>
-                        </div>
-                        <div class="item-card">
-                            <p>Total Selling Value</p>
-                            <h2 id="inventory-total-value">0 🪙</h2>
-                        </div>
+                <div class="card cooking-inventory-card">
+                    <h2>💼 Cooking Inventory</h2>
+                    <div class="grid inventory-summary-grid">
+                        <div class="item-card"><p>Total Different Items</p><h2 id="inventory-counter">0</h2></div>
+                        <div class="item-card"><p>Total Item Quantity</p><h2 id="inventory-total-quantity">0</h2></div>
+                        <div class="item-card"><p>Total Selling Value</p><h2 id="inventory-total-value">0 🪙</h2></div>
                     </div>
-                    <input
-                        id="inventory-search"
-                        type="search"
-                        placeholder="Search your inventory..."
-                        oninput="renderInventory()"
-                    >
-                    <select
-                        id="inventory-filter"
-                        onchange="renderInventory()"
-                    >
-                        <option value="all">All Categories</option>
-                        <option value="crop">Crops</option>
-                        <option value="fruit">Fruit</option>
-                        <option value="flower">Flowers</option>
-                        <option value="mushroom">Mushrooms</option>
-                        <option value="fish">Fish</option>
-                        <option value="seafood">Sea Creatures</option>
-                        <option value="other">Other</option>
-                    </select>
+                    <div class="inventory-tools-row">
+                        <input id="inventory-search" type="search" placeholder="Search cooking inventory..." oninput="renderInventory()">
+                        <select id="inventory-filter" onchange="renderInventory()">
+                            <option value="all">All Categories</option><option value="crop">Crops</option><option value="fruit">Fruit</option><option value="flower">Flowers</option><option value="mushroom">Mushrooms</option><option value="fish">Fish</option><option value="seafood">Sea Creatures</option><option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="inventory-add-compact">
+                        <h3>➕ Add Items to Inventory</h3>
+                        <div class="inventory-add-row">
+                            <input id="inventory-ingredient" list="inventory-ingredient-options" placeholder="Type an ingredient name..." autocomplete="off">
+                            <datalist id="inventory-ingredient-options"></datalist>
+                            <select id="inventory-star-quality" aria-label="Ingredient star quality"><option value="base">No star / unspecified</option><option value="1">1★</option><option value="2">2★</option><option value="3">3★</option></select>
+                            <input id="inventory-quantity" type="number" min="1" step="1" value="1" aria-label="Quantity">
+                            <button class="primary" type="button" onclick="addInventory()">Add</button>
+                            <button class="secondary" type="button" onclick="openNewInventoryItemEditor()">＋ New item</button>
+                        </div>
+                        <p class="small inventory-hint">Start typing to find an item. Insectorium creatures are kept in the Omni-Gallery, not the cooking inventory.</p>
+                    </div>
                     <div id="inventory-list" class="ingredient-grid"></div>
                 </div>
-                <div class="card">
-                    <h3>➕ Add Items to Inventory</h3>
-                    <label for="inventory-ingredient">
-                        Choose an ingredient or creature
-                    </label>
-                    <select id="inventory-ingredient">
-                        <option value="">Select an item...</option>
-                    </select>
-                    <label for="inventory-quantity">
-                        Quantity
-                    </label>
-                    <input
-                        id="inventory-quantity"
-                        type="number"
-                        min="1"
-                        step="1"
-                        value="1"
-                    >
-                    <button
-                        class="primary"
-                        onclick="addInventory()"
-                    >
-                        Add to Inventory
-                    </button>
-                </div>
-                <div class="card">
-                    <h3>🍳 What Can I Cook?</h3>
-                    <p class="subtitle">
-                        Recipes you have enough ingredients to prepare.
-                    </p>
-                    <div id="cookable-recipes"></div>
-                </div>
+                <div class="card"><h3>🍳 What Can I Cook?</h3><p class="subtitle">Recipes you have enough ingredients to prepare.</p><div id="cookable-recipes"></div></div>
             </section>
 
             <!-- ==========================================
@@ -1091,69 +1078,14 @@
             <section id="dishes" class="section">
                 <div class="card">
                     <h2>🍲 Dish Encyclopedia</h2>
-                    <p class="subtitle">Estimated ingredient costs use the average of recorded 1★, 2★, and 3★ prices for matching items. Creature recipes default to Common rarity unless the recipe specifies Rare or Stellar.</p>
-                    <hr style="border: 1px solid var(--border); border-radius: 5px; margin: 6px 0 15px;">
-                    <div class="flex">
-                        <input
-                            id="dish-search"
-                            type="search"
-                            placeholder="Search dishes..."
-                            oninput="renderDishEncyclopedia()"
-                        >
-                        <select
-                            id="dish-filter"
-                            onchange="renderDishEncyclopedia()"
-                        >
-                            <option value="all">All Dishes</option>
-                            <option value="discovered">Discovered</option>
-                            <option value="undiscovered">Undiscovered</option>
-                            <option value="can-cook">Can cook</option>
-                            <option value="profitable">Profitable</option>
-                        </select>
+                    <p class="subtitle">Ingredient costs use your selected ingredients and quality when available. Dish profit is calculated automatically from ingredient values, dish tier, and proficiency when no observed selling-price override is entered. Formula reference: <a href="https://petitplanetdb.wiki/recipes" target="_blank" rel="noopener">Petit Planet DB</a>.</p>
+                    <div class="flex dish-search-row">
+                        <input id="dish-search" type="search" placeholder="Search dishes..." oninput="renderDishEncyclopedia()">
+                        <select id="dish-filter" onchange="renderDishEncyclopedia()"><option value="all">All Dishes</option><option value="discovered">Discovered</option><option value="undiscovered">Undiscovered</option><option value="can-cook">Can cook</option><option value="profitable">Profitable</option></select>
                     </div>
-                    <p class="counter" id="dish-counter">
-                        0 Dishes
-                    </p>
-                    <div
-                        id="dish-encyclopedia-list"
-                        class="ingredient-grid"
-                    ></div>
-                </div>
-                <div class="card">
-                    <h3>➕ Add a New Dish</h3>
-                    <form
-                        id="new-dish-form"
-                        onsubmit="addCookingDish(event)"
-                    >
-                        <label for="new-dish-name">
-                            Dish Name
-                        </label>
-                        <input
-                            id="new-dish-name"
-                            placeholder="Enter dish name"
-                            required
-                        >
-                        <label for="new-dish-price">
-                            Selling Price (🪙)
-                        </label>
-                        <input
-                            id="new-dish-price"
-                            type="number"
-                            min="0"
-                            step="1"
-                            placeholder="Enter selling price"
-                        >
-                        <label for="new-dish-discovered">
-                            Recipe Discovery
-                        </label>
-                        <select id="new-dish-discovered">
-                            <option value="false">Not discovered</option>
-                            <option value="true">Discovered</option>
-                        </select>
-                        <button class="primary" type="submit">
-                            + Add Dish
-                        </button>
-                    </form>
+                    <div class="dish-add-compact"><div><strong>➕ Add a New Dish</strong><p class="small">Record the recipe details, image, appliance, and your current proficiency.</p></div><button class="primary" type="button" onclick="openNewDishEditor()">＋ Add Dish</button></div>
+                    <p class="counter" id="dish-counter">0 Dishes</p>
+                    <div id="dish-encyclopedia-list" class="ingredient-grid"></div>
                 </div>
             </section>
 
@@ -1164,7 +1096,7 @@
                 <div class="card">
                     <h2>📖 Omnidex</h2>
                     <p class="subtitle">
-                        Database of Petit Planet ingredients, creatures, and selling prices.
+                        Database of Petit Planet ingredients, creatures, and selling prices. Image lookups may use the Miracle Parade icon API; Gameta is linked as an additional Petit Planet reference database. <a href="https://miracleparade.com/developers/icons" target="_blank" rel="noopener">Miracle Parade icon index</a> · <a href="https://gameta.gg/petit-planet/" target="_blank" rel="noopener">Gameta Petit Planet database</a>.
                     </p>
                     <div class="flex">
                         <input
@@ -1354,6 +1286,7 @@
             </section>
 
         <script>
+            const STORE_ONLY_INGREDIENTS = new Set(['meat','egg','milk']);
             /* =========================================
                DAILY TASK DATABASE
             ========================================= */
@@ -2120,7 +2053,7 @@
                         status === 'all' ||
                         (status === 'discovered' && item.discovered) ||
                         (status === 'undiscovered' && !item.discovered);
-                    const matchesStar = starFilter === 'all' || item.starPrices?.[starFilter] != null;
+                    const matchesStar = starFilter === 'all' || (typeof hasCreatureStarVariants === 'function' && hasCreatureStarVariants(item)) || item.starPrices?.[starFilter] != null;
                     return matchesSearch && matchesCategory && matchesStatus && matchesStar;
                 });
                 if (sort === 'name') {
@@ -2171,14 +2104,14 @@
                     const price = document.createElement('p');
                     price.className = 'ingredient-price';
                     const knownStarPrices = item.starPrices ? [1,2,3].map(n=>item.starPrices[n]).filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number) : [];
-                    const hasStarPricing = knownStarPrices.length > 0;
-                    const averageStarPrice = hasStarPricing ? knownStarPrices.reduce((a,b)=>a+b,0)/knownStarPrices.length : null;
-                    const displayedPrice = hasStarPricing ? averageStarPrice : item.price;
-                    price.textContent = displayedPrice == null ? 'Selling price: Unknown' : `${hasStarPricing ? 'Average star price (calculator)' : 'Selling price'}: ${Math.round(Number(displayedPrice))} 🪙`;
+                    const hasStarPricing = hasCreatureStarVariants(item) || knownStarPrices.length > 0;
+                    const averageStarPrice = knownStarPrices.length ? knownStarPrices.reduce((a,b)=>a+b,0)/knownStarPrices.length : null;
+                    const displayedPrice = hasCreatureStarVariants(item) ? averageStarPrice : (knownStarPrices.length ? averageStarPrice : item.price);
+                    price.textContent = displayedPrice == null ? (hasCreatureStarVariants(item) ? 'Star prices: add 1★, 2★ and 3★ values' : 'Selling price: Unknown') : `${hasStarPricing ? 'Average recorded star price' : 'Selling price'}: ${Math.round(Number(displayedPrice))} 🪙`;
                     const starPrices = document.createElement('div');
                     starPrices.className = 'ingredient-star-prices';
                     if (hasStarPricing) {
-                        [1,2,3].forEach(n=>{const line=document.createElement('p');line.textContent=`${n}★: ${item.starPrices[n] == null ? '—' : `${item.starPrices[n]} 🪙`}`;starPrices.appendChild(line);});
+                        [1,2,3].forEach(n=>{const line=document.createElement('p');const v=item.starPrices?.[n];line.textContent=`${n}★: ${v == null ? 'Not recorded' : `${v} 🪙`}`;starPrices.appendChild(line);});
                     }
                     const notes = document.createElement('p');
                     const noteText = (item.notes || '').trim();
@@ -2287,6 +2220,7 @@
                     if(values.image.trim()){try{const u=new URL(values.image.trim());if(!['http:','https:'].includes(u.protocol))throw new Error();}catch(e){alert('Please enter a valid HTTP or HTTPS image URL.');return false;}}
                     item.name=name; item.price=values.price.trim()===''?null:Number(values.price); item.category=values.category; item.rarity=values.rarity;
                     item.starPrices={1:values.star1.trim()===''?null:Number(values.star1),2:values.star2.trim()===''?null:Number(values.star2),3:values.star3.trim()===''?null:Number(values.star3)};
+                    const enteredStarPrices=[1,2,3].map(n=>item.starPrices[n]).filter(v=>v!=null); if(values.price.trim()===''&&enteredStarPrices.length)item.price=wholeCoins(enteredStarPrices.reduce((a,b)=>a+b,0)/enteredStarPrices.length);
                     item.notes=values.notes.trim(); item.image=values.image.trim();
                     saveIngredients(); renderAllIngredients(); renderAllCookingDisplays();
                 });
@@ -3666,7 +3600,7 @@
                     "Read Star Notes"
                 ]
             };
-            const MUSEUM_DATA = {"Insectorium": {"Waterside": ["Banded Skimmer", "Blue Dasher", "Blue Riverdamselfly", "Blushing Snail", "Butterfly Dragonfly", "Common Flangetail", "Crimson Marsh Glider", "Giant Land Snail", "Scarlet Skimmer", "Wandering Glider", "White-Lipped Snail", "White-Tailed Skimmer"], "Grotto Cave": ["Blizzard Leopard Gecko", "Firefly", "Giant Land Snail", "Moon Moth"], "Isopod Cave": ["Army Ant", "Candy Red Pill Millipede", "Clown Isopod", "Harvester Ant", "Honeypot Ant", "Odorous House Ant", "Jupiter Isopod", "Yeti Isopod"], "Firefly Cave": ["Blizzard Leopard Gecko", "Firefly", "Rimmed Window Firefly", "Snowy Window Firefly", "Winter Firefly"], "Forest": ["Army Ant", "Bombardier Beetle", "Bumblebee", "Common Red Stag Beetle", "Corrugated Leaf Beetle", "Dark Stag Beetle", "Dung Beetle", "Elephant Hawk Moth", "Firefly", "Forest Caterpillar Hunter", "Ghostly Silkmoth", "Giant Flower Beetle", "Giant Hornet", "Gold-Spotted Flower Chafer", "Golden Emperor Moth", "Goliath Beetle", "Green Flat-Horned Leaf Beetle", "Green Tortoise Beetle", "Ground Beetle", "Harvester Ant", "Honeypot Ant", "Indigo Beetle", "Jewel Beetle", "Kabuto Beetle", "Mantis", "Milu Stag Beetle", "Moon Moth", "Oleander Hawk Moth", "Red-Necked Longhorn Beetle", "Rimmed Window Firefly", "Savagei Stag Beetle", "Satin Moth", "Silk Moth", "Six-Spot Ground Beetle", "Snowy Window Firefly", "Spotless Ladybug", "Spotted Lanternfly", "Squeaking Silkmoth", "Swallowtail Moth", "Thorn Bug", "Three-Lined Ground Beetle", "Treehopper", "Unicolored Scarab Beetle", "Walking Stick", "White Scarab Beetle", "Winter Firefly", "Woolly Aphid", "Yellow-Spotted Millipede"], "Garden": ["Aurora Swallowtail", "Azure Metallic Hedge Blue", "Black Chafer Beetle", "Cape Honey Bee", "Citrus Swallowtail", "Coffee Clearwing Moth", "Common Bluebottle", "Common Mapwing", "Common Tiger", "Common Yellow Swallowtail", "Constable Butterfly", "Crimson Tip", "Empress Butterfly", "Five-Bar Swordtail", "Great Purple Hairstreak", "Green-Banded Urania", "Guava Skipper", "Helena Morpho", "Honey Bee", "Hummingbird Hawkmoth", "Jade Baron", "Leaf-Cutter Bee", "Long-Tailed Blue", "Orange-Tip", "Orchid Mantis", "Owl Butterfly", "Pale Grass Blue", "Peacock Pansy", "Pink-Spotted Ladybug", "Purple Emperor", "Redbase Jezebel", "Scarlet Jezebel", "Seven-Spotted Ladybug", "Silver-Spotted Skipper", "Sixbar Swordtail", "Small Tortoiseshell", "Spotless Ladybug", "Sunset Moth", "Violet Carpenter Bee"], "Grassland": ["Army Ant", "Black Chafer Beetle", "Blushing Snail",  "Bombardier Beetle", "Bumblebee", "Dark Bee", "Dung Beetle", "Forest Caterpillar Hunter", "Giant Hornet", "Giant Land Snail", "Ground Beetle", "Harvester Ant", "Honeypot Ant", "Leopard Gecko", "Mantis", "Metallic Comb-Clawed Beetle", "Morgan's Sphinx Moth", "Six-Spot Ground Beetle", "Spider Wasp", "Three-Lined Ground Beetle", "Woolly Aphid", "Yellow-Headed Yellowjacket", "Yellow-Spotted Millipede"], "Desert": ["Dung Beetle", "Goliath Beetle", "Guava Skipper", "Owl Butterfly", "Six-Spot Ground Beetle", "Unicolored Scarab Beetle", "White Scarab Beetle"]}, "Aquarium": {"Coldwater": ["Cherry Salmon", "Chum Salmon", "Golden Rainbow Trout", "Golden Trout", "Goldfish", "Rainbow Trout", "Redfin Pickerel", "Redmoon Snakehead", "Sockeye Salmon", "Yellow Dappled Koi"], "Warmwater": ["Black Carp", "Black Tilapia", "Blackfin Pearlfish", "Bluegill", "Burton's Mouthbrooder", "Calico Koi", "Dwarf Snakehead", "Eel Loach", "Electric Yellow Cichlid", "Fire Eel", "Gold Leopard Dojo Loach", "Golden Puffer", "Golden Wonder Killifish", "Grass Carp", "Hooksnout Carp", "Hummingbird Tetra", "Light's Bitterling", "Mint Tetra", "Mosquitofish", "Neon Tetra", "Oscar", "Phoenix Barb", "Piranha", "Rainbow Shiner", "Red-Line Torpedo Barb", "Red-Spotted Loach", "Red-Striped Perch", "Red Tilapia", "Rice Fish", "Ropefish", "Rose Danio", "Royal Tetra", "Shadow Bass", "Silver Pacu", "Spined Loach", "White Cloud Minnow", "Zebrafish"], "Coolwater": ["Black Carp", "Blackspotted Pike", "Bluegill", "Burton's Mouthbrooder", "Grass Carp", "Goldfish", "Hooksnout Carp", "Light's Bitterling", "Mosquitofish", "Noodlefish", "Pond Smelt", "Rainbow Shiner", "Redfin Pickerel", "Red-Striped Perch", "Rice Fish", "River Trout", "Sockeye Salmon", "Yellow Dappled Koi"], "Large Freshwater": ["Alligator Gar", "Arapaima", "Argus Snakehead", "Giant Freshwater Stingray", "Giant Snakehead", "Kaluga", "Speckled Peacock Bass"], "Intertidal": ["Argus Spiny Lobster", "Black Crab", "Blue Crab", "Brown Crab", "Bubble-Tip Anemone", "Deep-Sea Coral Crab", "Fire Urchin", "Flat Rock Crab", "Heart Cockle", "Hermit Crab", "Keeltail Mantis Shrimp", "Melo Melo", "Moon Crab", "Neptune Lobster", "Ornate Rock Lobster", "Pearl Oyster", "Red Egg Crab", "Red Spiny Lobster", "Red Spotted Porcelain Crab", "Regal Thorny Oyster", "Royal Cloak Scallop", "Sally Lightfoot Crab", "Scalloped Spiny Lobster", "Sea Pineapple", "Sea Urchin", "Spear Lobster", "Spiny Blind Lobster", "Three-Spot Swimming Crab", "Tiger Prawn", "True Lobster", "Tuxedo Sea Urchin"], "Coastal Reef": ["Anchovy", "Barred Spinefoot", "Bay Salmon", "Blackspot Tuskfish", "Blue Blanquillo", "Bluespotted Ribbontail Ray", "Brown-Marbled Grouper", "Cod", "Four-Line Wrasse", "Golden Pinecone Fish", "Golden Threadfin Bream", "Langoustine", "Large Yellow Croaker", "Leatherjacket Fish", "Milkfish", "Red Hind", "Red Stingray", "Seagrass Wrasse", "Silver Pomfret", "Tiger Prawn", "Yellowfin Seabream"], "Coral": ["Banded Coral Shrimp", "Barred Spinefoot", "Black-Saddled Coral Grouper", "Bluelined Angelfish", "Blue Tang", "Blue Trim Parrotfish", "Canary Wrasse", "Clownfish", "Emperor Angelfish", "Gray Angelfish", "Half-And-Half Chromis", "Leopard Coral Grouper", "Orangeback Fairy-Wrasse", "Pink Square Anthias", "Pinktail Triggerfish", "Red-Breasted Wrasse", "Red Hind", "Regal Tang", "Royal Angelfish", "Seagrass Wrasse", "Strawberry Crab", "Whitetail Dascyllus"], "Pelagic": ["Anchovy", "Cod", "Longtail Butterfly Ray", "Obscure Pufferfish", "Red Stingray", "Sardine", "Tiger Puffer"], "Large Saltwater": ["Giant Bluefin Tuna", "Ocean Sunfish"], "Deep Sea": ["Neptune Lobster", "Pink Spiny Lobster", "Smallscale Toothfish", "Spiny Blind Lobster", "Spiny Hatchetfish"]}};
+            const MUSEUM_DATA = {"Insectorium":{"Waterside":["Banded Skimmer","Blue Dasher","Blue Riverdamselfly","Butterfly Dragonfly","Common Flangetail","Crimson Marsh Glider","Scarlet Skimmer","Wandering Glider","White-Tailed Skimmer"],"Grotto Cave":["Blizzard Leopard Gecko","Firefly","Giant Land Snail","Moon Moth"],"Isopod Cave":["Army Ant","Candy Red Pill Millipede","Clown Isopod","Harvester Ant","Honeypot Ant","Odorous House Ant","Jupiter Isopod","Yeti Isopod"],"Firefly Cave":["Blizzard Leopard Gecko","Firefly","Rimmed Window Firefly","Snowy Window Firefly","Winter Firefly"],"Forest":["Common Red Stag Beetle","Corrugated Leaf Beetle","Dark Stag Beetle","Elephant Hawk Moth","Ghostly Silkmoth","Giant Flower Beetle","Gold-Spotted Flower Chafer","Golden Emperor Moth","Goliath Beetle","Green Flat-Horned Leaf Beetle","Green Tortoise Beetle","Indigo Beetle","Jewel Beetle","Kabuto Beetle","Milu Stag Beetle","Moon Moth","Oleander Hawk Moth","Red-Necked Longhorn Beetle","Rimmed Window Firefly","Satin Moth","Savagei Stag Beetle","Silk Moth","Snowy Window Firefly","Spotless Ladybug","Spotted Lanternfly","Squeaking Silkmoth","Swallowtail Moth","Thorn Bug","Three-Lined Ground Beetle","Treehopper","Unicolored Scarab Beetle","Walking Stick","White Scarab Beetle","Winter Firefly","Yellow-Spotted Millipede"],"Garden":["Aurora Swallowtail","Azure Metallic Hedge Blue","Cape Honey Bee","Citrus Swallowtail","Coffee Clearwing Moth","Common Bluebottle","Common Mapwing","Common Tiger","Common Yellow Swallowtail","Constable Butterfly","Crimson Tip","Empress Butterfly","Five-Bar Swordtail","Great Purple Hairstreak","Green-Banded Urania","Guava Skipper","Helena Morpho","Honey Bee","Hummingbird Hawkmoth","Jade Baron","Leaf-Cutter Bee","Long-Tailed Blue","Orange-Tip","Orchid Mantis","Owl Butterfly","Pale Grass Blue","Peacock Pansy","Pink-Spotted Ladybug","Purple Emperor","Redbase Jezebel","Scarlet Jezebel","Seven-Spotted Ladybug","Silver-Spotted Skipper","Sixbar Swordtail","Small Tortoiseshell","Sunset Moth","Violet Carpenter Bee"],"Grassland":["Black Chafer Beetle","Blushing Snail","Bumblebee","Dark Bee","Forest Caterpillar Hunter","Giant Hornet","Giant Land Snail","Ground Beetle","Leopard Gecko","Mantis","Metallic Comb-Clawed Beetle","Morgan's Sphinx Moth","Spider Wasp","Three-Lined Ground Beetle","Woolly Aphid","Yellow-Headed Yellowjacket","Yellow-Spotted Millipede"],"Desert":["Dung Beetle","Goliath Beetle","Guava Skipper","Owl Butterfly","Six-Spot Ground Beetle","Unicolored Scarab Beetle"]},"Aquarium":{"Coldwater":["Burton's Mouthbrooder","Cherry Salmon","Chum Salmon","Golden Rainbow Trout","Golden Trout","Rainbow Trout","Redfin Pickerel","Redmoon Snakehead","Sockeye Salmon","Yellow Dappled Koi"],"Warmwater":["Black Tilapia","Blackfin Pearlfish","Calico Koi","Dwarf Snakehead","Eel Loach","Electric Yellow Cichlid","Fire Eel","Gold Leopard Dojo Loach","Golden Puffer","Golden Wonder Killifish","Hummingbird Tetra","Neon Tetra","Oscar","Phoenix Barb","Piranha","Red Tilapia","Red-Line Torpedo Barb","Red-Spotted Loach","Ropefish","Rose Danio","Royal Tetra","Shadow Bass","Silver Pacu","White Cloud Minnow","Zebrafish"],"Coolwater":["Argus Snakehead","Black Carp","Blackspotted Pike","Bluegill","Goldfish","Grass Carp","Hooksnout Carp","Light's Bitterling","Mosquitofish","Noodlefish","Pond Smelt","Rainbow Shiner","Red Garrato","Red-Striped Perch","Rice Fish","River Trout","Sockeye Salmon","Spined Loach","Yellow Dappled Koi"],"Large Freshwater":["Alligator Gar","Arapaima","Giant Freshwater Stingray","Giant Snakehead","Kaluga","Speckled Peacock Bass","Whitespotted Pike"],"Intertidal":["Argus Spiny Lobster","Black Crab","Blue Crab","Brown Crab","Bubble-Tip Anemone","Calling Fiddler Crab","Deep-Sea Coral Crab","Fire Urchin","Flat Rock Crab","Heart Cockle","Hermit Crab","Keeltail Mantis Shrimp","Melo Melo","Moon Crab","Ornate Rock Lobster","Pearl Oyster","Red Egg Crab","Red Spiny Lobster","Red Spotted Porcelain Crab","Regal Thorny Oyster","Royal Cloak Scallop","Sally Lightfoot Crab","Scalloped Spiny Lobster","Sea Pineapple","Sea Urchin","Spear Lobster","Three-Spot Swimming Crab","True Lobster","Tuxedo Sea Urchin"],"Coastal Reef":["Bay Salmon","Blue Blanquillo","Bluespotted Ribbontail Ray","Brown-Marbled Grouper","Four-Line Wrasse","Golden Pinecone Fish","Golden Threadfin Bream","Langoustine","Large Yellow Croaker","Leatherjacket Fish","Milkfish","Red Stingray","Silver Pomfret","Tiger Prawn","Whiteleg Shrimp","Yellowfin Seabream"],"Coral":["Banded Coral Shrimp","Barred Spinefoot","Black-Saddled Coral Grouper","Blackspot Tuskfish","Blue Tang","Blue Trim Parrotfish","Bluelined Angelfish","Canary Wrasse","Clownfish","Emperor Angelfish","Gray Angelfish","Half-And-Half Chromis","Leopard Coral Grouper","Orangeback Fairy-Wrasse","Pink Square Anthias","Pinktail Triggerfish","Red Hind","Red-Breasted Wrasse","Regal Tang","Royal Angelfish","Seagrass Wrasse","Strawberry Crab","Whitetail Dascyllus"],"Pelagic":["Anchovy","Cod","Longtail Butterfly Ray","Obscure Pufferfish","Sardine","Tiger Puffer"],"Large Saltwater":["Giant Bluefin Tuna","Ocean Sunfish"],"Deep Sea":["Neptune Lobster","Pink Spiny Lobster","Smallscale Toothfish","Spiny Blind Lobster","Spiny Hatchetfish"]}};
             const USER_SUPPLIED_CREATURE_CATALOG = [{"name": "Calico Koi", "category": "fish"}, {"name": "Grass Carp", "category": "fish"}, {"name": "Rainbow Trout", "category": "fish"}, {"name": "Target Puffer", "category": "fish"}, {"name": "Golden Puffer", "category": "fish"}, {"name": "Mosquitofish", "category": "fish"}, {"name": "Red-Line Torpedo Barb", "category": "fish"}, {"name": "Redmoon Snakehead", "category": "fish"}, {"name": "Fire Eel", "category": "fish"}, {"name": "Rose Danio", "category": "fish"}, {"name": "Bluegill", "category": "fish"}, {"name": "Black Carp", "category": "fish"}, {"name": "Rice Fish", "category": "fish"}, {"name": "Shadow Bass", "category": "fish"}, {"name": "White Cloud Minnow", "category": "fish"}, {"name": "Taimen", "category": "fish"}, {"name": "Golden Rainbow Trout", "category": "fish"}, {"name": "Sockeye Salmon", "category": "fish"}, {"name": "Black Tilapia", "category": "fish"}, {"name": "Red Tilapia", "category": "fish"}, {"name": "Golden Wonder Killifish", "category": "fish"}, {"name": "Phoenix Barb", "category": "fish"}, {"name": "Giant Snakehead", "category": "fish"}, {"name": "Sweetfish", "category": "fish"}, {"name": "Piranha", "category": "fish"}, {"name": "Neon Tetra", "category": "fish"}, {"name": "Oscar", "category": "fish"}, {"name": "Obscure Snakehead", "category": "fish"}, {"name": "Blackfin Pearlfish", "category": "fish"}, {"name": "Speckled Peacock Bass", "category": "fish"}, {"name": "Ropefish", "category": "fish"}, {"name": "Blue Neon Cichlid", "category": "fish"}, {"name": "Orange-Blotched Pacu", "category": "fish"}, {"name": "Red-Spotted Loach", "category": "fish"}, {"name": "Eel Loach", "category": "fish"}, {"name": "Yellow Dappled Koi", "category": "fish"}, {"name": "Hooksnout Carp", "category": "fish"}, {"name": "Light's Bitterling", "category": "fish"}, {"name": "River Tonguesole", "category": "fish"}, {"name": "Dwarf Snakehead", "category": "fish"}, {"name": "Sharpbelly", "category": "fish"}, {"name": "River Trout", "category": "fish"}, {"name": "Red-Striped Perch", "category": "fish"}, {"name": "Spined Loach", "category": "fish"}, {"name": "Electric Yellow Cichlid", "category": "fish"}, {"name": "Hummingbird Tetra", "category": "fish"}, {"name": "Royal Tetra", "category": "fish"}, {"name": "Chum Salmon", "category": "fish"}, {"name": "Pond Smelt", "category": "fish"}, {"name": "Kaluga", "category": "fish"}, {"name": "Arapaima", "category": "fish"}, {"name": "Cherry Salmon", "category": "fish"}, {"name": "Zebrafish", "category": "fish"}, {"name": "Noodlefish", "category": "fish"}, {"name": "Obscure Pufferfish", "category": "fish"}, {"name": "Goldfish", "category": "fish"}, {"name": "Alligator Gar", "category": "fish"}, {"name": "Rainbow Shiner", "category": "fish"}, {"name": "Silver Pacu", "category": "fish"}, {"name": "Gold Leopard Dojo Loach", "category": "fish"}, {"name": "Red Garra", "category": "fish"}, {"name": "Mint Tetra", "category": "fish"}, {"name": "Burton's Mouthbrooder", "category": "fish"}, {"name": "Lyretail Killifish", "category": "fish"}, {"name": "Redfin Pickerel", "category": "fish"}, {"name": "Shiro Utsuri Koi", "category": "fish"}, {"name": "Argus Snakehead", "category": "fish"}, {"name": "Silver Arowana", "category": "fish"}, {"name": "Whitespotted Pike", "category": "fish"}, {"name": "Blackspotted Pike", "category": "fish"}, {"name": "Spaghetti Eel", "category": "fish"}, {"name": "Golden Threadfin Bream", "category": "fish"}, {"name": "Yellowback Demoiselle", "category": "fish"}, {"name": "Blackspot Tuskfish", "category": "fish"}, {"name": "Silver Pomfret", "category": "fish"}, {"name": "Regal Tang", "category": "fish"}, {"name": "Whitetail Dascyllus", "category": "fish"}, {"name": "Blue Blanquillo", "category": "fish"}, {"name": "Moonfish", "category": "fish"}, {"name": "Golden Pinecone Fish", "category": "fish"}, {"name": "Emperor Angelfish", "category": "fish"}, {"name": "Large Yellow Croaker", "category": "fish"}, {"name": "Sardine", "category": "fish"}, {"name": "Pink Square Anthias", "category": "fish"}, {"name": "Spiny Hatchetfish", "category": "fish"}, {"name": "Canary Wrasse", "category": "fish"}, {"name": "Ornate Angelfish", "category": "fish"}, {"name": "Bluelined Angelfish", "category": "fish"}, {"name": "Peppermint Angelfish", "category": "fish"}, {"name": "Bay Salmon", "category": "fish"}, {"name": "Small Yellow Croaker", "category": "fish"}, {"name": "Blue Trim Parrotfish", "category": "fish"}, {"name": "Red-Breasted Wrasse", "category": "fish"}, {"name": "Royal Angelfish", "category": "fish"}, {"name": "Blue Tang", "category": "fish"}, {"name": "Anchovy", "category": "fish"}, {"name": "Leatherjacket Fish", "category": "fish"}, {"name": "Bluecheek Butterflyfish", "category": "fish"}, {"name": "Red Hind", "category": "fish"}, {"name": "Four-Line Wrasse", "category": "fish"}, {"name": "Yellowfin Tuna", "category": "fish"}, {"name": "Rainbow Parrotfish", "category": "fish"}, {"name": "Yellow Boxfish", "category": "fish"}, {"name": "Milkfish", "category": "fish"}, {"name": "Clownfish", "category": "fish"}, {"name": "Barred Spinefoot", "category": "fish"}, {"name": "Giant Bluefin Tuna", "category": "fish"}, {"name": "Fairy Basslet", "category": "fish"}, {"name": "Turbot", "category": "fish"}, {"name": "Black-Saddled Coral Grouper", "category": "fish"}, {"name": "Largetooth Flounder", "category": "fish"}, {"name": "Unicorn Sole", "category": "fish"}, {"name": "Cod", "category": "fish"}, {"name": "Tiger Puffer", "category": "fish"}, {"name": "Orangeback Fairy-Wrasse", "category": "fish"}, {"name": "Smallscale Toothfish", "category": "fish"}, {"name": "Seagrass Wrasse", "category": "fish"}, {"name": "Yellowfin Seabream", "category": "fish"}, {"name": "Ocean Sunfish", "category": "fish"}, {"name": "Leopard Coral Grouper", "category": "fish"}, {"name": "Pinktail Triggerfish", "category": "fish"}, {"name": "Brown-Marbled Grouper", "category": "fish"}, {"name": "King Salmon", "category": "fish"}, {"name": "Orangeside Triggerfish", "category": "fish"}, {"name": "Half-And-Half Chromis", "category": "fish"}, {"name": "Leopard Flounder", "category": "fish"}, {"name": "Peacock Sole", "category": "fish"}, {"name": "Peacock Flounder", "category": "fish"}, {"name": "Bluefin Tuna", "category": "fish"}, {"name": "Sheepshead Wrasse", "category": "fish"}, {"name": "Sea Cactus", "category": "fish"}, {"name": "Melo Melo", "category": "fish"}, {"name": "Langoustine", "category": "fish"}, {"name": "Sea Pineapple", "category": "fish"}, {"name": "Sand Striker", "category": "fish"}, {"name": "Skeleton Panda Sea Squirt", "category": "fish"}, {"name": "Giant Freshwater Stingray", "category": "seafood"}, {"name": "Longtail Butterfly Ray", "category": "seafood"}, {"name": "Leopard Whipray", "category": "seafood"}, {"name": "Whiptail Stingray", "category": "seafood"}, {"name": "Gray Angelfish", "category": "seafood"}, {"name": "Red Stingray", "category": "seafood"}, {"name": "Snowflake Moray", "category": "seafood"}, {"name": "Bluespotted Ribbontail Ray", "category": "seafood"}, {"name": "Round Ribbontail Ray", "category": "seafood"}, {"name": "Pea Pebble Crab", "category": "seafood"}, {"name": "True Lobster", "category": "seafood"}, {"name": "Ornate Rock Lobster", "category": "seafood"}, {"name": "Hermit Crab", "category": "seafood"}, {"name": "Tiger Prawn", "category": "seafood"}, {"name": "Sea Urchin", "category": "seafood"}, {"name": "Skunk Cleaner Shrimp", "category": "seafood"}, {"name": "Red Egg Crab", "category": "seafood"}, {"name": "Heart Cockle", "category": "seafood"}, {"name": "Flat Rock Crab", "category": "seafood"}, {"name": "Tuxedo Sea Urchin", "category": "seafood"}, {"name": "Mantis Shrimp", "category": "seafood"}, {"name": "Green Sea Urchin", "category": "seafood"}, {"name": "Red Spotted Porcelain Crab", "category": "seafood"}, {"name": "Painted Lobster", "category": "seafood"}, {"name": "Pearl Oyster", "category": "seafood"}, {"name": "Neptune Lobster", "category": "seafood"}, {"name": "Striped Bumblebee Shrimp", "category": "seafood"}, {"name": "Fire Urchin", "category": "seafood"}, {"name": "Multicolored Spiny Oyster", "category": "seafood"}, {"name": "Spiny Blind Lobster", "category": "seafood"}, {"name": "Deep-Sea Coral Crab", "category": "seafood"}, {"name": "Moon Crab", "category": "seafood"}, {"name": "Striped Hermit Crab", "category": "seafood"}, {"name": "Six-Rayed Star", "category": "seafood"}, {"name": "Candy-Striped Shrimp", "category": "seafood"}, {"name": "Rainbow Mantis Shrimp", "category": "seafood"}, {"name": "Black Crab", "category": "seafood"}, {"name": "Cushion Star", "category": "seafood"}, {"name": "Banded Coral Shrimp", "category": "seafood"}, {"name": "Thorny Oyster", "category": "seafood"}, {"name": "Sally Lightfoot Crab", "category": "seafood"}, {"name": "Pink Spiny Lobster", "category": "seafood"}, {"name": "Purple Scallop", "category": "seafood"}, {"name": "Angel Red Shrimp", "category": "seafood"}, {"name": "Magnificent Anemone Shrimp", "category": "seafood"}, {"name": "Hingebeak Shrimp", "category": "seafood"}, {"name": "Ribbed Cockle", "category": "seafood"}, {"name": "Zebra Mantis Shrimp", "category": "seafood"}, {"name": "Flat‑Clawed Hermit Crab", "category": "seafood"}, {"name": "Morning Sun Star", "category": "seafood"}, {"name": "Scalloped Spiny Lobster", "category": "seafood"}, {"name": "Pronghorn Spiny Lobster", "category": "seafood"}, {"name": "Fiddler Crab", "category": "seafood"}, {"name": "Flower Crab", "category": "seafood"}, {"name": "Peacock Mantis Shrimp", "category": "seafood"}, {"name": "Disk Abalone", "category": "seafood"}, {"name": "Crystal Crab", "category": "seafood"}, {"name": "Bubble-Tip Anemone", "category": "seafood"}, {"name": "Electric Blue Hermit Crab", "category": "seafood"}, {"name": "Royal Cloak Scallop", "category": "seafood"}, {"name": "Purple Reef Lobster", "category": "seafood"}, {"name": "Strawberry Crab", "category": "seafood"}, {"name": "Blue Crab", "category": "seafood"}, {"name": "Blue Lobster", "category": "seafood"}, {"name": "Razor Clam", "category": "seafood"}, {"name": "Golden Mantis Shrimp", "category": "seafood"}, {"name": "Three-Spot Swimming Crab", "category": "seafood"}, {"name": "Brown Crab", "category": "seafood"}, {"name": "Red Spiny Lobster", "category": "seafood"}, {"name": "Green Rock Lobster", "category": "seafood"}, {"name": "Argus Spiny Lobster", "category": "seafood"}, {"name": "Milky Fiddler Crab", "category": "seafood"}, {"name": "Spear Lobster", "category": "seafood"}, {"name": "Keeltail Mantis Shrimp", "category": "seafood"}, {"name": "Whiteleg Shrimp", "category": "seafood"}, {"name": "Calling Fiddler Crab", "category": "seafood"}, {"name": "Stained Collector Urchin", "category": "seafood"}, {"name": "Green Abalone", "category": "seafood"}, {"name": "Red Swimming Crab", "category": "seafood"}, {"name": "Calico Box Crab", "category": "seafood"}, {"name": "Deep-Sea Clawed Lobster", "category": "seafood"}, {"name": "Regal Thorny Oyster", "category": "seafood"}, {"name": "Giant Isopod", "category": "seafood"}, {"name": "Round Bald Crab", "category": "seafood"}, {"name": "Tuberculate Pebble Crab", "category": "seafood"}];
             const USER_SUPPLIED_CROP_CATALOG = [{"name": "Stunted Tomato", "category": "crop"}, {"name": "Tomato", "category": "crop"}, {"name": "Strange Tomato", "category": "crop"}, {"name": "Plump Tomato", "category": "crop"}, {"name": "Dreamcrown Tomato", "category": "crop"}, {"name": "Stunted Passion Fruit", "category": "fruit"}, {"name": "Passion Fruit", "category": "fruit"}, {"name": "Strange Passion Fruit", "category": "fruit"}, {"name": "Plump Passion Fruit", "category": "fruit"}, {"name": "Dreamcrown Passion Fruit", "category": "fruit"}, {"name": "Stunted Melon", "category": "fruit"}, {"name": "Melon", "category": "fruit"}, {"name": "Strange Melon", "category": "fruit"}, {"name": "Plump Melon", "category": "fruit"}, {"name": "Dreamcrown Melon", "category": "fruit"}, {"name": "Stunted Pineapple", "category": "fruit"}, {"name": "Pineapple", "category": "fruit"}, {"name": "Strange Pineapple", "category": "fruit"}, {"name": "Plump Pineapple", "category": "fruit"}, {"name": "Dreamcrown Pineapple", "category": "fruit"}, {"name": "Stunted Strawberry", "category": "fruit"}, {"name": "Strawberry", "category": "fruit"}, {"name": "Strange Strawberry", "category": "fruit"}, {"name": "Plump Strawberry", "category": "fruit"}, {"name": "Dreamcrown Strawberry", "category": "fruit"}, {"name": "Stunted Dragon Fruit", "category": "fruit"}, {"name": "Dragon Fruit", "category": "fruit"}, {"name": "Strange Dragon Fruit", "category": "fruit"}, {"name": "Plump Dragon Fruit", "category": "fruit"}, {"name": "Dreamcrown Dragon Fruit", "category": "fruit"}, {"name": "Stunted Blueberry", "category": "fruit"}, {"name": "Blueberry", "category": "fruit"}, {"name": "Strange Blueberry", "category": "fruit"}, {"name": "Plump Blueberry", "category": "fruit"}, {"name": "Dreamcrown Blueberry", "category": "fruit"}, {"name": "Roseate Crown Melon", "category": "flower"}, {"name": "Aqua Crown Melon", "category": "fruit"}, {"name": "Lilac Crown Melon", "category": "fruit"}, {"name": "Frost Crown Melon", "category": "fruit"}, {"name": "Roseate Crown Pineapple", "category": "flower"}, {"name": "Azure Crown Pineapple", "category": "fruit"}, {"name": "Jade Crown Pineapple", "category": "fruit"}, {"name": "Peridot Crown Pineapple", "category": "fruit"}, {"name": "Amber Crown Strawberry", "category": "fruit"}, {"name": "Azure Crown Strawberry", "category": "fruit"}, {"name": "Lilac Crown Strawberry", "category": "fruit"}, {"name": "Frost Crown Strawberry", "category": "fruit"}, {"name": "Lilac Crown Dragon Fruit", "category": "fruit"}, {"name": "Azure Crown Dragon Fruit", "category": "fruit"}, {"name": "Jade Crown Dragon Fruit", "category": "fruit"}, {"name": "Nebula Crown Dragon Fruit", "category": "fruit"}, {"name": "Aqua Crown Blueberry", "category": "fruit"}, {"name": "Amber Crown Blueberry", "category": "fruit"}, {"name": "Lilac Crown Blueberry", "category": "fruit"}, {"name": "Peridot Crown Blueberry", "category": "fruit"}, {"name": "Roseate Crown Tomato", "category": "flower"}, {"name": "Amber Crown Tomato", "category": "crop"}, {"name": "Jade Crown Tomato", "category": "crop"}, {"name": "Nebula Crown Tomato", "category": "crop"}, {"name": "Roseate Crown Passion Fruit", "category": "flower"}, {"name": "Jade Crown Passion Fruit", "category": "fruit"}, {"name": "Azure Crown Passion Fruit", "category": "fruit"}, {"name": "Peridot Crown Passion Fruit", "category": "fruit"}, {"name": "Apple", "category": "fruit"}, {"name": "Avocado", "category": "fruit"}, {"name": "Shiitake Mushroom", "category": "mushroom"}, {"name": "Enoki Mushroom", "category": "mushroom"}, {"name": "Oyster Mushroom", "category": "mushroom"}, {"name": "Wheat", "category": "crop"}, {"name": "Strange Wheat", "category": "crop"}, {"name": "Purple Stock", "category": "flower"}, {"name": "Yellow Dwarf Dahlia", "category": "flower"}, {"name": "White Bellflower", "category": "flower"}, {"name": "Teal Bellflower", "category": "flower"}, {"name": "Pink Mooncycle Rose", "category": "flower"}, {"name": "White Daisy", "category": "flower"}, {"name": "White Lily", "category": "flower"}, {"name": "Pink Stock", "category": "flower"}, {"name": "Yellow Bellflower", "category": "flower"}, {"name": "Pastel Pink Daisy", "category": "flower"}, {"name": "Lime Daisy", "category": "flower"}, {"name": "Golden Yellow Lily", "category": "flower"}, {"name": "Mauve Lily", "category": "flower"}, {"name": "Mauve Mooncycle Rose", "category": "flower"}, {"name": "Cream Mooncycle Rose", "category": "flower"}, {"name": "Pastel Pink Dwarf Dahlia", "category": "flower"}, {"name": "Cream Dwarf Dahlia", "category": "flower"}, {"name": "Fuchsia Stock", "category": "flower"}, {"name": "Primrose Stock", "category": "flower"}, {"name": "Coral Bellflower", "category": "flower"}, {"name": "Sky Blue Bellflower", "category": "flower"}, {"name": "White Amaryllis", "category": "flower"}, {"name": "Purple King Protea", "category": "crop"}, {"name": "Green Sunflower", "category": "flower"}, {"name": "Yellow Sunflower", "category": "flower"}, {"name": "Tangerine Sunflower", "category": "flower"}, {"name": "Cream Sunflower", "category": "flower"}, {"name": "Blush King Protea", "category": "crop"}, {"name": "Russet King Protea", "category": "crop"}, {"name": "Canary Amaryllis", "category": "flower"}, {"name": "Blush Amaryllis", "category": "flower"}, {"name": "Cabbage", "category": "crop"}, {"name": "Black Velvet Lily", "category": "flower"}, {"name": "Violet Daisy", "category": "flower"}, {"name": "Black Velvet Mooncycle Rose", "category": "flower"}, {"name": "Amethyst Dwarf Dahlia", "category": "flower"}, {"name": "Blush Dwarf Dahlia", "category": "flower"}, {"name": "Rose Pink Bellflower", "category": "flower"}, {"name": "Starlace Bellflower", "category": "flower"}, {"name": "Twilight Stock", "category": "flower"}, {"name": "Dusty Stock", "category": "flower"}, {"name": "Nightstar Stock", "category": "flower"}, {"name": "Pastel Pink Sunflower", "category": "flower"}, {"name": "Sunset King Protea", "category": "crop"}, {"name": "Lime Amaryllis", "category": "flower"}, {"name": "Blue Agapanthus", "category": "flower"}, {"name": "Blue Ice Agapanthus", "category": "flower"}, {"name": "Blush Agapanthus", "category": "flower"}, {"name": "Baby Blue Agapanthus", "category": "flower"}, {"name": "Black Velvet Agapanthus", "category": "flower"}, {"name": "Red Canna", "category": "flower"}, {"name": "Saffron Canna", "category": "flower"}, {"name": "Blush Canna", "category": "flower"}, {"name": "Jade Gold Canna", "category": "flower"}, {"name": "Champagne Canna", "category": "flower"}, {"name": "Purple Moss Rose", "category": "flower"}, {"name": "Fuchsia Moss Rose", "category": "flower"}, {"name": "Tangerine Moss Rose", "category": "flower"}, {"name": "Blush Moss Rose", "category": "flower"}, {"name": "Alpenglow Moss Rose", "category": "flower"}, {"name": "Amberglow Moss Rose", "category": "flower"}, {"name": "White Petunia", "category": "flower"}, {"name": "Lavender Petunia", "category": "flower"}, {"name": "Dawn Petunia", "category": "flower"}, {"name": "Sky Blue Petunia", "category": "flower"}, {"name": "White Winter Adonis", "category": "flower"}, {"name": "Cream Winter Adonis", "category": "flower"}, {"name": "Blush Winter Adonis", "category": "flower"}, {"name": "Sky Blue Winter Adonis", "category": "flower"}, {"name": "Frostwhite Winter Adonis", "category": "flower"}, {"name": "Stunted Rice", "category": "crop"}, {"name": "Rice", "category": "crop"}, {"name": "Strange Rice", "category": "crop"}, {"name": "Plump Rice", "category": "crop"}, {"name": "Dreamcrown Rice", "category": "crop"}, {"name": "Stunted Potato", "category": "crop"}, {"name": "Potato", "category": "crop"}, {"name": "Strange Potato", "category": "crop"}, {"name": "Plump Potato", "category": "crop"}, {"name": "Dreamcrown Potato", "category": "crop"}, {"name": "Stunted Pepper", "category": "crop"}, {"name": "Pepper", "category": "crop"}, {"name": "Strange Pepper", "category": "crop"}, {"name": "Plump Pepper", "category": "crop"}, {"name": "Dreamcrown Pepper", "category": "crop"}, {"name": "Stunted Corn", "category": "crop"}, {"name": "Corn", "category": "crop"}, {"name": "Strange Corn", "category": "crop"}, {"name": "Plump Corn", "category": "crop"}, {"name": "Dreamcrown Corn", "category": "crop"}, {"name": "Stunted Cucumber", "category": "crop"}, {"name": "Cucumber", "category": "crop"}, {"name": "Strange Cucumber", "category": "crop"}, {"name": "Plump Cucumber", "category": "crop"}, {"name": "Dreamcrown Cucumber", "category": "crop"}, {"name": "Stunted Carrot", "category": "crop"}, {"name": "Carrot", "category": "crop"}, {"name": "Strange Carrot", "category": "crop"}, {"name": "Plump Carrot", "category": "crop"}, {"name": "Dreamcrown Carrot", "category": "crop"}, {"name": "Stunted Eggplant", "category": "crop"}, {"name": "Eggplant", "category": "crop"}, {"name": "Strange Eggplant", "category": "crop"}, {"name": "Plump Eggplant", "category": "crop"}, {"name": "Dreamcrown Eggplant", "category": "crop"}, {"name": "Lilac Crown Rice", "category": "crop"}, {"name": "Roseate Crown Rice", "category": "flower"}, {"name": "Jade Crown Rice", "category": "crop"}, {"name": "Cerulean Crown Rice", "category": "crop"}, {"name": "Roseate Crown Potato", "category": "flower"}, {"name": "Amber Crown Potato", "category": "crop"}, {"name": "Jade Crown Potato", "category": "crop"}, {"name": "Nebula Crown Potato", "category": "crop"}, {"name": "Lilac Crown Pepper", "category": "crop"}, {"name": "Jade Crown Pepper", "category": "crop"}, {"name": "Roseate Crown Pepper", "category": "flower"}, {"name": "Frost Crown Pepper", "category": "crop"}, {"name": "Lilac Crown Corn", "category": "crop"}, {"name": "Azure Crown Corn", "category": "crop"}, {"name": "Jade Crown Corn", "category": "crop"}, {"name": "Cerulean Crown Corn", "category": "crop"}, {"name": "Azure Crown Cucumber", "category": "crop"}, {"name": "Roseate Crown Cucumber", "category": "flower"}, {"name": "Amber Crown Cucumber", "category": "crop"}, {"name": "Sunflare Crown Cucumber", "category": "crop"}, {"name": "Aqua Crown Carrot", "category": "crop"}, {"name": "Jade Crown Carrot", "category": "crop"}, {"name": "Lilac Crown Carrot", "category": "crop"}, {"name": "Honeyhaze Crown Carrot", "category": "crop"}, {"name": "Amber Crown Eggplant", "category": "crop"}, {"name": "Aqua Crown Eggplant", "category": "crop"}, {"name": "Jade Crown Eggplant", "category": "crop"}, {"name": "Sunflare Crown Eggplant", "category": "crop"}, {"name": "Yellow Lily", "category": "flower"}, {"name": "Yellow Daisy", "category": "flower"}, {"name": "Blue Mooncycle Rose", "category": "flower"}, {"name": "Orange Dwarf Dahlia", "category": "flower"}, {"name": "Teal Lily", "category": "flower"}, {"name": "Teal Daisy", "category": "flower"}, {"name": "Teal Mooncycle Rose", "category": "flower"}, {"name": "Red Sunflower", "category": "flower"}, {"name": "White King Protea", "category": "crop"}, {"name": "Red King Protea", "category": "crop"}, {"name": "Orange Amaryllis", "category": "flower"}, {"name": "Red Amaryllis", "category": "flower"}, {"name": "Orange Canna", "category": "flower"}, {"name": "Yellow Canna", "category": "flower"}, {"name": "White Moss Rose", "category": "flower"}, {"name": "Yellow Moss Rose", "category": "flower"}, {"name": "Purple Agapanthus", "category": "flower"}, {"name": "White Agapanthus", "category": "flower"}, {"name": "Teal Dwarf Dahlia", "category": "flower"}, {"name": "Teal Stock", "category": "flower"}, {"name": "Orange Winter Adonis", "category": "flower"}, {"name": "Red Winter Adonis", "category": "flower"}, {"name": "Red Petunia", "category": "flower"}, {"name": "Purple Petunia", "category": "flower"}, {"name": "Meat", "category": "other"}, {"name": "Egg", "category": "other"}, {"name": "Milk", "category": "other"}, {"name": "Stunted Wheat", "category": "crop"}, {"name": "Plump Wheat", "category": "crop"}, {"name": "Dreamcrown Wheat", "category": "crop"}, {"name": "Stunted Cabbage", "category": "crop"}, {"name": "Strange Cabbage", "category": "crop"}, {"name": "Plump Cabbage", "category": "crop"}, {"name": "Dreamcrown Cabbage", "category": "crop"}, {"name": "Roseate Crown Cabbage", "category": "flower"}, {"name": "Amber Crown Cabbage", "category": "crop"}, {"name": "Azure Crown Cabbage", "category": "crop"}, {"name": "Honeyhaze Crown Cabbage", "category": "crop"}, {"name": "Aqua Crown Wheat", "category": "crop"}, {"name": "Roseate Crown Wheat", "category": "flower"}, {"name": "Jade Crown Wheat", "category": "crop"}, {"name": "Cerulean Crown Wheat", "category": "crop"}, {"name": "Stunted Garlic", "category": "crop"}, {"name": "Garlic", "category": "crop"}, {"name": "Strange Garlic", "category": "crop"}, {"name": "Plump Garlic", "category": "crop"}, {"name": "Dreamcrown Garlic", "category": "crop"}, {"name": "Jade Crown Garlic", "category": "crop"}, {"name": "Aqua Crown Garlic", "category": "crop"}, {"name": "Lilac Crown Garlic", "category": "crop"}, {"name": "Honeyhaze Crown Garlic", "category": "crop"}];
             const USER_SUPPLIED_RECIPE_NAMES = ["Blissful Floral & Fruit Tea", "Chromabloom Melon Tea", "Aromatic Fruit Tea", "Catch of the Day Soup", "Steamed Seafood", "Veggie Stir-Fry", "Grain Porridge", "Seabreeze Lobster Stew", "Tomato Lobster Bisque", "Field & Orchard Salad", "Country-Style Congee", "Jumbo Fish Temaki", "Crab & Clam Stir-Fry", "Full Sail Shrimp & Fish Soup", "Dreamy Coast Seafood Feast", "Shellfish Congee", "Urchin Shell Steamed Egg", "Mushroom & Fish Broth", "Seafood Congee", "Hearty Mixed Stew", "Rainbow Fruit Rice Bowl", "Crystal Fish Rice", "Tomato Braised Fish", "Dreamy Garden's Bounty Feast", "Floral Melon Pie", "Fruit-Infused Fish Stew", "Dreamy Ruby & Emerald Fish Feast", "Dreamy Shellfish & Seafood Platter", "Simmered Fish and Bamboo Soup", "Shrimp & Fish Tempura", "Rare Crab & Spring Bamboo Broth", "Dreamy Fish Trio", "Bamboo Apple Slushie", "Kabuto Rice Bun", "BBQ Meatshrooms", "Caterpillar Fungus Herbal Remedy", "Glistening Fruit Pie", "Tomato & Bamboo Shoot Borscht", "Granny's Veggie Fried Rice", "Dreamy Fresh-Catch Sushi", "Homestyle Claypot Medley", "Mushroom Soup", "Rare Claypot Medley", "Dreamy Claypot Medley", "Carapulcra Stew", "Waffle Fruit Tea", "Baa-rilliant Cake", "Net Fortune Braised Fish", "Pineapple Risotto", "Di San Xian", "Sea Urchin Lobster Bisque", "Carrot & Meat Stew", "Spicy Smashatouille Rice", "Golden Jade Salad", "Pitaya Berry Bowl", "Dreamy Urchin Jungle Feast", "Dreamy Carrot Borscht", "Dreamy Eggplant Meatball Feast", "Dreamy Golden Fried Rice", "Dreamy Cabbage Spring Rolls", "Dreamy Volcano Seafood Rice", "Dreamy All-in-One Taco", "Dreamy Light Salad", "Dreamy Chili-Garlic Crab Pot", "Chakalaka Clam Chowder", "Steamed Eggs with Meat Patty", "Spicy Salsa Wrap", "Mount Veggie Mash", "Forager's Salad", "Mille-Feuille Cabbage Pot", "Fruity Seafood Laksa", "Citrus Peach Bun", "Pandan Peach Bun", "Blueberry Peach Bun", "Dazzling Juice", "Fruity Wheat Milk", "Tranquil Fruity Rice Brew", "Fruit & Veggie Juice", "Cloud-Froth Wheat Milk", "Hexian Rice & Wheat Milk", "Prime Veggie Wheat Blend", "Hexian Fruity Rice Drink", "Veggie Rice Yogurt", "Vibrant Veggie Juice", "Tidal Wave Yogurt", "Hexian Fruit Blend", "Floral Fruit Claypot Milk", "Dragon Fruit & Mango Yogurt", "Pinecarrot Blaze", "Berry Bloom Milk", "Dreamy Passionfruit Splash", "Dreamy Melonberry Juice", "Orchard Party No. 1", "Taffean Fruit Blend", "Fruit-Crusted Baked Fish", "Seared Seafood Platter", "Pineapple Fish Skewers", "Fried Fish & Tomato Pizza", "Fish Baked Clay Pot Rice", "Grilled Fish & Veggies", "Dreamy Grilled Shrimp with Fruit", "Seaside Skewers", "Ocean Breeze Pizza", "Seafood Clay Pot Rice", "Dreamy Miracle Garlic Lobster", "Sizzling Mixed Fruit Skewers", "Strawberry Shortcake", "Fruity Rice Cake Trio", "Mushroom, Fruit & Veggie Skewers", "Wheat Cake", "Steamed Rice Cake", "Garden Fresh Pizza", "Baked Rice Pudding", "Tricolor Veggie Rice Bake", "Seasonal Veggie BBQ Party", "Campfire-Grilled Fish", "Cloudlet Cookies", "Fruit Fiesta Donut", "Tomato Potato Cakes", "Fruity Popcorn", "Crimson Tassel Peach Bun", "Blueberry Souffle", "Dreamy Strawberry Shortcake", "Dreamy Cottage Pie", "Dreamy Pineapple Lava Tart", "Dreamy Dragon Lava Cake", "Dreamy Wheatstack Burger", "Dreamy Minced Garlic Seafood Platter", "Dreamy Stargazy Blueberry Pie", "Crispy Stuffed Eggplant", "Cream Cheese Garlic Bun", "Gingerbread Cookie", "Hearty Fish & Veggie Ramen", "Seafood Combo Noodle Soup", "Spicy Lobster Soup", "Chilled Fruit Noodles", "Four Seasons Soup", "Spring Noodle Soup", "Rice Cake Noodles with Veggies & Mushrooms", "Veggie Soba", "Dreamy Tomato Noodle Soup", "Homestyle Blend", "Rare Blend", "Dreamy Blend", "Homestyle Mixed Grill", "Rare Mixed Grill", "Dreamy Mixed Grill", "Miracle Feast Stew", "Miracle Feast Mega Skewer", "Miracle Feast Bountiful Rice", "Miracle Feast Blazing Stir-Fry", "Miracle Feast Dessert Tower", "Miracle Feast Claypot Soup", "Miracle Feast Golden Fry Bowl", "Miracle Feast Barrel Punch"];
@@ -3966,6 +3900,8 @@
                 cookingDishes.forEach(dish => {
                     if (['catch of the day','catch of the day soup'].includes(String(dish.name || '').toLowerCase())) {
                         dish.referenceProfit = null;
+                        // Migrate the former hard-coded 28-coin placeholder to dynamic pricing.
+                        if (Number(dish.sellingPrice) === 28) dish.sellingPrice = null;
                     }
                 });
                 const existing = new Map(cookingDishes.map(d => [d.name.trim().toLowerCase(), d]));
@@ -4845,14 +4781,19 @@
                     price.textContent = `Sells for: ${dishSalePrice == null ? '—' : `${dishSalePrice} 🪙`}`;
 
                     const calculatedProfit = getDishProfitEstimate(dish);
-                    const profitValue = calculatedProfit ?? (dish.referenceProfit == null ? null : wholeCoins(dish.referenceProfit));
+                    const profitValue = calculatedProfit;
                     const profit = document.createElement('p');
                     profit.className = 'dish-price-line dish-profit-line';
                     profit.textContent = `Profit: ${profitValue == null ? '—' : `${profitValue > 0 ? '+' : ''}${profitValue} 🪙`}`;
-                    const proficiency = document.createElement('p');
+                    const proficiency = document.createElement('label');
                     proficiency.className = 'dish-price-line dish-proficiency-line';
-                    const proficiencyBonus = ({Beginner:0,Proficient:10,Mastered:15,Perfect:20})[dish.proficiency || 'Beginner'] ?? 0;
-                    proficiency.textContent = `Proficiency: ${dish.proficiency || 'Beginner'} (+${proficiencyBonus}%)`;
+                    proficiency.appendChild(document.createTextNode('Proficiency: '));
+                    const proficiencySelect = document.createElement('select');
+                    proficiencySelect.setAttribute('aria-label', `Proficiency for ${dish.name}`);
+                    [{value:'Beginner',label:'Beginner (+0%)'},{value:'Proficient',label:'Proficient (+10%)'},{value:'Mastered',label:'Mastered (+15%)'},{value:'Perfect',label:'Perfect (+20%)'}].forEach(optionData=>{const option=document.createElement('option');option.value=optionData.value;option.textContent=optionData.label;proficiencySelect.appendChild(option);});
+                    proficiencySelect.value=dish.proficiency||'Beginner';
+                    proficiencySelect.addEventListener('change',()=>{dish.proficiency=proficiencySelect.value;saveCookingDishes();renderDishEncyclopedia();});
+                    proficiency.appendChild(proficiencySelect);
 
                     const recipeInfo = document.createElement('div');
                     recipeInfo.className = 'dish-recipe-details';
@@ -5083,6 +5024,290 @@
                 renderAllCookingDisplays();
                 alert(`${name} was added successfully!`);
             }
-        </script>
+        
+            // ==========================================
+            // COOKING INVENTORY + DISH EDITOR UPDATES
+            // ==========================================
+            function isInsectoriumCreature(itemOrName) {
+                const name = typeof itemOrName === 'string' ? itemOrName : (itemOrName?.name || '');
+                const zones = MUSEUM_DATA?.Insectorium || {};
+                return Object.values(zones).some(list => list.some(entry => String(entry).toLowerCase() === String(name).toLowerCase()));
+            }
+            function isAquariumCreature(itemOrName) {
+                const name=typeof itemOrName==='string'?itemOrName:(itemOrName?.name||'');
+                return Object.values(MUSEUM_DATA?.Aquarium||{}).some(list=>list.some(entry=>String(entry).toLowerCase()===String(name).toLowerCase()));
+            }
+            function hasCreatureStarVariants(item) {
+                return !!item && item.rarity!=='Stellar' && (['fish','seafood'].includes(String(item.category||'').toLowerCase()) || isAquariumCreature(item));
+            }
+            function isCookingInventoryItem(item) {
+                return !!item && !isInsectoriumCreature(item) && !['insect','bug','insectorium'].includes(String(item.category||'').toLowerCase());
+            }
+            function ensureStoreOnlyCosts() {
+                (ingredients||[]).forEach(item => {
+                    if (STORE_ONLY_INGREDIENTS.has(String(item.name||'').toLowerCase())) {
+                        item.price = null;
+                        item.purchaseCost = 10;
+                        item.starPrices = {1:null,2:null,3:null};
+                        item.starTier = '';
+                    }
+                    if (hasCreatureStarVariants(item)) {
+                        item.starPrices = item.starPrices && typeof item.starPrices === 'object' ? item.starPrices : {1:null,2:null,3:null};
+                        [1,2,3].forEach(star => { if (!(star in item.starPrices)) item.starPrices[star] = null; });
+                    }
+                    if (item.rarity === 'Stellar') {
+                        item.quantity = Math.max(0,Number(item.quantity)||0) + [1,2,3].reduce((sum,star)=>sum+Math.max(0,Number(item.inventoryByStar?.[star])||0),0);
+                        item.inventoryByStar = {1:0,2:0,3:0};
+                        item.starPrices = {1:null,2:null,3:null};
+                        item.starTier = '';
+                    }
+                });
+            }
+            function renderInventorySelector() {
+                const input=document.getElementById('inventory-ingredient');
+                const list=document.getElementById('inventory-ingredient-options');
+                const starSelect=document.getElementById('inventory-star-quality');
+                if(!input||!list)return;
+                const previous=input.value;
+                list.innerHTML='';
+                (ingredients||[]).filter(isCookingInventoryItem).slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(item=>{
+                    const option=document.createElement('option');
+                    option.value=item.name;
+                    const prices=[1,2,3].map(star=>getItemStarPrice(item,star)).filter(v=>v!=null);
+                    option.label=item.rarity==='Stellar'?'Stellar · no star variants':(prices.length?'Star-quality prices available':(item.price==null?'Price not recorded':`${item.price} coins`));
+                    list.appendChild(option);
+                });
+                input.value=previous;
+                function updateStars(){
+                    if(!starSelect)return;
+                    const item=ingredients.find(x=>x.name.toLowerCase()===input.value.trim().toLowerCase());
+                    const stellar=item?.rarity==='Stellar';
+                    const hasStars=hasCreatureStarVariants(item);
+                    starSelect.disabled=!hasStars;
+                    starSelect.innerHTML=stellar?'<option value="base">Stellar · no stars</option>':hasStars?'<option value="base">No star / unspecified</option><option value="1">1★</option><option value="2">2★</option><option value="3">3★</option>':'<option value="base">No star variants</option>';
+                }
+                input.oninput=updateStars; input.onchange=updateStars; updateStars();
+            }
+            function openNewInventoryItemEditor(presetName='', quantityToAdd=0) {
+                openCompanionEditor('Add cooking inventory item',[
+                    {name:'name',label:'Item name',value:presetName},
+                    {name:'category',label:'Category',type:'select',value:'other',options:['crop','fruit','flower','mushroom','fish','seafood','other'].map(v=>({value:v,label:v[0].toUpperCase()+v.slice(1)}))},
+                    {name:'rarity',label:'Rarity',type:'select',value:'Common',options:[{value:'Common',label:'Common'},{value:'Rare',label:'Rare'},{value:'Stellar',label:'Stellar'}]},
+                    {name:'price',label:'Overall selling price (optional)',type:'number',step:'any',value:''},
+                    {name:'star1',label:'1★ selling price (optional)',type:'number',step:'any',value:''},
+                    {name:'star2',label:'2★ selling price (optional)',type:'number',step:'any',value:''},
+                    {name:'star3',label:'3★ selling price (optional)',type:'number',step:'any',value:''},
+                    {name:'image',label:'Image URL (optional)',type:'url',value:''},
+                    {name:'notes',label:'Notes',type:'textarea',value:''}
+                ],values=>{
+                    const name=values.name.trim();
+                    if(!name){alert('Please enter an item name.');return false;}
+                    if(ingredients.some(x=>x.name.toLowerCase()===name.toLowerCase())){alert('This item already exists in the Omnidex. Select it from the inventory field instead.');return false;}
+                    for(const key of ['price','star1','star2','star3'])if(values[key].trim()!==''&&(!Number.isFinite(Number(values[key]))||Number(values[key])<0)){alert('Prices must be non-negative numbers or blank.');return false;}
+                    if(values.image.trim()){try{const u=new URL(values.image.trim());if(!['http:','https:'].includes(u.protocol))throw new Error();}catch(e){alert('Please enter a valid HTTP or HTTPS image URL.');return false;}}
+                    const storeOnly=STORE_ONLY_INGREDIENTS.has(name.toLowerCase());
+                    const item={id:createId(),name,category:values.category,rarity:values.rarity,price:storeOnly?null:(values.price.trim()===''?null:Number(values.price)),purchaseCost:storeOnly?10:null,discovered:true,quantity:Math.max(0,Number(quantityToAdd)||0),inventoryByStar:{1:0,2:0,3:0},starPrices:{1:values.star1.trim()===''?null:Number(values.star1),2:values.star2.trim()===''?null:Number(values.star2),3:values.star3.trim()===''?null:Number(values.star3)},image:values.image.trim(),notes:values.notes.trim()};
+                    if(item.rarity==='Stellar')item.starPrices={1:null,2:null,3:null};
+                    else if(item.price==null){const starValues=[1,2,3].map(n=>item.starPrices[n]).filter(v=>v!=null);if(starValues.length)item.price=wholeCoins(starValues.reduce((a,b)=>a+b,0)/starValues.length);} 
+                    const inventoryInput=document.getElementById('inventory-ingredient');const inventoryQty=document.getElementById('inventory-quantity');if(inventoryInput)inventoryInput.value='';if(inventoryQty)inventoryQty.value=1;
+                    if(['fish','seafood'].includes(item.category)&&item.rarity!=='Stellar')item.starTier='1';
+                    ingredients.push(item); saveIngredients(); renderAllIngredients(); renderAllCookingDisplays();
+                });
+            }
+            function addInventory() {
+                const input=document.getElementById('inventory-ingredient');
+                const quantityInput=document.getElementById('inventory-quantity');
+                const starSelect=document.getElementById('inventory-star-quality');
+                const name=(input?.value||'').trim(); const quantity=Number(quantityInput?.value);
+                if(!name){alert('Type or select an ingredient first.');return;}
+                if(!Number.isSafeInteger(quantity)||quantity<1){alert('Please enter a valid whole quantity.');return;}
+                const item=ingredients.find(x=>x.name.toLowerCase()===name.toLowerCase());
+                if(!item){openNewInventoryItemEditor(name,quantity);return;}
+                if(!isCookingInventoryItem(item)){alert('Insectorium creatures are tracked in the Omni-Gallery and cannot be added to Cooking Inventory.');return;}
+                const star=item.rarity==='Stellar'?'base':(starSelect?.value||'base');
+                if(star==='base')item.quantity=Math.max(0,Number(item.quantity)||0)+quantity;
+                else {item.inventoryByStar=item.inventoryByStar||{1:0,2:0,3:0};item.inventoryByStar[star]=Math.max(0,Number(item.inventoryByStar[star])||0)+quantity;}
+                saveIngredients(); if(quantityInput)quantityInput.value=1; if(input)input.value=''; renderAllIngredients(); renderAllCookingDisplays();
+            }
+            function editInventoryQuantity(id) {
+                const item=ingredients.find(x=>String(x.id)===String(id)); if(!item)return;
+                const by=item.inventoryByStar||{};
+                openCompanionEditor(`Edit ${item.name} quantity`,[
+                    {name:'base',label:'Unspecified / no-star quantity',type:'number',value:item.quantity||0},
+                    {name:'star1',label:'1★ quantity',type:'number',value:by[1]||0},
+                    {name:'star2',label:'2★ quantity',type:'number',value:by[2]||0},
+                    {name:'star3',label:'3★ quantity',type:'number',value:by[3]||0}
+                ],values=>{
+                    for(const key of ['base','star1','star2','star3'])if(!Number.isSafeInteger(Number(values[key]))||Number(values[key])<0){alert('Quantities must be non-negative whole numbers.');return false;}
+                    item.quantity=Number(values.base);item.inventoryByStar={1:Number(values.star1),2:Number(values.star2),3:Number(values.star3)};
+                    if(item.rarity==='Stellar')item.inventoryByStar={1:0,2:0,3:0};
+                    saveIngredients();renderAllIngredients();renderAllCookingDisplays();
+                });
+            }
+            function renderInventory() {
+                ensureStoreOnlyCosts();
+                const grid=document.getElementById('inventory-list'); if(!grid)return;
+                const search=(document.getElementById('inventory-search')?.value||'').toLowerCase().trim();
+                const category=document.getElementById('inventory-filter')?.value||'all';
+                const owned=(ingredients||[]).filter(item=>isCookingInventoryItem(item)&&getItemTotalQuantity(item)>0);
+                const filtered=owned.filter(item=>item.name.toLowerCase().includes(search)&&(category==='all'||item.category===category)).sort((a,b)=>a.name.localeCompare(b.name));
+                const totalQuantity=owned.reduce((sum,item)=>sum+getItemTotalQuantity(item),0);
+                const totalValue=owned.reduce((sum,item)=>{const by=item.inventoryByStar||{};let v=(Number(item.quantity)||0)*(wholeCoins(item.price)??0);[1,2,3].forEach(star=>v+=(Number(by[star])||0)*(getItemStarPrice(item,star)??wholeCoins(item.price)??0));return sum+v;},0);
+                document.getElementById('inventory-counter').textContent=owned.length;
+                document.getElementById('inventory-total-quantity').textContent=totalQuantity;
+                document.getElementById('inventory-total-value').textContent=`${Math.round(totalValue).toLocaleString()} 🪙`;
+                grid.innerHTML=''; if(!filtered.length){grid.textContent='No cooking inventory items found.';return;}
+                filtered.forEach(item=>{
+                    const card=document.createElement('article');card.className='ingredient-card';card.append(createIngredientImage(item));
+                    const title=document.createElement('h3');title.textContent=item.name;card.appendChild(title);
+                    const by=item.inventoryByStar||{};
+                    if(Number(item.quantity)>0){const p=document.createElement('p');p.textContent=`No star / unspecified: ${Number(item.quantity)} owned`;card.appendChild(p);}
+                    [1,2,3].forEach(star=>{const q=Math.max(0,Number(by[star])||0);if(!q||item.rarity==='Stellar')return;const p=document.createElement('p');const price=getItemStarPrice(item,star);p.textContent=`${star}★: ${q} owned · ${price==null?'price unknown':`${price} 🪙 each`}`;card.appendChild(p);});
+                    if(STORE_ONLY_INGREDIENTS.has(item.name.toLowerCase())){const note=document.createElement('p');note.textContent='Store purchase · 10 🪙 each';card.appendChild(note);}
+                    const actions=document.createElement('div');actions.className='inventory-item-actions';
+                    const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit quantity';edit.addEventListener('click',()=>editInventoryQuantity(item.id));
+                    const clear=document.createElement('button');clear.type='button';clear.className='secondary';clear.textContent='Clear item quantity';clear.addEventListener('click',()=>{if(!confirm(`Clear all ${item.name} inventory quantities?`))return;item.quantity=0;item.inventoryByStar={1:0,2:0,3:0};saveIngredients();renderAllIngredients();renderAllCookingDisplays();});
+                    actions.append(edit,clear);card.appendChild(actions);grid.appendChild(card);
+                });
+            }
+            function getDishIngredientCostEstimate(dish) {
+                const meta=dish.recipeMeta||RECIPE_REFERENCE[RECIPE_ALIASES[dish.name]||dish.name];
+                const slots=meta?parseRecipeSlots(meta):[];let total=0;
+                const selected=Array.isArray(dish.ingredients)?dish.ingredients:[];
+                if(selected.length){
+                    for(const req of selected){const item=ingredients.find(x=>String(x.id)===String(req.ingredientId));if(!item)return null;const qty=Math.max(1,Number(req.quantity)||1);const name=item.name.toLowerCase();const unit=STORE_ONLY_INGREDIENTS.has(name)?10:(Number(req.starQuality||req.star)?getItemStarPrice(item,Number(req.starQuality||req.star)):(item.price==null?null:wholeCoins(item.price)));if(unit==null||!Number.isFinite(Number(unit)))return null;total+=Number(unit)*qty;}
+                    return wholeCoins(total);
+                }
+                if(slots.length){for(const slot of slots){const explicit=slot.text.match(/\[(Common|Rare|Stellar)\]/i)?.[1];const text=slot.text.toLowerCase();if(/\b(meat|egg|milk)\b/.test(text)){const qty=slot.quantity||1;const matches=ingredients.filter(item=>text.includes(item.name.toLowerCase()));if(matches.length){total+=10*qty;continue;}}
+                    const candidates=ingredients.filter(item=>recipeSlotMatchesIngredient(slot.text,item)&&isCookingInventoryItem(item));const creature=candidates.some(x=>['fish','seafood'].includes(String(x.category).toLowerCase()));const rarity=explicit||(creature?'Common':null);const eligible=candidates.filter(x=>!rarity||x.rarity===rarity);const prices=[];eligible.forEach(item=>{const starVals=[1,2,3].map(star=>getItemStarPrice(item,star)).filter(v=>v!=null);if(starVals.length)prices.push(...starVals);else if(item.price!=null)prices.push(Number(item.price));});if(!prices.length)return null;total+=(prices.reduce((a,b)=>a+b,0)/prices.length)*(slot.quantity||1);
+                }return wholeCoins(total);}
+                return null;
+            }
+            function openNewDishEditor() {
+                openCompanionEditor('Add a new dish',[
+                    {name:'name',label:'Dish name',value:''},
+                    {name:'sellingPrice',label:'Observed selling price override (optional; blank calculates automatically)',type:'number',step:'any',value:''},
+                    {name:'discovered',label:'Recipe discovery',type:'select',value:'false',options:[{value:'false',label:'Not discovered'},{value:'true',label:'Discovered'}]},
+                    {name:'proficiency',label:'Current dish proficiency',type:'select',value:'Beginner',options:[{value:'Beginner',label:'Beginner (+0%)'},{value:'Proficient',label:'Proficient (+10%)'},{value:'Mastered',label:'Mastered (+15%)'},{value:'Perfect',label:'Perfect (+20%)'}]},
+                    {name:'image',label:'Dish image URL (optional)',type:'url',value:''},
+                    {name:'tier',label:'Dish tier / base price',type:'select',value:'Uncommon',options:[{value:'Uncommon',label:'Uncommon · 10 🪙 base'},{value:'Rare',label:'Rare · 20 🪙 base'},{value:'Stellar',label:'Stellar · 50 🪙 base'},{value:'Miracle Feast',label:'Miracle Feast · 200 🪙 base'}]},
+                    {name:'appliance',label:'Appliance',type:'select',value:'Cooking Pot',options:['Cooking Pot','Oven','Blender','Other'].map(x=>({value:x,label:x}))},
+                    {name:'ingredients',label:'Ingredients (one per line; e.g. “Milk” or “Fish [2★] x 2”)',type:'textarea',value:''},
+                    {name:'strength',label:'Strength restored (number)',type:'number',value:''},
+                    {name:'buff',label:'Buff (optional)',value:''},
+                    {name:'notes',label:'Notes (optional)',type:'textarea',value:''}
+                ],values=>{
+                    const name=values.name.trim();if(!name){alert('Please enter a dish name.');return false;}if(cookingDishes.some(x=>x.name.toLowerCase()===name.toLowerCase())){alert('This dish already exists.');return false;}
+                    if(values.sellingPrice.trim()!==''&&(!Number.isFinite(Number(values.sellingPrice))||Number(values.sellingPrice)<0)){alert('Enter a valid selling price or leave it blank.');return false;}
+                    if(values.image.trim()){try{const u=new URL(values.image.trim());if(!['http:','https:'].includes(u.protocol))throw new Error();}catch(e){alert('Please enter a valid HTTP or HTTPS image URL.');return false;}}
+                    const reqs=[];const slotParts=[];const lines=values.ingredients.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
+                    for(const line of lines){const m=line.match(/^(.*?)\s*(?:\[(\d)★\])?(?:\s*(?:x|×)\s*(\d+))?$/i);const itemName=(m?m[1]:line).trim();const starQuality=m&&m[2]?Number(m[2]):0;const qty=m&&m[3]?Math.max(1,Math.min(20,Number(m[3]))):1;const item=ingredients.find(x=>x.name.toLowerCase()===itemName.toLowerCase());if(!item){alert(`“${itemName}” is not in the Omnidex yet. Add it there first, then add this dish.`);return false;}if(starQuality&&item.rarity==='Stellar'){alert(`${item.name} is Stellar quality and does not use star variants.`);return false;}reqs.push({ingredientId:item.id,quantity:qty,starQuality});slotParts.push(`${item.name}${starQuality?` [${starQuality}★]`:''}${qty>1?` ×${qty}`:''}`);} 
+                    const strength=values.strength.trim()===''?null:Number(values.strength);if(strength!==null&&(!Number.isFinite(strength)||strength<0)){alert('Strength must be a non-negative number.');return false;}
+                    const recipeMeta=[slotParts.join(' + '),values.appliance,values.tier,'Custom',null,strength,values.buff.trim()||'—'];
+                    cookingDishes.push({id:createId(),name,sellingPrice:values.sellingPrice.trim()===''?null:Number(values.sellingPrice),discovered:values.discovered==='true',proficiency:values.proficiency,image:values.image.trim(),recipeMeta,ingredients:reqs,notes:values.notes.trim(),referenceProfit:null,investigating:false});
+                    saveCookingDishes();renderAllCookingDisplays();
+                });
+            }
+            function editCookingDish(id) {
+                const dish=cookingDishes.find(x=>String(x.id)===String(id));if(!dish)return;
+                const meta=dish.recipeMeta||RECIPE_REFERENCE[RECIPE_ALIASES[dish.name]||dish.name]||[];
+                const saved=Array.isArray(dish.ingredients)?dish.ingredients:[];
+                const ingredientText=saved.length?saved.map(req=>{const item=ingredients.find(x=>String(x.id)===String(req.ingredientId));return item?`${item.name}${Number(req.starQuality||req.star)?` [${Number(req.starQuality||req.star)}★]`:''}${Number(req.quantity)>1?` x ${req.quantity}`:''}`:'';}).filter(Boolean).join('\n'):'';
+                openCompanionEditor('Edit dish',[
+                    {name:'name',label:'Dish name',value:dish.name},
+                    {name:'sellingPrice',label:'Observed selling price override (optional; blank calculates automatically)',type:'number',step:'any',value:dish.sellingPrice??''},
+                    {name:'discovered',label:'Recipe discovery',type:'select',value:dish.discovered?'true':'false',options:[{value:'false',label:'Not discovered'},{value:'true',label:'Discovered'}]},
+                    {name:'proficiency',label:'Current dish proficiency',type:'select',value:dish.proficiency||'Beginner',options:[{value:'Beginner',label:'Beginner (+0%)'},{value:'Proficient',label:'Proficient (+10%)'},{value:'Mastered',label:'Mastered (+15%)'},{value:'Perfect',label:'Perfect (+20%)'}]},
+                    {name:'image',label:'Dish image URL (optional)',type:'url',value:dish.image||''},
+                    {name:'tier',label:'Dish tier / base price',type:'select',value:meta[2]||'Uncommon',options:[{value:'Uncommon',label:'Uncommon · 10 🪙 base'},{value:'Rare',label:'Rare · 20 🪙 base'},{value:'Stellar',label:'Stellar · 50 🪙 base'},{value:'Miracle Feast',label:'Miracle Feast · 200 🪙 base'}]},
+                    {name:'appliance',label:'Appliance',type:'select',value:meta[1]||'Cooking Pot',options:['Cooking Pot','Oven','Blender','Other'].map(x=>({value:x,label:x}))},
+                    {name:'ingredients',label:'Ingredients (one per line; e.g. “Milk” or “Fish [2★] x 2”)',type:'textarea',value:ingredientText},
+                    {name:'strength',label:'Strength restored',type:'number',value:meta[5]??''},
+                    {name:'buff',label:'Buff (optional)',value:meta[6]&&meta[6]!=='—'?meta[6]:''},
+                    {name:'notes',label:'Notes',type:'textarea',value:dish.notes||''}
+                ],values=>{
+                    const name=values.name.trim();if(!name){alert('Dish name cannot be empty.');return false;}if(cookingDishes.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){alert('Another dish already uses this name.');return false;}
+                    if(values.sellingPrice.trim()!==''&&(!Number.isFinite(Number(values.sellingPrice))||Number(values.sellingPrice)<0)){alert('Enter a valid selling price or leave it blank.');return false;}
+                    if(values.image.trim()){try{const u=new URL(values.image.trim());if(!['http:','https:'].includes(u.protocol))throw new Error();}catch(e){alert('Please enter a valid HTTP or HTTPS image URL.');return false;}}
+                    const reqs=[],slots=[],editedLines=values.ingredients.split(/\n|,/).map(x=>x.trim()).filter(Boolean);for(const line of editedLines){const m=line.match(/^(.*?)\s*(?:\[(\d)★\])?(?:\s*(?:x|×)\s*(\d+))?$/i);const nm=(m?m[1]:line).trim(),starQuality=m&&m[2]?Number(m[2]):0,qty=m&&m[3]?Math.max(1,Math.min(20,Number(m[3]))):1;const item=ingredients.find(x=>x.name.toLowerCase()===nm.toLowerCase());if(!item){alert(`“${nm}” is not in the Omnidex. Add it there first.`);return false;}if(starQuality&&item.rarity==='Stellar'){alert(`${item.name} is Stellar quality and does not use star variants.`);return false;}reqs.push({ingredientId:item.id,quantity:qty,starQuality});slots.push(`${item.name}${starQuality?` [${starQuality}★]`:''}${qty>1?` ×${qty}`:''}`);} 
+                    const strength=values.strength.trim()===''?null:Number(values.strength);if(strength!==null&&(!Number.isFinite(strength)||strength<0)){alert('Strength must be a non-negative number.');return false;}
+                    dish.name=name;dish.sellingPrice=values.sellingPrice.trim()===''?null:Number(values.sellingPrice);dish.discovered=values.discovered==='true';dish.proficiency=values.proficiency;dish.image=values.image.trim();dish.ingredients=editedLines.length?reqs:saved;dish.recipeMeta=[editedLines.length?slots.join(' + '):(meta[0]||''),values.appliance,values.tier,meta[3]||'Custom',meta[4]??null,strength,values.buff.trim()||'—'];dish.notes=values.notes.trim();dish.referenceProfit=null;
+                    saveCookingDishes();renderAllCookingDisplays();
+                });
+            }
+            function createDishImage(name,customImage='') {
+                const frame=document.createElement('div');frame.className='dish-image-frame';const img=document.createElement('img');img.style.cssText='width:100%;height:128px;display:block;object-fit:contain;object-position:center;background:transparent;border-radius:10px';img.src=customImage||catalogImageUrl(name,'recipe');img.alt=name;img.loading='lazy';
+                img.onerror=()=>{if(img.dataset.miracleFallback==='yes'){frame.innerHTML='<span aria-label="Dish artwork unavailable">🍲</span>';return;}img.dataset.miracleFallback='yes';resolveMiracleParadeImage(name,'recipes').then(url=>{if(url)img.src=url;else frame.innerHTML='<span aria-label="Dish artwork unavailable">🍲</span>';});};frame.appendChild(img);return frame;
+            }
+            const miracleIconCache={};
+            const miracleIconGroupCache={};
+            async function resolveMiracleParadeImage(name,group='creatures') {
+                const key=`${group}:${name.toLowerCase()}`;
+                if(key in miracleIconCache)return miracleIconCache[key];
+                try {
+                    if(!miracleIconGroupCache[group]) {
+                        miracleIconGroupCache[group]=(async()=>{
+                            const res=await fetch(`https://api.miracleparade.com/v1/icons?group=${encodeURIComponent(group)}&lang=eng`);
+                            if(!res.ok)throw new Error('Icon API unavailable');
+                            const payload=await res.json();
+                            return Array.isArray(payload)?payload:(payload.icons||payload.items||payload.data||payload.results||[]);
+                        })();
+                    }
+                    const rows=await miracleIconGroupCache[group];
+                    const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+                    const row=rows.find(entry=>norm(entry.name?.eng||entry.name||entry.title?.eng||entry.title||entry.label||entry.display_name)===norm(name));
+                    if(row) {
+                        const candidates=[row.webp,row.small,row.icon,row.image,row.url,row.src,row.png,row.webp_url,row.image_url,row.icon_url,row.small_url,row.large_url,row.links?.small,row.links?.webp,row.links?.large,row.assets?.webp,row.assets?.png];
+                        const url=candidates.find(value=>typeof value==='string'&&/^https?:\/\//i.test(value));
+                        if(url){miracleIconCache[key]=url;return url;}
+                    }
+                } catch(error) { console.warn('Miracle Parade image lookup unavailable for',name,error); }
+                miracleIconCache[key]=null;
+                return null;
+            }
+            function createIngredientImage(item) {
+                const wrapper=document.createElement('div');const plant=['crop','flower','fruit','mushroom','vegetable','grain','seed'].includes(String(item.category||'').toLowerCase());const img=document.createElement('img');img.className='item-image';img.style.cssText='width:100%;height:128px;display:block;object-fit:contain;object-position:center;background:transparent;border-radius:10px';img.src=item.image||catalogImageUrl(item.name,plant?'crop':'creature');img.alt=item.name;img.loading='lazy';
+                img.onerror=()=>{if(img.dataset.apiAttempted==='yes'){wrapper.innerHTML='';wrapper.appendChild(createImagePlaceholder());return;}img.dataset.apiAttempted='yes';resolveMiracleParadeImage(item.name,plant?'crops':'creatures').then(url=>{if(url)img.src=url;else{wrapper.innerHTML='';wrapper.appendChild(createImagePlaceholder());}});};wrapper.appendChild(img);return wrapper;
+            }
+            function saveIngredients() {
+                try { ensureStoreOnlyCosts(); localStorage.setItem(INGREDIENT_STORAGE_KEY,JSON.stringify(ingredients)); }
+                catch(error) { console.error('Unable to save ingredient database:',error); alert('Unable to save ingredient database.'); }
+            }
+            // Store-only staples are purchased for 10 Dough; their ordinary resale price is intentionally not used.
+            ensureStoreOnlyCosts();
+
+            function calculateCookingProfit() {
+                const recipe=getCookingRecipe();
+                const sellingRaw=document.getElementById('cooking-selling-price')?.value??'';
+                const sellingPrice=sellingRaw===''?null:wholeCoins(sellingRaw);
+                let ingredientValue=0;const unknown=[];const breakdown=document.getElementById('cooking-ingredient-breakdown');if(breakdown)breakdown.innerHTML='';
+                recipe.forEach(req=>{
+                    const item=ingredients.find(x=>String(x.id)===String(req.ingredientId));if(!item){unknown.push('Missing ingredient');return;}
+                    const storeOnly=STORE_ONLY_INGREDIENTS.has(item.name.toLowerCase());
+                    const unit=storeOnly?10:(req.starQuality?getItemStarPrice(item,req.starQuality):wholeCoins(item.price));
+                    if(unit==null){unknown.push(`${item.name}${req.starQuality?` (${req.starQuality}★)`:''}`);return;}
+                    const subtotal=unit*req.quantity;ingredientValue+=subtotal;
+                    if(breakdown){const line=document.createElement('div');line.className='cooking-breakdown-line';line.textContent=`${item.name} ×${req.quantity}: ${unit} × ${req.quantity} = ${subtotal} 🪙${storeOnly?' (store purchase cost)':''}`;breakdown.appendChild(line);}
+                });
+                const ingredientDisplay=document.getElementById('cooking-ingredient-value'),sellingDisplay=document.getElementById('cooking-total-selling'),breakEvenDisplay=document.getElementById('cooking-break-even'),profitDisplay=document.getElementById('cooking-profit-result'),statusDisplay=document.getElementById('cooking-result-status'),outcomeLabel=document.getElementById('cooking-outcome-label');
+                if(ingredientDisplay)ingredientDisplay.textContent=unknown.length?`${ingredientValue} 🪙 + unknown`:`${ingredientValue} 🪙`;
+                if(sellingDisplay)sellingDisplay.textContent=sellingPrice==null?'Unknown':`${sellingPrice} 🪙`;
+                if(breakEvenDisplay)breakEvenDisplay.textContent=unknown.length?'Incomplete data':`${ingredientValue} 🪙`;
+                if(!recipe.length||unknown.length||sellingPrice==null){if(profitDisplay){profitDisplay.textContent=!recipe.length?'Awaiting recipe':unknown.length?'Incomplete data':'Awaiting price';profitDisplay.className='';}if(outcomeLabel)outcomeLabel.textContent='Profit From Cooking / Loss From Cooking';if(statusDisplay)statusDisplay.textContent=!recipe.length?'Choose a dish and its recipe ingredients.':unknown.length?`Add missing star/selling prices in Omnidex for: ${[...new Set(unknown)].join(', ')}.`:'Add the observed dish selling price in the Dish Encyclopedia to calculate profit.';return;}
+                const profit=sellingPrice-ingredientValue;if(outcomeLabel)outcomeLabel.textContent=profit>0?'Profit From Cooking':profit<0?'Loss From Cooking':'Break-Even';if(profitDisplay){profitDisplay.textContent=`${profit>0?'+':''}${profit} 🪙`;profitDisplay.className=profit>0?'success':profit<0?'loss':'neutral';}
+                if(statusDisplay)statusDisplay.textContent=profit===0?'This recipe breaks even after ingredient costs and store purchases. Proficiency can increase the dish sale price.':profit>0?'🎉 Cooking earns more than the recorded ingredient value and store purchase costs.':'The ingredient value and store purchase costs exceed the recorded dish selling price.';
+            }
+            function getDishSellingPrice(dish) {
+                if(dish?.sellingPrice!=null&&dish.sellingPrice!=='')return wholeCoins(dish.sellingPrice);
+                if(!dish)return null;
+                const ingredientValue=getDishIngredientCostEstimate(dish);if(ingredientValue==null)return null;
+                const meta=dish.recipeMeta||RECIPE_REFERENCE[RECIPE_ALIASES[dish.name]||dish.name]||[];
+                const tier=String(meta[2]||'Uncommon').toLowerCase();
+                const group=String(meta[3]||'').toLowerCase();
+                const floor=(group.includes('miracle feast')||tier.includes('miracle feast'))?200:(tier==='stellar'?50:tier==='rare'?20:10);
+                const bonus=({Beginner:0,Proficient:.10,Mastered:.15,Perfect:.20})[dish.proficiency||'Beginner']??0;
+                return wholeCoins((floor+ingredientValue)*(1+bonus));
+            }
+</script>
     </body>
 </html>
