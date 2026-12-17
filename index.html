@@ -4262,7 +4262,7 @@
                 return value == null || value === '' ? null : wholeCoins(value);
             }
 
-            const FERTILIZER_COOLDOWN_MS = 9 * 60 * 60 * 1000;
+            const FERTILIZER_COOLDOWN_MS = (9 * 60 + 20) * 60 * 1000;
             function formatFertilizerCountdown(completedAt) {
                 const remaining = Math.max(0, FERTILIZER_COOLDOWN_MS - (Date.now() - Number(completedAt)));
                 const hours = Math.floor(remaining / 3600000);
