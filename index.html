@@ -902,12 +902,16 @@
             </nav>
 
             <!-- ==========================================
-                 DAILY TASKS
+                 DAILY TASKS TAB
             ========================================== -->
             <section id="daily" class="section active">
                 <div class="card section-card redemption-section-card">
                     <div class="redemption-reminder" id="redemption-reminder"></div>
                 </div>
+
+                <!-- ==========================================
+                     DAILY TASKS
+                ========================================== -->
                 <div class="card daily-tasks-card">
                     <h2>📅 Daily Tasks</h2>
                     <!-- <p class="subtitle">Daily tasks automatically reset at 3:00 AM PST.</p> -->
@@ -916,9 +920,17 @@
                     <hr style="border: 1px solid var(--border); border-radius: 5px;">
                     <div id="daily-list"></div>
                 </div>
+
+                <!-- ==========================================
+                     WEEKEND TASKS
+                ========================================== -->
                 <div class="card section-card weekend-tasks-card" style="margin-top:12px; padding-top: 8px;">
                     <div id="weekend-list"></div>
                 </div>
+
+                <!-- ==========================================
+                     ADD NEW TASK
+                ========================================== -->
                 <div class="card section-card add-task-card">
                     <h2>➕ Add Task</h2>
                     <div class="flex" style="padding-top:8px; border-bottom: 1px solid rgba(120, 120, 120, .2);">
@@ -3511,18 +3523,16 @@
             ========================================== */
             const TASK_GROUPS = {
                 "immediate": [
-                            "Daily Login Rewards", 
-                    "Claim First Daily Footprint", 
-    
-                ], 
-                "high": [
+                    "Claim First Daily Footprint",
                     "Buy 1st Star Anchor - Loomix Mart",
                     "Buy 2nd Star Anchor - Loomix Mart", 
-                    "Buy 3rd Star Anchor - Loomix Mart",  
+                    "Buy 3rd Star Anchor - Loomix Mart",
+                    "Starsea Voyage - Visit 1 New Planet",
                     "Snowfall Daily Footprint (1)", 
                     "Snowfall Daily Footprint (2)", 
                     "Snowfall Daily Footprint (3)", 
                     "Snowfall Daily Footprint (4)", 
+                    "Cooking - Max Daily Limit",  
                     "Deliver StarDash Order (1)", 
                     "Deliver StarDash Order (2)", 
                     "Deliver StarDash Order (3)", 
@@ -3530,8 +3540,19 @@
                     "Collect Shooting Star (1)", 
                     "Collect Shooting Star (2)", 
                     "Collect Shooting Star (3)", 
-                    "Starsea Voyage - Visit 1 New Planet", 
-                    "Answer Mors Trivia Question", 
+                    "Find and Break All Rocks",
+                    "Catch Golden Fish - River", 
+                    "Catch Golden Fish - Sea", 
+                    "Manage Farm and Crops", 
+                    "Water Plants - Max 10 Pairs (Crossbreeding)", 
+                    "Daily Login Rewards",
+                    "Galactic Bazaar - Claim Free Ticket", 
+                    "Galactic Bazaar - Daily Quest (1)", 
+                    "Galactic Bazaar - Daily Quest (2)", 
+                    "Galactic Bazaar - Earn 80 Daily Jellies", 
+                ], 
+                "high": [
+                    "Complete Memo Tasks / Neighbor Requests", 
                     "Chat with Yunguo", 
                     "Give Yunguo a gift", 
                     "Send Msafiri on an Expedition", 
@@ -3547,27 +3568,17 @@
                     "Buy Hat from Dorjelang", 
                     "Chat with Dorjelang", 
                     "Give Dorjelang a gift", 
-                    "Complete Memo Tasks / Neighbor Requests", 
-                    "Cooking - Max Daily Limit", 
-                    "Catch Golden Fish - River", 
-                    "Catch Golden Fish - Sea", 
-                    "Find and Break All Rocks",
                     "Collect Tree Inspo Card (1)", 
                     "Collect Tree Inspo Card (2)",  
                     "Collect Tree Inspo Card (3)",  
-                    "Collect Tree Inspo Card (3)", 
+                    "Collect Tree Inspo Card (3)",  
+                    "Answer Mors Trivia Question", 
                     "Buy Hexia Inspo Gift Box I",
                     "Buy Hexia Inspo Gift Box II",
                     "Buy Hexia Inspo Gift Box III",
                     "Buy Taffeh Inspo Gift Box I",
                     "Buy Taffeh Inspo Gift Box II",
                     "Buy Taffeh Inspo Gift Box III",
-                    "Galactic Bazaar - Claim Free Ticket", 
-                    "Galactic Bazaar - Daily Quest (1)", 
-                    "Galactic Bazaar - Daily Quest (2)", 
-                    "Galactic Bazaar - Earn 80 Daily Jellies", 
-                    "Water Plants - Max 10 Pairs (Crossbreeding)", 
-                    "Manage Farm and Crops", 
                     "Sell Crops at Greenmarket"
                 ], 
                 "medium": [
@@ -6601,7 +6612,7 @@
                 const timestamp=getFertilizerTimerTimestamp();
                 card.innerHTML='';
                 const heading=document.createElement('h3');heading.textContent='🌱 Fertilizer Cooldown';card.appendChild(heading);
-                const explanation=document.createElement('p');explanation.className='small';explanation.textContent='Cooldown: 9 hours 20 minutes. This is a rolling timer, not a three-times-per-day checklist.';card.appendChild(explanation);
+                const explanation=document.createElement('p');explanation.className='small';explanation.textContent='Current Cooldown: 9 hours 20 minutes.';card.appendChild(explanation);
                 const status=document.createElement('p');status.id='fertilizer-timer-status';status.className='fertilizer-timer-status';
                 if(!timestamp)status.textContent='No fertilizer time recorded yet. Start the timer when you apply fertilizer.';
                 else {
