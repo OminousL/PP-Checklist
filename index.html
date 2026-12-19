@@ -3540,9 +3540,10 @@
                     "Collect Shooting Star (1)", 
                     "Collect Shooting Star (2)", 
                     "Collect Shooting Star (3)", 
+                    "Collect Starry Surprise Balloon (1)",
+                    "Collect Starry Surprise Balloon (2)",
+                    "Collect Starry Surprise Balloon (3)",
                     "Find and Break All Rocks",
-                    "Catch Golden Fish - River", 
-                    "Catch Golden Fish - Sea", 
                     "Manage Farm and Crops", 
                     "Water Plants - Max 10 Pairs (Crossbreeding)", 
                     "Daily Login Rewards",
@@ -3555,19 +3556,29 @@
                     "Complete Memo Tasks / Neighbor Requests", 
                     "Chat with Yunguo", 
                     "Give Yunguo a gift", 
+                    "Eat meal with Yunguo",
+                    "Have Yunguo follow you",
                     "Send Msafiri on an Expedition", 
                     "Chat with Msafiri", 
-                    "Give Msafiri a gift", 
+                    "Give Msafiri a gift",  
+                    "Eat meal with Msafiri",
                     "Play Lucky Lodes with Rebella (1)", 
                     "Play Lucky Lodes with Rebella (2)", 
                     "Play Lucky Lodes with Rebella (3)", 
                     "Chat with Rebella", 
                     "Give Rebella a gift", 
-                    "Chat with Heyu", 
-                    "Give Heyu a gift", 
+                    "Eat meal with Rebella",
+                    "Plushie Exchange with Medowlyn", 
+                    "Chat with Medowlyn", 
+                    "Give Medowlyn a gift",  
+                    "Eat meal with Medowlyn",  
                     "Buy Hat from Dorjelang", 
                     "Chat with Dorjelang", 
-                    "Give Dorjelang a gift", 
+                    "Give Dorjelang a gift",  
+                    "Eat meal with Dorjelang",
+                    "Chat with Heyu", 
+                    "Give Heyu a gift",  
+                    "Eat meal with Heyu",
                     "Collect Tree Inspo Card (1)", 
                     "Collect Tree Inspo Card (2)",  
                     "Collect Tree Inspo Card (3)",  
@@ -6694,6 +6705,661 @@
                 updateFertilizerCountdowns();
             });
 
+
+/* =========================================================
+   RUDEMANGO COMPANION — DECEMBER UI / PERFORMANCE PATCH
+   Manual reference values belong in PP_MANUAL_REFERENCE_OVERRIDES.
+========================================================= */
+const PP_MANUAL_REFERENCE_OVERRIDES = {
+    ingredients: {
+        // Add verified values here. Example:
+        // 'Golden Trout': { price: 123, image: 'https://example.com/golden-trout.webp' }
+        // Leave fields out until you have verified values; null/blank means "no override".
+    },
+    dishes: {
+        // Example: 'Dish Name': { basePrice: 42, strength: 50 }
+    }
+};
+function ppApplyManualReferenceOverrides() {
+    if (!Array.isArray(ingredients)) return;
+    Object.entries(PP_MANUAL_REFERENCE_OVERRIDES.ingredients || {}).forEach(([name, data]) => {
+        let item = ingredients.find(x => ppNorm(x.name) === ppNorm(name));
+        if (!item && data && data.addIfMissing) {
+            item = { id:createId(), name, category:data.category || 'other', rarity:data.rarity || '',
+                price:null, discovered:false, quantity:0, inventoryByStar:{1:0,2:0,3:0},
+                starPrices:{1:null,2:null,3:null}, image:'', notes:'' };
+            ingredients.push(item);
+        }
+        if (!item || !data) return;
+        if (Number.isFinite(Number(data.price)) && data.price !== '' && data.price !== null) {
+            item.price = Math.round(Number(data.price));
+            item.priceSource = 'Manual reference';
+        }
+        if (typeof data.image === 'string' && data.image.trim()) item.image = data.image.trim();
+        if (data.category) item.category = data.category;
+        if (data.rarity) item.rarity = data.rarity;
+        if (data.starPrices && typeof data.starPrices === 'object') {
+            item.starPrices = item.starPrices || {1:null,2:null,3:null};
+            [1,2,3].forEach(n => {
+                const v = data.starPrices[n];
+                if (v !== null && v !== '' && Number.isFinite(Number(v))) item.starPrices[n] = Math.round(Number(v));
+            });
+        }
+    });
+    Object.entries(PP_MANUAL_REFERENCE_OVERRIDES.dishes || {}).forEach(([name, data]) => {
+        const dish = (cookingDishes || []).find(x => ppNorm(x.name) === ppNorm(name));
+        if (!dish || !data) return;
+        if (data.basePrice !== undefined && data.basePrice !== null && Number.isFinite(Number(data.basePrice))) dish.basePrice = Number(data.basePrice);
+        if (data.strength !== undefined && Number.isFinite(Number(data.strength))) {
+            dish.manualStrength = Number(data.strength);
+        }
+    });
+}
+function ppMergeIngredientData(target, source) {
+    if (!target || !source || target === source) return;
+    target.quantity = (Number(target.quantity)||0) + (Number(source.quantity)||0);
+    target.inventoryByStar = target.inventoryByStar || {1:0,2:0,3:0};
+    [1,2,3].forEach(n => target.inventoryByStar[n] = (Number(target.inventoryByStar[n])||0) + (Number(source.inventoryByStar?.[n])||0));
+    target.discovered = !!(target.discovered || source.discovered);
+    if (target.price == null && source.price != null) target.price = source.price;
+    if (!target.image && source.image) target.image = source.image;
+    if (!target.rarity && source.rarity) target.rarity = source.rarity;
+    if (!target.notes && source.notes) target.notes = source.notes;
+    if (target.starPrices) [1,2,3].forEach(n => { if (target.starPrices[n] == null && source.starPrices?.[n] != null) target.starPrices[n] = source.starPrices[n]; });
+}
+function ppCleanOmnidexOnce() {
+    const marker = 'pp_omnidex_canonical_cleanup_v2';
+    if (localStorage.getItem(marker) === '1' || !Array.isArray(ingredients)) return;
+    const aliases = {
+        'Black Grab':'Black Crab',
+        'Red Garrato':'Red Garra',
+        'Stripped Hermit Crab':'Striped Hermit Crab',
+        'Yellow Seabream':'Yellowfin Seabream',
+        'Dragonfruit':'Dragon Fruit',
+        'Mosquito Fish':'Mosquitofish',
+        'Zebra Fish':'Zebrafish'
+    };
+    Object.entries(aliases).forEach(([oldName, canonicalName]) => {
+        const oldItems = ingredients.filter(x => ppNorm(x.name) === ppNorm(oldName));
+        oldItems.forEach(old => {
+            const canonical = ingredients.find(x => x !== old && ppNorm(x.name) === ppNorm(canonicalName));
+            if (canonical) {
+                ppMergeIngredientData(canonical, old);
+                ingredients = ingredients.filter(x => x !== old);
+            } else old.name = canonicalName;
+        });
+    });
+    const flat = ingredients.filter(x => ppNorm(x.name) === ppNorm('Flat-Clawed Hermit Crab'));
+    if (flat.length > 1) {
+        const keep = flat[0];
+        flat.slice(1).forEach(dupe => { ppMergeIngredientData(keep, dupe); ingredients = ingredients.filter(x => x !== dupe); });
+    }
+    localStorage.setItem(marker, '1');
+    saveIngredients();
+}
+const ppOriginalLoadIngredients = loadIngredients;
+loadIngredients = function(...args) {
+    const result = ppOriginalLoadIngredients.apply(this,args);
+    ppCleanOmnidexOnce();
+    ppApplyManualReferenceOverrides();
+    return result;
+};
+const ppOriginalLoadCookingDishes = loadCookingDishes;
+loadCookingDishes = function(...args) {
+    const result = ppOriginalLoadCookingDishes.apply(this,args);
+    ppApplyManualReferenceOverrides();
+    return result;
+};
+
+/* The requested task order and complete task names. Existing completion is migrated by task name. */
+TASK_GROUPS.immediate = [
+    'Claim First Daily Footprint',
+    'Buy 1st Star Anchor - Loomix Mart',
+    'Buy 2nd Star Anchor - Loomix Mart',
+    'Buy 3rd Star Anchor - Loomix Mart',
+    'Starsea Voyage - Visit 1 New Planet',
+    'Snowfall Daily Footprint (1)',
+    'Snowfall Daily Footprint (2)',
+    'Snowfall Daily Footprint (3)',
+    'Snowfall Daily Footprint (4)',
+    'Cooking - Max Daily Limit',
+    'Deliver StarDash Order (1)',
+    'Deliver StarDash Order (2)',
+    'Deliver StarDash Order (3)',
+    'Collect Drifting Star - Beach',
+    'Collect Shooting Star (1)',
+    'Collect Shooting Star (2)',
+    'Collect Shooting Star (3)',
+    'Find and Break All Rocks',
+    'Catch Golden Fish - River',
+    'Catch Golden Fish - Sea',
+    'Manage Farm and Crops',
+    'Water Plants - Max 10 Pairs (Crossbreeding)',
+    'Daily Login Rewards',
+    'Galactic Bazaar - Claim Free Ticket',
+    'Galactic Bazaar - Daily Quest (1)',
+    'Galactic Bazaar - Daily Quest (2)',
+    'Galactic Bazaar - Earn 80 Daily Jellies'
+];
+TASK_GROUPS.high = [
+    'Complete Memo Tasks / Neighbor Requests',
+    'Chat with Yunguo',
+    'Give Yunguo a gift',
+    'Eat meal with Yunguo',
+    'Have Yunguo follow you',
+    'Send Msafiri on an Expedition',
+    'Chat with Msafiri',
+    'Give Msafiri a gift',
+    'Eat meal with Msafiri',
+    'Play Lucky Lodes with Rebella (1)',
+    'Play Lucky Lodes with Rebella (2)',
+    'Play Lucky Lodes with Rebella (3)',
+    'Chat with Rebella',
+    'Give Rebella a gift',
+    'Eat meal with Rebella',
+    'Plushie Exchange with Medowlyn',
+    'Chat with Medowlyn',
+    'Give Medowlyn a gift',
+    'Eat meal with Medowlyn',
+    'Buy Hat from Dorjelang',
+    'Chat with Dorjelang',
+    'Give Dorjelang a gift',
+    'Eat meal with Dorjelang',
+    'Chat with Heyu',
+    'Give Heyu a gift',
+    'Eat meal with Heyu',
+    'Collect Tree Inspo Card (1)',
+    'Collect Tree Inspo Card (2)',
+    'Collect Tree Inspo Card (3)',
+    'Answer Mors Trivia Question',
+    'Buy Hexia Inspo Gift Box I',
+    'Buy Hexia Inspo Gift Box II',
+    'Buy Hexia Inspo Gift Box III',
+    'Buy Taffeh Inspo Gift Box I',
+    'Buy Taffeh Inspo Gift Box II',
+    'Buy Taffeh Inspo Gift Box III',
+    'Sell Crops at Greenmarket'
+];
+TASK_GROUPS.medium = [
+    "Check Glenn's Goods", 'Chop Remaining Trees', 'Refill Visitor Gifts',
+    'Refill Trading Post', 'Write Star Note (1)', 'Write Star Note (2)', 'Write Star Note (3)'
+];
+TASK_GROUPS.low = [
+    'Visit Friends / Acquaintances - Strengthen Friendships, Water Flowers, Like & Comment',
+    'Check for New Dishes to Cook', 'Check for New Crafting Items',
+    'Check for New Vignettes - Craft & Buy Items',
+    'Visit Other Planets - Buy Daily Item (1), Like & Comment',
+    'Visit Other Planets - Buy Daily Item (2), Like & Comment',
+    'Visit Other Planets - Buy Daily Item (3), Like & Comment',
+    'Visit Other Planets - Buy Daily Item (4), Like & Comment',
+    'Visit Other Planets - Buy Daily Item (5), Like & Comment',
+    'Post on MiniCorner'
+];
+TASK_GROUPS.weekend = [
+    'Starsea Voyage - Use Saved Star Anchors',
+    'Invite Neighbor for Saturday Meal',
+    'Invite Neighbor for Sunday Meal',
+    'Read Star Notes'
+];
+/* Force one migration to the newly requested defaults; matching task completion is preserved. */
+if (localStorage.getItem('pp_task_defaults_layout_v3') !== '1') {
+    localStorage.removeItem(DEFAULTS_KEY);
+    localStorage.setItem('pp_task_defaults_layout_v3', '1');
+}
+TASK_LABELS.immediate = '⚡ Do Immediately — Time-sensitive';
+TASK_LABELS.high = '⭐ High Priority';
+TASK_LABELS.medium = '🌿 Medium Priority';
+TASK_LABELS.low = '☁️ Low Priority';
+TASK_LABELS.weekend = '🗓️ Weekend Tasks';
+
+function ppLinkTaskNeighborNames() {
+    const links = {
+        'Give Yunguo a gift':'https://gameta.gg/petit-planet/neighbors/yunguo/',
+        'Give Msafiri a gift':'https://gameta.gg/petit-planet/neighbors/msafiri/',
+        'Give Rebella a gift':'https://gameta.gg/petit-planet/neighbors/rebella/',
+        'Give Heyu a gift':'https://gameta.gg/petit-planet/neighbors/heyu/',
+        'Give Medowlyn a gift':'https://gameta.gg/petit-planet/neighbors/medowlyn/',
+        'Give Dorjelang a gift':'https://gameta.gg/petit-planet/neighbors/dorjelang/'
+    };
+    document.querySelectorAll('.task-name').forEach(node => {
+        const label = node.textContent.trim();
+        const url = links[label];
+        if (!url || node.querySelector('a')) return;
+        const match = label.match(/^Give (.+?) a gift$/);
+        if (!match) return;
+        node.textContent = '';
+        const lead = document.createTextNode('Give ');
+        const anchor = document.createElement('a');
+        anchor.href = url; anchor.target = '_blank'; anchor.rel = 'noopener';
+        anchor.textContent = match[1];
+        const tail = document.createTextNode(' a gift');
+        node.append(lead, anchor, tail);
+    });
+}
+const ppOriginalRenderDailyTasks = renderDailyTasks;
+renderDailyTasks = function() {
+    ppOriginalRenderDailyTasks();
+    ppLinkTaskNeighborNames();
+};
+
+const PP_FERTILIZER_COOLDOWN_KEY = 'pp_fertilizer_cooldown_minutes_v2';
+function ppGetFertilizerCooldownMs() {
+    const raw = Number(localStorage.getItem(PP_FERTILIZER_COOLDOWN_KEY));
+    const minutes = Number.isFinite(raw) && raw > 0 ? Math.min(10080, Math.max(1, raw)) : 560;
+    return minutes * 60000;
+}
+formatFertilizerCountdown = function(completedAt) {
+    const remaining = Math.max(0, ppGetFertilizerCooldownMs() - (Date.now() - Number(completedAt)));
+    const hours = Math.floor(remaining / 3600000);
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+    return `${hours}h ${String(minutes).padStart(2,'0')}m ${String(seconds).padStart(2,'0')}s until ready`;
+};
+updateFertilizerCountdowns = function() {
+    const timestamp = getFertilizerTimerTimestamp();
+    const status = document.getElementById('fertilizer-timer-status');
+    if (status) status.textContent = !timestamp ? 'No timer recorded' :
+        (Date.now() - timestamp >= ppGetFertilizerCooldownMs() ? 'Ready to fertilize again' : formatFertilizerCountdown(timestamp));
+};
+renderFertilizerTracker = function() {
+    const daily = document.getElementById('daily');
+    if (!daily) return;
+    let card = document.getElementById('fertilizer-tracker-card');
+    if (!card) { card = document.createElement('div'); card.id = 'fertilizer-tracker-card'; card.className = 'card fertilizer-tracker-card'; }
+    const weekend = daily.querySelector('.weekend-tasks-card');
+    const addTask = daily.querySelector('.add-task-card');
+    if (weekend) weekend.insertAdjacentElement('afterend', card);
+    else if (addTask) daily.insertBefore(card, addTask);
+    else daily.appendChild(card);
+    const timestamp = getFertilizerTimerTimestamp();
+    const mins = Math.round(ppGetFertilizerCooldownMs()/60000);
+    card.innerHTML = `<details class="fertilizer-details">
+        <summary>🌱 Optional Fertilizer Cooldown <span class="small">— handy when you're home on weekends</span></summary>
+        <p class="small">This timer is optional and stays saved on this browser. Edit the current production cooldown as it changes.</p>
+        <p id="fertilizer-timer-status" class="fertilizer-timer-status"></p>
+        <p class="small" id="fertilizer-last-recorded"></p>
+        <div class="fertilizer-settings">
+          <label>Cooldown (minutes)<input id="fertilizer-cooldown-minutes" type="number" min="1" max="10080" step="1" value="${mins}"></label>
+          <button type="button" class="secondary" id="fertilizer-save-cooldown">Save cooldown</button>
+        </div>
+        <div class="fertilizer-actions">
+          <button type="button" class="primary" id="fertilizer-start-now">I fertilized just now</button>
+          <button type="button" class="secondary" id="fertilizer-clear">Clear timer</button>
+        </div>
+    </details>`;
+    const status = card.querySelector('#fertilizer-timer-status');
+    status.textContent = !timestamp ? 'No timer recorded' :
+        (Date.now()-timestamp >= ppGetFertilizerCooldownMs() ? 'Ready to fertilize again' : formatFertilizerCountdown(timestamp));
+    const last = card.querySelector('#fertilizer-last-recorded');
+    if (last) last.textContent = timestamp ? `Last recorded: ${new Date(timestamp).toLocaleString()}` : '';
+    card.querySelector('#fertilizer-save-cooldown').addEventListener('click', () => {
+        const value = Number(card.querySelector('#fertilizer-cooldown-minutes').value);
+        if (!Number.isSafeInteger(value) || value < 1 || value > 10080) { alert('Enter a cooldown between 1 and 10,080 minutes.'); return; }
+        localStorage.setItem(PP_FERTILIZER_COOLDOWN_KEY, String(value));
+        renderFertilizerTracker();
+    });
+    card.querySelector('#fertilizer-start-now').addEventListener('click', () => { setFertilizerTimerTimestamp(Date.now()); renderFertilizerTracker(); });
+    card.querySelector('#fertilizer-clear').addEventListener('click', () => {
+        setFertilizerTimerTimestamp(0); renderFertilizerTracker();
+    });
+};
+
+/* Consistent dark dropdowns and scrollbars across native controls and autocomplete. */
+(function ppInstallThemeStyles() {
+    if (document.getElementById('pp-december-theme-patch')) return;
+    const style = document.createElement('style');
+    style.id = 'pp-december-theme-patch';
+    style.textContent = `
+      select,input,textarea { color-scheme:dark; }
+      select {
+        appearance:none; -webkit-appearance:none;
+        padding-right:38px !important;
+        background-color:var(--input,#121629) !important;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23FF8C5A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+        background-repeat:no-repeat !important;background-position:right 12px center !important;background-size:15px !important;
+      }
+      select option {background:#1E2542;color:#f8fafc}
+      * {scrollbar-color:#FF8C5A #121629;scrollbar-width:thin}
+      *::-webkit-scrollbar{width:9px;height:9px}
+      *::-webkit-scrollbar-track{background:#121629;border-radius:10px}
+      *::-webkit-scrollbar-thumb{background:#8b5360;border:2px solid #121629;border-radius:10px}
+      *::-webkit-scrollbar-thumb:hover{background:#FF8C5A}
+      .inventory-autocomplete{position:relative;flex:1 1 230px;min-width:170px}
+      .inventory-autocomplete input{width:100%}
+      .inventory-autocomplete-list{display:none;position:absolute;z-index:5000;top:calc(100% + 4px);left:0;right:0;max-height:290px;overflow-y:auto;overscroll-behavior:contain;background:#1E2542;border:1px solid var(--accent);border-radius:9px;box-shadow:0 10px 24px rgba(0,0,0,.45);padding:5px}
+      .inventory-autocomplete-list.open{display:block}
+      .inventory-autocomplete-option{display:block;width:100%;text-align:left;background:transparent;color:var(--text);border:0;border-radius:6px;padding:8px 10px}
+      .inventory-autocomplete-option:hover,.inventory-autocomplete-option:focus{background:rgba(255,140,90,.18);color:var(--text)}
+      .omnidex-actions,.dish-card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+      .omnidex-actions button,.dish-card-actions button{margin:0;flex:1 1 115px;min-width:0}
+      .appliance-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;margin:7px 0 10px;border:1px solid var(--accent);border-radius:8px;background:rgba(255,140,90,.13);color:var(--accent);font-weight:700}
+      .fertilizer-details>summary{cursor:pointer;color:var(--accent);font-weight:700}
+      .fertilizer-settings{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:10px 0}
+      .fertilizer-settings label{flex:1 1 180px;color:var(--dim)}
+      .fertilizer-settings input{margin:5px 0 0}
+      .fertilizer-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+      .fertilizer-actions button{flex:1 1 150px}
+      .task-name a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+      .omnidex-more{grid-column:1/-1;justify-self:center;margin:12px auto}
+      .ingredient-card .ingredient-price{margin-top:8px}
+      .dish-detail-line{margin:7px 0}
+      .dish-card-actions{width:100%}
+      .cooking-result-line.break-even-line{display:none!important}
+      @media(max-width:620px){.inventory-autocomplete{flex-basis:100%}}
+    `;
+    document.head.appendChild(style);
+})();
+
+ppConfigureInventoryFilter = function() {
+    const select = document.getElementById('inventory-filter');
+    if (!select || select.dataset.ppGrouped === '1') return;
+    select.innerHTML = `<option value="all">All Items</option>
+      <option value="creatures">Creatures</option>
+      <option value="fish">— Fish</option>
+      <option value="seafood">— Sea Creatures</option>
+      <option value="all-crops">All Crops</option>
+      <option value="fruit-crop">— Fruit Crop</option>
+      <option value="grain-crop">— Grain Crop</option>
+      <option value="vegetable-crop">— Vegetable Crop</option>
+      <option value="tree-fruit">— Tree Fruit</option>
+      <option value="ingredient">— Ingredient</option>
+      <option value="foraged-vegetable">— Foraged Vegetable</option>
+      <option value="mushroom">— Mushroom</option>
+      <option value="flower">— Flower</option>`;
+    select.dataset.ppGrouped = '1';
+};
+
+renderInventorySelector = function() {
+    const input = document.getElementById('inventory-ingredient');
+    const starSelect = document.getElementById('inventory-star-quality');
+    if (!input) return;
+    input.removeAttribute('list');
+    let wrapper = input.parentElement;
+    if (!wrapper?.classList.contains('inventory-autocomplete')) {
+        wrapper = document.createElement('div'); wrapper.className = 'inventory-autocomplete';
+        input.parentNode.insertBefore(wrapper,input); wrapper.appendChild(input);
+    }
+    let panel = wrapper.querySelector('.inventory-autocomplete-list');
+    if (!panel) { panel = document.createElement('div'); panel.className='inventory-autocomplete-list'; wrapper.appendChild(panel); }
+    const choices = (ingredients || []).filter(isCookingInventoryItem).slice().sort((a,b)=>a.name.localeCompare(b.name));
+    const updateStars = item => {
+        if (!starSelect) return;
+        const previous = starSelect.value;
+        starSelect.innerHTML = `<option value="base">None / no star</option><option value="1">1★</option><option value="2">2★</option><option value="3">3★</option>`;
+        starSelect.disabled = false;
+        starSelect.value = ['base','1','2','3'].includes(previous) ? previous : 'base';
+        if (item && !hasCreatureStarVariants(item)) starSelect.value = 'base';
+    };
+    const close = () => { panel.innerHTML=''; panel.classList.remove('open'); };
+    const choose = item => { input.value=item.name; updateStars(item); close(); };
+    const show = () => {
+        const query = ppNorm(input.value);
+        panel.innerHTML = '';
+        const matches = choices.filter(item => !query || ppNorm(item.name).includes(query));
+        if (!matches.length) { close(); return; }
+        const fragment = document.createDocumentFragment();
+        matches.forEach(item => {
+            const option=document.createElement('button');option.type='button';option.className='inventory-autocomplete-option';
+            option.textContent=item.name;
+            option.addEventListener('mousedown',event=>event.preventDefault());
+            option.addEventListener('click',()=>choose(item));
+            fragment.appendChild(option);
+        });
+        panel.appendChild(fragment); panel.classList.add('open');
+    };
+    input.oninput = () => { updateStars(choices.find(x=>ppNorm(x.name)===ppNorm(input.value))); show(); };
+    input.onfocus = show;
+    input.onkeydown = event => {
+        if(event.key==='Escape')close();
+        if(event.key==='Enter'&&panel.classList.contains('open')){const first=panel.querySelector('button');if(first){event.preventDefault();first.click();}}
+    };
+    input.onblur = () => setTimeout(close,160);
+    input.onchange = () => updateStars(choices.find(x=>ppNorm(x.name)===ppNorm(input.value)));
+    updateStars(choices.find(x=>ppNorm(x.name)===ppNorm(input.value)));
+};
+
+renderInventory = function() {
+    ensureStoreOnlyCosts();
+    ppConfigureInventoryFilter();
+    const grid=document.getElementById('inventory-list'); if(!grid)return;
+    const search=(document.getElementById('inventory-search')?.value||'').trim().toLowerCase();
+    const category=document.getElementById('inventory-filter')?.value||'all';
+    const owned=(ingredients||[]).filter(item=>isCookingInventoryItem(item)&&getItemTotalQuantity(item)>0);
+    const filtered=owned.filter(item=>{
+        if(!String(item.name||'').toLowerCase().includes(search))return false;
+        if(category==='all')return true;
+        if(category==='creatures')return isInventoryCreature(item);
+        if(category==='fish')return item.category==='fish';
+        if(category==='seafood')return item.category==='seafood';
+        if(category==='all-crops')return isInventoryCrop(item);
+        if(['fruit-crop','grain-crop','vegetable-crop','tree-fruit','ingredient','foraged-vegetable','mushroom','flower'].includes(category))return ppInventoryCropSubcategory(item)===category;
+        return false;
+    }).sort((a,b)=>a.name.localeCompare(b.name));
+    const totalQty=owned.reduce((sum,item)=>sum+getItemTotalQuantity(item),0);
+    let knownValue=0;
+    owned.forEach(item=>{
+        if(STORE_ONLY_INGREDIENTS.has(String(item.name).toLowerCase()))return;
+        const baseQty=Math.max(0,Number(item.quantity)||0);
+        const basePrice=getItemBaseSaleValue(item);
+        if(baseQty&&basePrice!=null)knownValue+=baseQty*basePrice;
+        [1,2,3].forEach(star=>{const q=Math.max(0,Number(item.inventoryByStar?.[star])||0);const price=getItemStarPrice(item,star);if(q&&price!=null)knownValue+=q*price;});
+    });
+    const counter=document.getElementById('inventory-counter');if(counter)counter.textContent=owned.length;
+    const total=document.getElementById('inventory-total-quantity');if(total)total.textContent=totalQty;
+    const value=document.getElementById('inventory-total-value');if(value)value.textContent=`${Math.round(knownValue).toLocaleString()} 🪙`;
+    grid.innerHTML='';
+    if(!filtered.length){grid.textContent='No cooking inventory items found.';return;}
+    const fragment=document.createDocumentFragment();
+    filtered.forEach(item=>{
+        const card=document.createElement('article');card.className='ingredient-card';
+        card.appendChild(createIngredientImage(item));
+        const title=document.createElement('h3');title.textContent=item.name;card.appendChild(title);
+        const by=item.inventoryByStar||{};
+        if(hasCreatureStarVariants(item)){
+            if(Number(item.quantity)>0){const p=document.createElement('p');p.textContent=`No star: ${Number(item.quantity)} owned`;card.appendChild(p);}
+            [1,2,3].forEach(star=>{const q=Math.max(0,Number(by[star])||0);if(q){const p=document.createElement('p');const price=getItemStarPrice(item,star);p.textContent=`${star}★: ${q} owned${price==null?'':` · ${price} 🪙 each`}`;card.appendChild(p);}});
+        } else {
+            const q=document.createElement('p');q.textContent=`${getItemTotalQuantity(item)} owned`;card.appendChild(q);
+            const price=getItemBaseSaleValue(item);
+            if(STORE_ONLY_INGREDIENTS.has(String(item.name).toLowerCase())){const note=document.createElement('p');note.textContent='Store purchase · 10 🪙 each';card.appendChild(note);}
+            else if(price!=null){const line=document.createElement('p');line.textContent=`${price} 🪙 each`;card.appendChild(line);}
+        }
+        const actions=document.createElement('div');actions.className='inventory-item-actions';
+        const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit item';edit.addEventListener('click',()=>editInventoryQuantity(item.id));
+        const clear=document.createElement('button');clear.type='button';clear.className='secondary';clear.textContent='Clear quantity';clear.addEventListener('click',()=>{if(!confirm(`Clear all ${item.name} inventory quantities?`))return;item.quantity=0;item.inventoryByStar={1:0,2:0,3:0};saveIngredients();renderAllIngredients();renderAllCookingDisplays();});
+        actions.append(edit,clear);card.appendChild(actions);fragment.appendChild(card);
+    });
+    grid.appendChild(fragment);
+};
+
+let ppOmnidexLimit = 60;
+let ppDishLimit = 55;
+renderIngredients = function() {
+    const grid=document.getElementById('ingredient-grid');if(!grid)return;
+    const search=(document.getElementById('ingredient-search')?.value||'').trim().toLowerCase();
+    const category=document.getElementById('ingredient-filter')?.value||'all';
+    const status=document.getElementById('ingredient-status-filter')?.value||'all';
+    const sort=document.getElementById('ingredient-sort')?.value||'name';
+    let filtered=(ingredients||[]).filter(item=>{
+        const name=String(item.name||'').toLowerCase();
+        return name.includes(search) && (category==='all'||item.category===category) &&
+          (status==='all'||(status==='discovered'&&item.discovered)||(status==='undiscovered'&&!item.discovered));
+    });
+    if(sort==='name')filtered.sort((a,b)=>a.name.localeCompare(b.name));
+    if(sort==='price-low')filtered.sort((a,b)=>(a.price??Infinity)-(b.price??Infinity));
+    if(sort==='price-high')filtered.sort((a,b)=>(b.price??-Infinity)-(a.price??-Infinity));
+    if(sort==='rarity')filtered.sort((a,b)=>(a.rarity||'').localeCompare(b.rarity||''));
+    const counter=document.getElementById('encyclopedia-counter');if(counter)counter.textContent=`${filtered.length} Items`;
+    grid.innerHTML='';
+    if(!filtered.length){grid.textContent='No items found.';return;}
+    const shown=filtered.slice(0,ppOmnidexLimit);
+    const fragment=document.createDocumentFragment();
+    shown.forEach(item=>{
+        const card=document.createElement('article');card.className='ingredient-card';
+        card.appendChild(createIngredientImage(item));
+        const heading=document.createElement('h3');heading.textContent=item.name;card.appendChild(heading);
+        const statusBadge=document.createElement('span');statusBadge.className='ingredient-status';statusBadge.textContent=item.discovered?'Discovered':'Undiscovered';card.appendChild(statusBadge);
+        let price=null;
+        if(hasCreatureStarVariants(item)){
+            const values=[1,2,3].map(n=>getItemStarPrice(item,n)).filter(v=>v!=null);
+            if(values.length)price=Math.round(values.reduce((a,b)=>a+b,0)/values.length);
+        } else price=getItemBaseSaleValue(item);
+        if(price!=null){const line=document.createElement('p');line.className='ingredient-price';line.textContent=`${hasCreatureStarVariants(item)?'Average price':'Selling price'}: ${price} 🪙`;card.appendChild(line);}
+        const noteText=String(item.notes||'').trim();
+        if(noteText&&!/^(Catalog entry from your supplied list|Museum display creature;|Star prices sourced from Petit Planet Guide)/i.test(noteText)){
+            const note=document.createElement('p');note.textContent=noteText;card.appendChild(note);
+        }
+        const actions=document.createElement('div');actions.className='omnidex-actions';
+        const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit';edit.addEventListener('click',()=>editIngredient(item.id));
+        const discover=document.createElement('button');discover.type='button';discover.className='secondary';discover.textContent=item.discovered?'Mark Undiscovered':'Mark Discovered';
+        discover.addEventListener('click',()=>{item.discovered=!item.discovered;saveIngredients();renderIngredients();});
+        const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='Delete';remove.addEventListener('click',()=>{if(!confirm(`Delete ${item.name}?`))return;ingredients=ingredients.filter(x=>x.id!==item.id);saveIngredients();renderAllIngredients();renderAllCookingDisplays();});
+        actions.append(edit,discover,remove);card.appendChild(actions);fragment.appendChild(card);
+    });
+    if(filtered.length>shown.length){
+        const more=document.createElement('button');more.type='button';more.className='secondary omnidex-more';
+        more.textContent=`Show ${Math.min(60,filtered.length-shown.length)} more (${shown.length} of ${filtered.length})`;
+        more.addEventListener('click',()=>{ppOmnidexLimit+=60;renderIngredients();});
+        fragment.appendChild(more);
+    }
+    grid.appendChild(fragment);
+};
+
+renderDishEncyclopedia = function() {
+    const container=document.getElementById('dish-encyclopedia-list');if(!container)return;
+    const search=(document.getElementById('dish-search')?.value||'').trim().toLowerCase();
+    const filter=document.getElementById('dish-filter')?.value||'all';
+    const buffFilter=document.getElementById('dish-buff-filter')?.value||'all';
+    const buffSelect=document.getElementById('dish-buff-filter');
+    if(buffSelect){
+        const current=buffSelect.value;
+        const options=getCookingBuffOptions();
+        if(buffSelect.dataset.ppOptionsKey!==options.join('|')){
+            buffSelect.innerHTML='<option value="all">All Buffs</option>';
+            options.forEach(buff=>{const o=document.createElement('option');o.value=buff;o.textContent=buff;buffSelect.appendChild(o);});
+            buffSelect.dataset.ppOptionsKey=options.join('|');
+        }
+        if([...buffSelect.options].some(o=>o.value===current))buffSelect.value=current;
+    }
+    const filtered=(cookingDishes||[]).filter(dish=>{
+        if(!String(dish.name||'').toLowerCase().includes(search))return false;
+        if(filter==='discovered'&&!dish.discovered)return false;
+        if(filter==='undiscovered'&&dish.discovered)return false;
+        if(filter==='profitable'){const profit=getDishProfitEstimate(dish);if(profit==null||profit<0)return false;}
+        const meta=dish.recipeMeta||RECIPE_REFERENCE[RECIPE_ALIASES[dish.name]||dish.name]||[];
+        return buffFilter==='all'||String(meta[6]||'')===buffFilter;
+    }).sort((a,b)=>a.name.localeCompare(b.name));
+    const counter=document.getElementById('dish-counter');if(counter)counter.textContent=`${filtered.length} Dishes`;
+    container.innerHTML='';
+    if(!filtered.length){container.textContent='No dishes found.';return;}
+    const shown=filtered.slice(0,ppDishLimit);
+    const fragment=document.createDocumentFragment();
+    shown.forEach(dish=>{
+        if(!dish.proficiency)dish.proficiency='Beginner';
+        const card=document.createElement('article');card.className='cooking-dish-card';
+        card.appendChild(createDishImage(dish.name,dish.image||''));
+        const heading=document.createElement('h3');heading.textContent=dish.name;card.appendChild(heading);
+        const sale=getDishSellingPrice(dish);
+        const profitValue=getDishProfitEstimate(dish);
+        if(sale!=null){const p=document.createElement('p');p.className='dish-price-line';p.textContent=`Sells for: ${sale} 🪙`;card.appendChild(p);}
+        if(profitValue!=null){const p=document.createElement('p');p.className='dish-price-line dish-profit-line';p.textContent=`Profit: ${profitValue>0?'+':''}${profitValue} 🪙`;card.appendChild(p);}
+        const proficiency=document.createElement('label');proficiency.className='dish-price-line dish-proficiency-line';proficiency.appendChild(document.createTextNode('Proficiency: '));
+        const select=document.createElement('select');select.setAttribute('aria-label',`Proficiency for ${dish.name}`);
+        [['Beginner','Beginner (+0%)'],['Proficient','Proficient (+10%)'],['Mastered','Mastered (+15%)'],['Perfect','Perfect (+20%)']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;select.appendChild(o);});
+        select.value=dish.proficiency||'Beginner';
+        select.addEventListener('change',()=>{dish.proficiency=select.value;saveCookingDishes();renderDishEncyclopedia();calculateCookingProfit();});
+        proficiency.appendChild(select);card.appendChild(proficiency);
+        const meta=dish.recipeMeta||RECIPE_REFERENCE[RECIPE_ALIASES[dish.name]||dish.name]||[];
+        if(meta[1]){const appliance=document.createElement('div');appliance.className='appliance-badge';appliance.textContent=`🍳 ${meta[1]}`;card.appendChild(appliance);}
+        const detail=(label,value)=>{if(value===undefined||value===null||String(value).trim()===''||String(value)==='—')return;const p=document.createElement('p');p.className='dish-detail-line';const b=document.createElement('strong');b.textContent=label+': ';p.append(b,document.createTextNode(String(value)));card.appendChild(p);};
+        detail('Ingredients',(dish.ingredients||[]).length?(dish.ingredients||[]).map(req=>{const item=ingredients.find(x=>String(x.id)===String(req.ingredientId));return item?`${item.name}${req.starQuality?` (${req.starQuality}★)`:''}${req.quantity>1?` ×${req.quantity}`:''}`:'';}).filter(Boolean).join(', '):(meta[0]||''));
+        detail('Strength restored',dish.manualStrength ?? meta[5]);
+        detail('Buff',meta[6]);
+        const status=document.createElement('span');status.className='ingredient-status dish-status';status.textContent=dish.discovered?'Discovered':'Undiscovered';card.appendChild(status);
+        const actions=document.createElement('div');actions.className='dish-card-actions';
+        const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit';edit.addEventListener('click',()=>editCookingDish(dish.id));
+        const toggle=document.createElement('button');toggle.type='button';toggle.className='secondary';toggle.textContent=dish.discovered?'Mark Undiscovered':'Mark Discovered';toggle.addEventListener('click',()=>{dish.discovered=!dish.discovered;saveCookingDishes();renderAllCookingDisplays();});
+        const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='Delete';remove.addEventListener('click',()=>deleteCookingDish(dish.id));
+        actions.append(edit,toggle,remove);card.appendChild(actions);fragment.appendChild(card);
+    });
+    if(filtered.length>shown.length){const more=document.createElement('button');more.type='button';more.className='secondary omnidex-more';more.textContent=`Show ${Math.min(55,filtered.length-shown.length)} more (${shown.length} of ${filtered.length})`;more.addEventListener('click',()=>{ppDishLimit+=55;renderDishEncyclopedia();});fragment.appendChild(more);}
+    container.appendChild(fragment);
+};
+renderAllIngredients = function() {
+    renderIngredients();
+    renderInventory();
+    if (typeof renderUndiscoveredCollection === 'function') renderUndiscoveredCollection();
+    renderInventorySelector();
+    if (typeof renderCookableRecipes === 'function') renderCookableRecipes();
+};
+renderAllCookingDisplays = function() {
+    renderDishEncyclopedia();
+    if (typeof renderCookingDishSelector==='function') renderCookingDishSelector();
+    if (typeof refreshCookingIngredientSelectors==='function') refreshCookingIngredientSelectors();
+    if (typeof calculateCookingProfit==='function') calculateCookingProfit();
+    if (typeof checkCookingInventory==='function') checkCookingInventory();
+    if (typeof renderCookableRecipes==='function') renderCookableRecipes();
+};
+
+/* Omnidex no longer exposes backend-only star-price or Can Cook filters. */
+function ppConfigureOmnidexControls() {
+    const star=document.getElementById('ingredient-star-filter');if(star)star.remove();
+    const status=document.getElementById('ingredient-status-filter');
+    if(status){
+        status.innerHTML='<option value="all">All Items</option><option value="discovered">Discovered</option><option value="undiscovered">Undiscovered</option>';
+    }
+    const dishFilter=document.getElementById('dish-filter');
+    if(dishFilter) dishFilter.innerHTML='<option value="all">All Dishes</option><option value="discovered">Discovered</option><option value="undiscovered">Undiscovered</option><option value="profitable">Profitable</option>';
+    const subtitle=document.querySelector('#dishes .subtitle');
+    if(subtitle)subtitle.textContent='Browse your Petit Planet dishes and their cooking details.';
+    const credit=document.getElementById('miracle-parade-credit');if(credit)credit.remove();
+    const referenceStatus=document.getElementById('reference-sync-status');if(referenceStatus)referenceStatus.remove();
+}
+function ppDebounce(fn,delay=140) {
+    let timer=0;
+    return function(...args){clearTimeout(timer);timer=setTimeout(()=>fn.apply(this,args),delay);};
+}
+document.addEventListener('DOMContentLoaded', () => {
+    ppConfigureOmnidexControls();
+    const addIngredientButton=document.querySelector('#new-ingredient-name')?.closest('form')?.querySelector('button[type="submit"]');
+    if(addIngredientButton)addIngredientButton.textContent='Add Item';
+    ppConfigureInventoryFilter();
+    const search=document.getElementById('ingredient-search');
+    if(search)search.oninput=ppDebounce(()=>{ppOmnidexLimit=60;renderIngredients();},120);
+    ['ingredient-filter','ingredient-status-filter','ingredient-sort'].forEach(id=>{
+        const el=document.getElementById(id);if(el)el.onchange=()=>{ppOmnidexLimit=60;renderIngredients();};
+    });
+    const invSearch=document.getElementById('inventory-search');
+    if(invSearch)invSearch.oninput=ppDebounce(renderInventory,120);
+    const invFilter=document.getElementById('inventory-filter');
+    if(invFilter)invFilter.onchange=renderInventory;
+    const dishSearch=document.getElementById('dish-search');
+    if(dishSearch)dishSearch.oninput=ppDebounce(renderDishEncyclopedia,120);
+    ['dish-filter','dish-buff-filter'].forEach(id=>{const el=document.getElementById(id);if(el)el.onchange=renderDishEncyclopedia;});
+    renderFertilizerTracker();
+    renderDailyTasks();
+});
+
+
+/* Keep manually curated reference values authoritative after API refreshes. */
+if (typeof syncMiracleParadeReferenceData === 'function') {
+    const ppOriginalReferenceSync = syncMiracleParadeReferenceData;
+    syncMiracleParadeReferenceData = async function(...args) {
+        const result = await ppOriginalReferenceSync.apply(this,args);
+        ppApplyManualReferenceOverrides();
+        saveIngredients();
+        return result;
+    };
+}
+if (typeof calculateCookingProfit === 'function') {
+    const ppOriginalCalculateCookingProfit = calculateCookingProfit;
+    calculateCookingProfit = function(...args) {
+        ppOriginalCalculateCookingProfit.apply(this,args);
+        const breakEven = document.getElementById('cooking-break-even');
+        if (breakEven?.parentElement) breakEven.parentElement.style.display = 'none';
+    };
+}
+
 </script>
-    </body>
+</body>
 </html>
