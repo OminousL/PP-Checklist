@@ -6712,8 +6712,8 @@
 ========================================================= */
 const PP_MANUAL_REFERENCE_OVERRIDES = {
     ingredients: {
-        // Add verified values here. Example:
-        // 'Golden Trout': { price: 123, image: 'https://example.com/golden-trout.webp' }
+        Add verified values here.
+        'Pearl Oyster': {image: 'https://cdn.miracleparade.com/icons/43029_Cre_2biobeach_zhubei_b.webp' }
         // Leave fields out until you have verified values; null/blank means "no override".
     },
     dishes: {
@@ -6966,16 +6966,15 @@ renderFertilizerTracker = function() {
     if (!daily) return;
     let card = document.getElementById('fertilizer-tracker-card');
     if (!card) { card = document.createElement('div'); card.id = 'fertilizer-tracker-card'; card.className = 'card fertilizer-tracker-card'; }
-    const weekend = daily.querySelector('.weekend-tasks-card');
-    const addTask = daily.querySelector('.add-task-card');
-    if (weekend) weekend.insertAdjacentElement('afterend', card);
-    else if (addTask) daily.insertBefore(card, addTask);
+    const redemption = daily.querySelector('.redemption-section-card');
+    const dailyTask = daily.querySelector('.daily-tasks-card');
+    if (redemption) redemption.insertAdjacentElement('afterend', card);
+    else if (dailyTask) dailytask.insertBefore(card, dailyTask);
     else daily.appendChild(card);
     const timestamp = getFertilizerTimerTimestamp();
     const mins = Math.round(ppGetFertilizerCooldownMs()/60000);
     card.innerHTML = `<details class="fertilizer-details">
-        <summary>🌱 Optional Fertilizer Cooldown <span class="small">— handy when you're home on weekends</span></summary>
-        <p class="small">This timer is optional and stays saved on this browser. Edit the current production cooldown as it changes.</p>
+        <summary>🌱 Optional Fertilizer Cooldown <span class="small"></span></summary>
         <p id="fertilizer-timer-status" class="fertilizer-timer-status"></p>
         <p class="small" id="fertilizer-last-recorded"></p>
         <div class="fertilizer-settings">
@@ -7361,5 +7360,5 @@ if (typeof calculateCookingProfit === 'function') {
 }
 
 </script>
-</body>
+    </body>
 </html>
